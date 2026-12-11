@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type React from "react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { dispatchOpenAssistant } from "@/modules/assistant/events";
 import { getAlternateLocale, LOCALE_COOKIE_NAME } from "@/modules/i18n";
 import { useLocaleAlternateHref } from "@/modules/i18n/locale-alternate-context";
 import {
@@ -208,6 +209,11 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
   const executeQuickAction = useCallback(
     async (actionId: QuickActionId) => {
       switch (actionId) {
+        case "open-assistant": {
+          closePalette();
+          dispatchOpenAssistant();
+          return;
+        }
         case "toggle-theme": {
           const next = resolveNextTheme(readCurrentTheme());
           applyTheme(next);

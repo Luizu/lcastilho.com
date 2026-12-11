@@ -2,6 +2,7 @@ import { isLocale, LOCALES } from "@portfolio/content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { AssistantDrawer } from "@/modules/assistant/assistant-drawer";
 import { getCaseStudies } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
 import { LocaleAlternateProvider } from "@/modules/i18n/locale-alternate-context";
@@ -79,6 +80,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <SiteHeader locale={locale} dict={dict} />
       <main className="flex-1">{children}</main>
       <SiteFooter locale={locale} dict={dict} cases={cases} />
+      <AssistantDrawer locale={locale} />
     </LocaleAlternateProvider>
   );
 }

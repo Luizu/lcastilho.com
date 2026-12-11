@@ -5,6 +5,7 @@ export const ptBrDictionary: Dictionary = {
   switchLocaleLabel: "Mudar para Inglês (EN)",
   themeDarkLabel: "Mudar para tema escuro",
   themeLightLabel: "Mudar para tema claro",
+  assistantTriggerLabel: "Perguntar à IA sobre meus cases →",
   nav: {
     home: "Início",
     cases: "Cases",

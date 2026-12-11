@@ -10,6 +10,7 @@ export { getResumePdfPath } from "@/modules/career/timeline-data";
 export const CANONICAL_EMAIL = "contato@lcastilho.com";
 
 export type QuickActionId =
+  | "open-assistant"
   | "toggle-theme"
   | "toggle-locale"
   | "copy-email"
@@ -86,6 +87,13 @@ function getQuickActions(locale: Locale): CommandItem[] {
     case "en":
       return [
         {
+          id: "action:assistant",
+          kind: "action",
+          actionId: "open-assistant",
+          title: "Ask AI Assistant",
+          subtitle: "Query verified cases, metrics, and architecture",
+        },
+        {
           id: "action:theme",
           kind: "action",
           actionId: "toggle-theme",
@@ -123,6 +131,13 @@ function getQuickActions(locale: Locale): CommandItem[] {
       ];
     case "pt-br":
       return [
+        {
+          id: "action:assistant",
+          kind: "action",
+          actionId: "open-assistant",
+          title: "Perguntar ao Assistente de IA",
+          subtitle: "Consulte cases verificados, métricas e arquitetura",
+        },
         {
           id: "action:theme",
           kind: "action",

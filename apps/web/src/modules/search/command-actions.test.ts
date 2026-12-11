@@ -100,6 +100,16 @@ describe("command palette logic", () => {
     expect(
       contactPt.some((item) => item.kind === "action" && item.actionId === "open-contact"),
     ).toBe(true);
+
+    const assistantEn = buildCommandItems(RECORDS, "Ask AI", "en");
+    expect(
+      assistantEn.some((item) => item.kind === "action" && item.actionId === "open-assistant"),
+    ).toBe(true);
+
+    const assistantPt = buildCommandItems(RECORDS, "Assistente", "pt-br");
+    expect(
+      assistantPt.some((item) => item.kind === "action" && item.actionId === "open-assistant"),
+    ).toBe(true);
   });
 
   it("wraps keyboard selection index safely across boundaries", () => {
