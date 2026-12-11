@@ -114,6 +114,11 @@ export function SiteFooter({ locale, dict, cases }: SiteFooterProps) {
                 </Link>
               </li>
               <li>
+                <a href={`/${locale}/rss.xml`} className="transition-colors hover:text-[#F4F3EF]">
+                  RSS ↗
+                </a>
+              </li>
+              <li>
                 <a
                   href={resumeHref}
                   target="_blank"

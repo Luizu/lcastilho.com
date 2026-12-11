@@ -8,6 +8,7 @@ import {
   getSkillGroups,
 } from "@/modules/career/timeline-data";
 import { getDictionary } from "@/modules/i18n";
+import { buildPageMetadata } from "@/modules/seo/metadata";
 
 interface AboutPageProps {
   readonly params: Promise<{ locale: string }>;
@@ -17,10 +18,16 @@ export async function generateMetadata({ params }: AboutPageProps): Promise<Meta
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
-  return {
+  return buildPageMetadata({
+    locale,
     title: `${dict.nav.about} — ${dict.aboutPage.title}`,
     description: dict.aboutPage.intro,
-  };
+    canonicalPath: `/${locale}/about`,
+    languages: {
+      en: "/en/about",
+      "pt-BR": "/pt-br/about",
+    },
+  });
 }
 
 export default async function AboutPage({ params }: AboutPageProps) {
