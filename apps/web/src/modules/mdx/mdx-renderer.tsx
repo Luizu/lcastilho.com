@@ -20,9 +20,11 @@ export function extractCodeLanguage(className?: string): string {
 
 interface MdxRendererProps {
   readonly source: string;
+  readonly copyLabel?: string | undefined;
+  readonly copiedLabel?: string | undefined;
 }
 
-export function MdxRenderer({ source }: MdxRendererProps) {
+export function MdxRenderer({ source, copyLabel, copiedLabel }: MdxRendererProps) {
   return (
     <div className="max-w-[68ch] space-y-5 text-base leading-[1.72] text-ink-secondary">
       <MDXRemote
@@ -68,7 +70,14 @@ export function MdxRenderer({ source }: MdxRendererProps) {
               : undefined;
             const rawCode = typeof child?.props.children === "string" ? child.props.children : "";
             const lang = extractCodeLanguage(child?.props.className);
-            return <CodeBlock code={rawCode} lang={lang} />;
+            return (
+              <CodeBlock
+                code={rawCode}
+                lang={lang}
+                copyLabel={copyLabel}
+                copiedLabel={copiedLabel}
+              />
+            );
           },
           blockquote: ({ children }) => (
             <blockquote className="border-l-2 border-accent pl-4 text-ink-primary">

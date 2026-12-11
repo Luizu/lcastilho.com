@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { findTranslatedCaseHref, getCaseBySlug, getCaseStudies } from "./repository";
+import {
+  findTranslatedCaseHref,
+  findTranslatedPostHref,
+  getBlogPostBySlug,
+  getBlogPosts,
+  getCaseBySlug,
+  getCaseStudies,
+} from "./repository";
 
 describe("content repository", () => {
   it("returns all 4 real career cases in index order for en and pt-br", () => {
@@ -28,6 +35,34 @@ describe("content repository", () => {
     if (ptCase02) {
       expect(findTranslatedCaseHref(ptCase02, "en")).toBe(
         "/en/cases/checkout-payments-pos-concurrency",
+      );
+    }
+  });
+
+  it("returns both inaugural blog posts in reverse-chronological order and maps translated slugs", () => {
+    const enPosts = getBlogPosts("en");
+    const ptPosts = getBlogPosts("pt-br");
+
+    expect(enPosts).toHaveLength(2);
+    expect(ptPosts).toHaveLength(2);
+    expect(enPosts.map((p) => p.frontmatter.slug)).toEqual([
+      "fixing-postgres-race-conditions-and-retry-storms",
+      "how-i-structured-this-portfolio-in-vertical-prs",
+    ]);
+
+    const enPost = getBlogPostBySlug("en", "how-i-structured-this-portfolio-in-vertical-prs");
+    expect(enPost).not.toBeNull();
+    if (enPost) {
+      expect(findTranslatedPostHref(enPost, "pt-br")).toBe(
+        "/pt-br/blog/como-estruturei-este-portfolio-em-prs-verticais",
+      );
+    }
+
+    const ptPost = getBlogPostBySlug("pt-br", "resolvendo-race-conditions-postgres-e-retry-storms");
+    expect(ptPost).not.toBeNull();
+    if (ptPost) {
+      expect(findTranslatedPostHref(ptPost, "en")).toBe(
+        "/en/blog/fixing-postgres-race-conditions-and-retry-storms",
       );
     }
   });

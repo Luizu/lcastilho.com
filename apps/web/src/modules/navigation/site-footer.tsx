@@ -104,6 +104,11 @@ export function SiteFooter({ locale, dict, cases }: SiteFooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href={`/${locale}/blog`} className="transition-colors hover:text-[#F4F3EF]">
+                  {dict.nav.blog}
+                </Link>
+              </li>
+              <li>
                 <Link href={`/${locale}/about`} className="transition-colors hover:text-[#F4F3EF]">
                   {dict.nav.about}
                 </Link>

@@ -6,9 +6,13 @@ export interface Dictionary {
   readonly nav: {
     readonly home: string;
     readonly cases: string;
+    readonly blog: string;
     readonly about: string;
     readonly cvShort: string;
     readonly cvAriaLabel: string;
+    readonly menuOpenLabel: string;
+    readonly menuCloseLabel: string;
+    readonly mobileNavAriaLabel: string;
   };
   readonly hero: {
     readonly name: string;
@@ -37,6 +41,29 @@ export interface Dictionary {
     readonly fullAboutLink: string;
     readonly resumeEnLabel: string;
     readonly resumePtLabel: string;
+    readonly recentPostsIndex: string;
+    readonly recentPostsTitle: string;
+    readonly viewAllPostsLabel: string;
+    readonly readPostLabel: string;
+  };
+  readonly blogPage: {
+    readonly indexLabel: string;
+    readonly title: string;
+    readonly subtitle: string;
+    readonly tagFiltersAriaLabel: string;
+    readonly allTagsLabel: string;
+    readonly emptyTagState: string;
+    readonly backToBlog: string;
+    readonly readInOtherLocale: string;
+    readonly tocTitle: string;
+    readonly minReadSuffix: string;
+    readonly adjacentPostsAriaLabel: string;
+    readonly previousPostLabel: string;
+    readonly nextPostLabel: string;
+  };
+  readonly codeBlock: {
+    readonly copyLabel: string;
+    readonly copiedLabel: string;
   };
   readonly casesPage: {
     readonly indexLabel: string;
@@ -76,9 +103,13 @@ export const enDictionary: Dictionary = {
   nav: {
     home: "Home",
     cases: "Cases",
+    blog: "Blog",
     about: "About",
     cvShort: "CV ↓",
     cvAriaLabel: "Download ATS Resume PDF (English)",
+    menuOpenLabel: "Open navigation menu",
+    menuCloseLabel: "Close navigation menu",
+    mobileNavAriaLabel: "Mobile navigation",
   },
   hero: {
     name: "LUIZ CASTILHO",
@@ -130,6 +161,30 @@ export const enDictionary: Dictionary = {
     fullAboutLink: "Full timeline & technical skills →",
     resumeEnLabel: "Resume PDF (EN) ↓",
     resumePtLabel: "Currículo PDF (PT-BR) ↓",
+    recentPostsIndex: "04 / RECENT POSTS",
+    recentPostsTitle: "Technical Writing",
+    viewAllPostsLabel: "All articles →",
+    readPostLabel: "Read article →",
+  },
+  blogPage: {
+    indexLabel: "TECHNICAL BLOG",
+    title: "Engineering Notes & Deep Dives",
+    subtitle:
+      "Practical write-ups on backend concurrency, distributed systems, architecture trade-offs, and production TypeScript.",
+    tagFiltersAriaLabel: "Filter articles by tag",
+    allTagsLabel: "All",
+    emptyTagState: "No articles found for this tag.",
+    backToBlog: "← All articles",
+    readInOtherLocale: "Ler este artigo em Português →",
+    tocTitle: "On this page",
+    minReadSuffix: "min read",
+    adjacentPostsAriaLabel: "Adjacent articles",
+    previousPostLabel: "← Newer",
+    nextPostLabel: "Older →",
+  },
+  codeBlock: {
+    copyLabel: "Copy",
+    copiedLabel: "Copied",
   },
   casesPage: {
     indexLabel: "CASE STUDIES",
