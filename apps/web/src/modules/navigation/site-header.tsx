@@ -51,6 +51,12 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
             >
               {dict.nav.about}
             </Link>
+            <Link
+              href={`/${locale}/contact`}
+              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
+            >
+              {dict.nav.contact}
+            </Link>
           </nav>
 
           <span className="hidden h-4 w-px bg-[#262B34] sm:block" aria-hidden="true" />

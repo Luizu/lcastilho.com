@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of LOCALES) {
-    for (const pathSuffix of ["", "/cases", "/blog", "/about"]) {
+    for (const pathSuffix of ["", "/cases", "/blog", "/about", "/contact"]) {
       entries.push({
         url: `${siteUrl}/${locale}${pathSuffix}`,
         lastModified: new Date(),

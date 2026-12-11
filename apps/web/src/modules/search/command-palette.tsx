@@ -238,13 +238,18 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
           closePalette(true);
           return;
         }
+        case "open-contact": {
+          closePalette();
+          router.push(`/${locale}/contact`);
+          return;
+        }
         default: {
           const exhaustive: never = actionId;
           throw new Error(`Unhandled QuickActionId: ${String(exhaustive)}`);
         }
       }
     },
-    [clearCloseTimer, closePalette, copy.emailCopied, locale, resolveAlternateLocaleHref],
+    [clearCloseTimer, closePalette, copy.emailCopied, locale, resolveAlternateLocaleHref, router],
   );
 
   const executeItem = useCallback(

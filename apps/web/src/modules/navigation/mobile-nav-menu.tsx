@@ -100,6 +100,13 @@ export function MobileNavMenu({ locale, dict, resumeHref }: MobileNavMenuProps) 
               >
                 {dict.nav.about}
               </Link>
+              <Link
+                href={`/${locale}/contact`}
+                onClick={closeMenu}
+                className="flex h-10 items-center rounded-[4px] px-2 text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:bg-[#1C2027] hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142] motion-reduce:transition-none"
+              >
+                {dict.nav.contact}
+              </Link>
             </nav>
 
             <div className="mt-2 border-t border-[#262B34] pt-3">

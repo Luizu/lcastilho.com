@@ -90,6 +90,16 @@ describe("command palette logic", () => {
 
     expect(getResumePdfPath("en")).toBe("/resume/Luiz_Castilho_Resume_EN.pdf");
     expect(getResumePdfPath("pt-br")).toBe("/resume/Luiz_Castilho_CV_PTBR.pdf");
+
+    const contactEn = buildCommandItems(RECORDS, "contact", "en");
+    expect(
+      contactEn.some((item) => item.kind === "action" && item.actionId === "open-contact"),
+    ).toBe(true);
+
+    const contactPt = buildCommandItems(RECORDS, "contato", "pt-br");
+    expect(
+      contactPt.some((item) => item.kind === "action" && item.actionId === "open-contact"),
+    ).toBe(true);
   });
 
   it("wraps keyboard selection index safely across boundaries", () => {

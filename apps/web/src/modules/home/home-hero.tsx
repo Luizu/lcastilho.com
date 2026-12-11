@@ -35,10 +35,10 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
               {dict.hero.ctaCases}
             </a>
             <Link
-              href={`/${locale}/about`}
+              href={`/${locale}/contact`}
               className="inline-flex h-9 items-center rounded-[4px] border border-[#3A414E] px-4 text-xs font-medium text-[#F4F3EF] transition-colors duration-150 hover:border-[#7A818C] hover:bg-[#1C2027] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
             >
-              {dict.hero.ctaAbout}
+              {dict.hero.ctaContact}
             </Link>
           </div>
         </div>
