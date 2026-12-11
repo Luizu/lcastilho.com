@@ -1,0 +1,114 @@
+---
+slug: migracoes-backend-cdc-tempo-real
+translationKey: backend-migrations-cdc
+locale: pt-br
+index: "04"
+title: Migrações de Backend e CDC em Tempo Real
+summary: Liderei a migração da Pecege de Firebase para NestJS/PostgreSQL (+40% de performance em squad de 4 devs) e a decomposição Rails para Node.js com Kafka/Debezium na Leroy Merlin.
+company: Pecege & PRTE Tecnologia (Leroy Merlin)
+role: Engenheiro de Software e Tech Lead
+period: Fev 2022 – Out 2025
+featured: false
+publishedAt: "2026-12-01"
+metrics:
+  - value: "+40%"
+    label: Performance de queries (Pecege)
+  - value: "Kafka + Debezium"
+    label: Sincronização CDC real-time
+  - value: "4 Engenheiros"
+    label: Squad sob liderança técnica
+stack:
+  - TypeScript
+  - Node.js
+  - NestJS
+  - PostgreSQL
+  - MongoDB
+  - Apache Kafka
+  - Debezium
+  - Docker
+  - AWS
+---
+
+## Problema e Restrições
+
+Duas modernizações consecutivas de backend exigiram trocar bancos legados e endpoints monolíticos sem pausar entregas de produto nem parar a operação:
+
+1. **Pecege (Jul 2022 – Out 2025, Tech Lead de 4 engenheiros):** Fluxos críticos do portal acadêmico rodavam em Firebase, onde relatórios relacionais, joins entre entidades e regras de permissão tinham ficado lentos e difíceis de evoluir.
+2. **PRTE Tecnologia / Leroy Merlin (Fev 2022 – Jan 2023):** Serviços legados em Ruby on Rails precisavam ser decompostos em microsserviços Node.js mantendo modelos de leitura entre PostgreSQL e MongoDB sincronizados em tempo real.
+
+## Arquitetura e Trade-offs
+
+### Pecege: Migração Incremental de Firebase para NestJS e PostgreSQL
+
+Em vez de uma reescrita big-bang, conduzi o squad de 4 engenheiros em uma migração incremental no padrão strangler. Modelamos tabelas normalizadas no PostgreSQL com índices compostos voltados às consultas mais pesadas, rodamos scripts de verificação comparando dados documentais e relacionais antes de virar a chave de leitura e entregamos módulos de domínio em NestJS. A performance de queries subiu **40%** e novas features deixaram de brigar com desnormalização NoSQL.
+
+### Leroy Merlin: Rails para Microsserviços Node.js + CDC com Kafka e Debezium
+
+Para desacoplar escritas do Rails legado dos novos serviços de leitura em Node.js sem depender de escrita dupla frágil no código da aplicação, subimos **Debezium** sobre replicação lógica do PostgreSQL publicando eventos no **Apache Kafka**. Consumidores Node.js projetavam essas mudanças de forma idempotente nas coleções do MongoDB.
+
+```ts
+export interface CdcEnvelope<T> {
+  readonly op: "c" | "u" | "d";
+  readonly ts_ms: number;
+  readonly after: T | null;
+  readonly before: T | null;
+}
+
+export interface ProductReadCollection {
+  updateOne(
+    filter: { readonly _id: string },
+    update: readonly Record<string, unknown>[],
+    options: { readonly upsert: boolean },
+  ): Promise<unknown>;
+  deleteOne(filter: { readonly _id: string }): Promise<unknown>;
+}
+
+export async function projectProductReadModel(
+  collection: ProductReadCollection,
+  event: CdcEnvelope<{ readonly id: string; readonly sku: string; readonly price_cents: number }>,
+): Promise<void> {
+  if (event.op === "d" && event.before) {
+    await collection.deleteOne({ _id: event.before.id });
+    return;
+  }
+  if (!event.after) return;
+
+  const { id, sku, price_cents: priceCents } = event.after;
+
+  await collection.updateOne(
+    { _id: id },
+    [
+      {
+        $set: {
+          sku: {
+            $cond: [{ $lte: [{ $ifNull: ["$lastEventTs", -1] }, event.ts_ms] }, sku, "$sku"],
+          },
+          priceCents: {
+            $cond: [
+              { $lte: [{ $ifNull: ["$lastEventTs", -1] }, event.ts_ms] },
+              priceCents,
+              "$priceCents",
+            ],
+          },
+          lastEventTs: {
+            $cond: [
+              { $lte: [{ $ifNull: ["$lastEventTs", -1] }, event.ts_ms] },
+              event.ts_ms,
+              "$lastEventTs",
+            ],
+          },
+        },
+      },
+    ],
+    { upsert: true },
+  );
+}
+```
+
+Filtrar apenas por `_id` com guarda atômica em pipeline de agregação via `$cond` sobre `lastEventTs` evita colisões `E11000` de upsert quando replays fora de ordem do Kafka chegam após um estado mais recente.
+
+## Resultados
+
+- **+40%** de performance de queries após migrar cargas da Pecege de Firebase para NestJS + PostgreSQL.
+- Liderança técnica de **4 engenheiros** com modelagem relacional, code reviews e padronização de CI sem downtime.
+- Sincronização **PostgreSQL → MongoDB** em tempo real via **Kafka + Debezium CDC** durante a decomposição Rails para Node.js na Leroy Merlin.

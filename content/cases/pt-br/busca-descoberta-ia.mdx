@@ -1,0 +1,67 @@
+---
+slug: busca-descoberta-ia
+translationKey: ai-discovery-search
+locale: pt-br
+index: "03"
+title: Busca e Descoberta com IA
+summary: Construí um serviço multi-tenant de descoberta de produtos em Fastify e OpenSearch convertendo buscas em linguagem natural em filtros estruturados determinísticos com teto de custo por tenant.
+company: Stefanini LATAM · NIU / Ri Happy
+role: Engenheiro de Software Sênior
+period: Nov 2025 – Atual
+featured: false
+publishedAt: "2026-12-01"
+metrics:
+  - value: "Fastify + OpenSearch"
+    label: Pipeline de filtros estruturados
+  - value: "Por Tenant"
+    label: Teto de gasto e fallback
+  - value: "Zero-Result"
+    label: Relaxamento progressivo
+stack:
+  - TypeScript
+  - Node.js
+  - Fastify 5
+  - OpenSearch
+  - LLM Tool Calling
+  - Redis
+  - Zod
+---
+
+## Problema e Restrições
+
+A busca por palavra-chave funcionava bem para SKU ou marca exata, mas clientes procurando presentes ("brinquedo educativo para 6 anos até R$150") caíam em páginas vazias ou cheias de ruído. Deixar uma LLM responder livremente sobre o catálogo foi descartado de cara: preço e estoque mudam o tempo todo, e o ambiente multi-tenant exigia limite rígido de custo por loja.
+
+## Arquitetura e Trade-offs
+
+### Filtros Determinísticos no OpenSearch
+
+Em vez de pedir ao modelo que invente recomendações, o serviço em Fastify usa saídas estruturadas validadas com Zod para traduzir linguagem natural em filtros do OpenSearch: faixa etária, taxonomia de categorias, teto de preço, estoque disponível e ordenação. Todo SKU exibido vem direto do índice vivo do OpenSearch com preço real.
+
+```ts
+import { z } from "zod";
+
+export const DiscoveryFilterSchema = z.object({
+  queryText: z.string().min(1).max(120),
+  minAge: z.number().int().min(0).max(18).optional(),
+  maxAge: z.number().int().min(0).max(18).optional(),
+  maxPriceCents: z.number().int().positive().optional(),
+  categories: z.array(z.string()).max(3).default([]),
+  inStockOnly: z.boolean().default(true),
+});
+
+export type DiscoveryFilter = z.infer<typeof DiscoveryFilterSchema>;
+```
+
+### Relaxamento Progressivo para Zero Resultados
+
+Quando uma combinação restrita de filtros retorna zero produtos (por exemplo, faixa etária estreita com preço muito baixo), o planejador relaxa restrições secundárias em ordem determinística — primeiro categoria, depois faixa etária, depois teto de preço — mantendo `inStockOnly: true` e registrando em métrica qual filtro foi flexibilizado.
+
+### Teto de Custo por Tenant e Fallback Automático
+
+Cada tenant tem um orçamento diário de tokens contabilizado no Redis. Ao atingir o limite (ou se a latência do provedor de IA subir), o endpoint desvia automaticamente para a busca lexical do OpenSearch para nunca travar a jornada de compra.
+
+## Resultados
+
+- Descoberta multi-tenant em linguagem natural apoiada em filtros estruturados **Fastify + OpenSearch**.
+- **Teto de gasto por tenant** com degradação automática para busca tradicional.
+- Relaxamento progressivo reduzindo páginas sem resultado mantendo estoque e preços reais.

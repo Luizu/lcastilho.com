@@ -1,0 +1,67 @@
+---
+slug: ai-discovery-search
+translationKey: ai-discovery-search
+locale: en
+index: "03"
+title: AI Discovery Search
+summary: Built a multi-tenant AI product discovery service on Fastify and OpenSearch translating natural-language shopper queries into deterministic structured filters with per-tenant spend caps.
+company: Stefanini LATAM · NIU / Ri Happy
+role: Senior Software Engineer
+period: Nov 2025 – Present
+featured: false
+publishedAt: "2026-12-01"
+metrics:
+  - value: "Fastify + OpenSearch"
+    label: Structured query pipeline
+  - value: "Per-Tenant"
+    label: Spend caps & fallback
+  - value: "Zero-Result"
+    label: Progressive broadening
+stack:
+  - TypeScript
+  - Node.js
+  - Fastify 5
+  - OpenSearch
+  - LLM Tool Calling
+  - Redis
+  - Zod
+---
+
+## Problem & Constraints
+
+Keyword search worked for exact SKU or brand lookups, but shoppers looking for gifts ("educational toy for a 6-year-old under R$150") routinely hit empty or noisy results. Letting an LLM answer freely from catalog summaries was ruled out immediately: prices and stock change every minute, and multi-tenant usage needed hard cost ceilings per storefront.
+
+## Architecture & Trade-offs
+
+### Deterministic OpenSearch Filters Over Free-Form Generation
+
+Instead of asking a model to invent product recommendations, our Fastify service uses strict Zod-validated tool outputs to translate natural language into structured OpenSearch filters: age range, category taxonomy, price ceiling, stock availability, and sorting. Every returned SKU comes directly from live OpenSearch inventory with real-time pricing.
+
+```ts
+import { z } from "zod";
+
+export const DiscoveryFilterSchema = z.object({
+  queryText: z.string().min(1).max(120),
+  minAge: z.number().int().min(0).max(18).optional(),
+  maxAge: z.number().int().min(0).max(18).optional(),
+  maxPriceCents: z.number().int().positive().optional(),
+  categories: z.array(z.string()).max(3).default([]),
+  inStockOnly: z.boolean().default(true),
+});
+
+export type DiscoveryFilter = z.infer<typeof DiscoveryFilterSchema>;
+```
+
+### Progressive Zero-Result Broadening
+
+When a strict filter combination returns zero hits (for example, a narrow age bracket combined with a low price cap), the query planner relaxes non-critical constraints in a deterministic order — first category specificity, then age window, then price ceiling — while keeping `inStockOnly: true` intact and logging which constraint triggered broadening.
+
+### Per-Tenant Spend Caps & Graceful Degradation
+
+Each tenant carries a Redis-tracked daily token budget. Once a storefront approaches its threshold, the endpoint bypasses LLM extraction and routes directly to lexical OpenSearch search so shopper conversion is never interrupted by billing limits or upstream AI latency spikes.
+
+## Results
+
+- Live multi-tenant natural-language discovery backed by deterministic **Fastify + OpenSearch** structured filters.
+- Hard **per-tenant spend caps** with automatic fallback to standard OpenSearch queries.
+- Progressive filter relaxation preventing dead-end zero-result pages while respecting live inventory.

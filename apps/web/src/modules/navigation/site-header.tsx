@@ -1,6 +1,7 @@
 import type { Locale } from "@portfolio/content";
 import { BrandLogo, Container, ThemeToggle } from "@portfolio/design-system";
 import Link from "next/link";
+import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 import { LocaleSwitcher } from "@/modules/i18n/locale-switcher";
 
@@ -10,20 +11,55 @@ export interface SiteHeaderProps {
 }
 
 export function SiteHeader({ locale, dict }: SiteHeaderProps) {
+  const resumeHref = getResumePdfPath(locale);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line-subtle bg-canvas/90 backdrop-blur-sm">
-      <Container className="flex h-16 items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 border-b border-[#262B34] bg-[#0E1013] text-[#F4F3EF]">
+      <Container className="flex h-[72px] items-center justify-between gap-2.5 sm:gap-4">
         <Link
           href={`/${locale}`}
           aria-label={`Luiz Castilho ${dict.nav.home}`}
           data-testid="brand-home-link"
-          className="inline-flex items-center rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex shrink-0 items-center rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
         >
-          <BrandLogo />
+          <BrandLogo tone="dark" />
         </Link>
-        <div className="flex items-center gap-3">
-          <LocaleSwitcher locale={locale} ariaLabel={dict.switchLocaleLabel} />
-          <ThemeToggle darkLabel={dict.themeDarkLabel} lightLabel={dict.themeLightLabel} />
+
+        <div className="flex items-center gap-2.5 sm:gap-6">
+          <nav aria-label="Primary" className="flex items-center gap-2.5 sm:gap-6">
+            <Link
+              href={`/${locale}/cases`}
+              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
+            >
+              {dict.nav.cases}
+            </Link>
+            <Link
+              href={`/${locale}/about`}
+              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
+            >
+              {dict.nav.about}
+            </Link>
+          </nav>
+
+          <span className="hidden h-4 w-px bg-[#262B34] sm:block" aria-hidden="true" />
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <LocaleSwitcher locale={locale} ariaLabel={dict.switchLocaleLabel} />
+            <ThemeToggle
+              tone="dark-bar"
+              darkLabel={dict.themeDarkLabel}
+              lightLabel={dict.themeLightLabel}
+            />
+            <a
+              href={resumeHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={dict.nav.cvAriaLabel}
+              className="inline-flex h-8 items-center whitespace-nowrap rounded-[4px] bg-[#F4F3EF] px-2.5 font-mono text-xs font-semibold text-[#111317] transition-colors duration-150 hover:bg-[#DF9142] hover:text-[#111317] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142] sm:px-3"
+            >
+              {dict.nav.cvShort}
+            </a>
+          </div>
         </div>
       </Container>
     </header>

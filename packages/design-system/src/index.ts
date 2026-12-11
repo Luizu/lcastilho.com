@@ -5,7 +5,11 @@ export { Card, type CardProps } from "./components/card";
 export { Container, type ContainerProps } from "./components/container";
 export { Hairline, type HairlineProps } from "./components/hairline";
 export { MetricStat, type MetricStatProps } from "./components/metric-stat";
-export { ThemeToggle, type ThemeToggleProps } from "./components/theme-toggle";
+export {
+  ThemeToggle,
+  type ThemeToggleProps,
+  type ThemeToggleTone,
+} from "./components/theme-toggle";
 export {
   DEFAULT_THEME,
   getThemeInitScript,

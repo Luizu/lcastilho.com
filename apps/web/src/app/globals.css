@@ -5,17 +5,18 @@
 @source "../../../../packages/design-system/src";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-[data-theme="light"] {
-  color-scheme: light;
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 html {
   background-color: var(--color-bg-canvas);
   color: var(--color-text-primary);
   font-family: var(--font-ibm-plex-sans), var(--font-sans);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -27,12 +28,12 @@ body {
 
 .shiki-container .shiki,
 .shiki-container .shiki span {
-  color: var(--shiki-dark);
+  color: var(--shiki-light);
   background-color: transparent;
 }
 
-[data-theme="light"] .shiki-container .shiki,
-[data-theme="light"] .shiki-container .shiki span {
-  color: var(--shiki-light);
+[data-theme="dark"] .shiki-container .shiki,
+[data-theme="dark"] .shiki-container .shiki span {
+  color: var(--shiki-dark);
   background-color: transparent;
 }

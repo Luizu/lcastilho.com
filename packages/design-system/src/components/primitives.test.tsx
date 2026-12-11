@@ -18,19 +18,17 @@ afterEach(() => {
 });
 
 describe("design-system primitives", () => {
-  it("renders BrandLogo with dark/light raster PNG pairs and zero svg nodes", () => {
+  it("renders BrandLogo with tight-cropped transparent raster PNG and zero svg nodes", () => {
     const { container } = render(<BrandLogo />);
-    const darkPair = container.querySelector(".brand-pair-dark");
-    const lightPair = container.querySelector(".brand-pair-light");
-    expect(darkPair).not.toBeNull();
-    expect(lightPair).not.toBeNull();
-
     const images = container.querySelectorAll("img");
-    expect(images).toHaveLength(4);
-    for (const img of images) {
-      expect(img.getAttribute("src")).toMatch(/^\/brand\/.+\.png$/);
-    }
+    expect(images).toHaveLength(1);
+    expect(images[0]?.getAttribute("src")).toBe("/brand/logo-white-tight.png");
     expect(container.querySelector("svg")).toBeNull();
+
+    const { container: lightContainer } = render(<BrandLogo tone="light" size="compact" />);
+    const lightImg = lightContainer.querySelector("img");
+    expect(lightImg?.getAttribute("src")).toBe("/brand/logo-black-tight.png");
+    expect(lightContainer.querySelector("svg")).toBeNull();
   });
 
   it("renders MetricStat with tabular numeric styling and optional detail", () => {
@@ -40,31 +38,43 @@ describe("design-system primitives", () => {
     expect(screen.getByText("3 distributed services")).toBeInTheDocument();
   });
 
-  it("toggles document data-theme and persists choice in localStorage", () => {
+  it("toggles document data-theme between light default and dark obsidian and persists in localStorage", () => {
     render(<ThemeToggle darkLabel="Switch to dark" lightLabel="Switch to light" />);
-    const button = screen.getByRole("button", { name: "Switch to light" });
+    const button = screen.getByRole("button", { name: "Switch to dark" });
     fireEvent.click(button);
-    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(button).toHaveAccessibleName("Switch to light");
+
+    fireEvent.click(button);
+    expect(document.documentElement.getAttribute("data-theme")).toBeNull();
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
     expect(button).toHaveAccessibleName("Switch to dark");
-
-    fireEvent.click(button);
-    expect(document.documentElement.getAttribute("data-theme")).toBeNull();
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
-    expect(button).toHaveAccessibleName("Switch to light");
   });
 
-  it("initializes ThemeToggle in light state when data-theme=light is already on html", () => {
-    document.documentElement.setAttribute("data-theme", "light");
+  it("initializes ThemeToggle in dark state when data-theme=dark is already on html", () => {
+    document.documentElement.setAttribute("data-theme", "dark");
     render(<ThemeToggle darkLabel="Switch to dark" lightLabel="Switch to light" />);
 
-    const button = screen.getByRole("button", { name: "Switch to dark" });
-    expect(button).toHaveAccessibleName("Switch to dark");
+    const button = screen.getByRole("button", { name: "Switch to light" });
+    expect(button).toHaveAccessibleName("Switch to light");
 
     fireEvent.click(button);
     expect(document.documentElement.getAttribute("data-theme")).toBeNull();
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
-    expect(button).toHaveAccessibleName("Switch to light");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
+    expect(button).toHaveAccessibleName("Switch to dark");
+  });
+
+  it("supports default semantic tone and dark-bar tone on ThemeToggle", () => {
+    const { rerender } = render(
+      <ThemeToggle darkLabel="Switch to dark" lightLabel="Switch to light" />,
+    );
+    expect(screen.getByTestId("theme-toggle")).toHaveClass("text-ink-secondary");
+
+    rerender(
+      <ThemeToggle tone="dark-bar" darkLabel="Switch to dark" lightLabel="Switch to light" />,
+    );
+    expect(screen.getByTestId("theme-toggle")).toHaveClass("text-[#A6ACB8]");
   });
 
   it("renders Button variants and forwards click handlers", () => {

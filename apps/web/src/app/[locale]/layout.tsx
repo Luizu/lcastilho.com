@@ -1,7 +1,9 @@
 import { isLocale, LOCALES } from "@portfolio/content";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { getCaseStudies } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
+import { LocaleAlternateProvider } from "@/modules/i18n/locale-alternate-context";
 import { LocaleLangSync } from "@/modules/i18n/locale-lang-sync";
 import { SiteFooter } from "@/modules/navigation/site-footer";
 import { SiteHeader } from "@/modules/navigation/site-header";
@@ -21,13 +23,14 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     notFound();
   }
   const dict = getDictionary(locale);
+  const cases = getCaseStudies(locale);
 
   return (
-    <>
+    <LocaleAlternateProvider>
       <LocaleLangSync locale={locale} />
       <SiteHeader locale={locale} dict={dict} />
       <main className="flex-1">{children}</main>
-      <SiteFooter dict={dict} />
-    </>
+      <SiteFooter locale={locale} dict={dict} cases={cases} />
+    </LocaleAlternateProvider>
   );
 }

@@ -1,0 +1,97 @@
+---
+slug: omnichannel-logistics-unified-commerce
+translationKey: omnichannel-logistics
+locale: en
+index: "01"
+title: Omnichannel Logistics & Unified Commerce
+summary: Built deploy-free freight rules, split checkout, cursor-paginated history across 349,000 in-store and online orders, and cut CI time by 66% across 12,553 tests.
+company: Stefanini LATAM · NIU / Ri Happy
+role: Senior Software Engineer
+period: Nov 2025 – Present
+featured: true
+publishedAt: "2026-12-01"
+metrics:
+  - value: "349,000"
+    label: Unified orders
+  - value: "-66%"
+    label: CI across 12,553 tests
+  - value: "3 → 1"
+    label: Dispatch steps
+stack:
+  - TypeScript
+  - Node.js
+  - Fastify 5
+  - Next.js 15
+  - React 19
+  - PostgreSQL RDS
+  - MongoDB
+  - RabbitMQ
+  - AWS
+---
+
+## Problem & Constraints
+
+Retail operations ran across six repositories and three separate backend services: an e-commerce order service, a store-fulfillment API, and a legacy POS archive holding roughly 349,000 historical in-store purchases. Operations teams could not adjust regional shipping tables, delivery zones, or store-pickup rules without opening an engineering ticket and waiting for a release window.
+
+On the fulfillment side, dispatching an order required operators to click through three manual steps across two screens. Any network hiccup or double-click created duplicate carrier labels and left webhook state out of sync.
+
+## Architecture & Trade-offs
+
+### Deploy-Free Freight Policies & XLSX Imports
+
+I designed a back-office control plane where operations uploads versioned XLSX freight spreadsheets. Each upload runs schema validation (postal code ranges, weight brackets, carrier SLA bounds) before committing a new active policy snapshot to PostgreSQL. The product-page freight quote endpoint, split checkout calculator, and stock-aware store pickup service all evaluate the same versioned snapshot, eliminating drift between what a customer sees on the product page and what checkout charges.
+
+### Idempotent One-Click Dispatch
+
+We collapsed the three-step manual dispatch flow into a single idempotent command keyed by `(tenant_id, order_id, dispatch_attempt_version)`. Carrier webhook events update state transitions monotonically so out-of-order deliveries or retries never regress a shipped order back to pending.
+
+```ts
+export async function dispatchOrder(
+  db: PoolClient,
+  input: { tenantId: string; orderId: string; idempotencyKey: string },
+): Promise<{ dispatchId: string; duplicated: boolean }> {
+  const existing = await db.query<{ id: string }>(
+    `SELECT id FROM order_dispatches
+     WHERE tenant_id = $1 AND idempotency_key = $2`,
+    [input.tenantId, input.idempotencyKey],
+  );
+
+  if (existing.rows[0]) {
+    return { dispatchId: existing.rows[0].id, duplicated: true };
+  }
+
+  const inserted = await db.query<{ id: string }>(
+    `INSERT INTO order_dispatches (tenant_id, order_id, idempotency_key, status)
+     VALUES ($1, $2, $3, 'DISPATCHED')
+     ON CONFLICT (tenant_id, idempotency_key) DO NOTHING
+     RETURNING id`,
+    [input.tenantId, input.orderId, input.idempotencyKey],
+  );
+
+  if (!inserted.rows[0]) {
+    const fallback = await db.query<{ id: string }>(
+      `SELECT id FROM order_dispatches
+       WHERE tenant_id = $1 AND idempotency_key = $2`,
+      [input.tenantId, input.idempotencyKey],
+    );
+    return { dispatchId: fallback.rows[0].id, duplicated: true };
+  }
+
+  return { dispatchId: inserted.rows[0].id, duplicated: false };
+}
+```
+
+### Cursor-Paginated Unified Order History
+
+Merging ~349,000 in-store orders with online orders across three services broke traditional `OFFSET` pagination and timed out whenever a store-level endpoint lagged. I implemented a composite cursor `(created_at, source_service, external_id)` that fans out with strict per-service timeouts. If one upstream store service degrades, the aggregator returns available orders with a partial-source flag instead of failing the customer's account page.
+
+### Cutting CI Runtime by 66%
+
+Across the six repositories, 12,553 automated tests were running serially through `ts-node` and sharing a single database instance, pushing CI runs past 30 minutes. I replaced the test transpiler with SWC and split integration suites across isolated ephemeral schemas per worker. Total CI runtime dropped by 66% with identical assertion coverage, making small daily deploys practical again.
+
+## Results
+
+- **349,000** historical in-store orders unified with online order history across 3 services with graceful fallback.
+- **3 → 1** dispatch workflow reduction with idempotent webhook-tracked execution.
+- **-66%** CI runtime across **12,553** automated tests via SWC and parallel isolated databases.
+- Freight table and delivery-zone changes shipped directly by operations without engineering deploys.
