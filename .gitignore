@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & caches
+.turbo/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Generated build artifacts
+packages/content/generated/
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Playwright & test outputs
+playwright-report/
+test-results/
+
+# OS & editor
+.DS_Store
+*.log
+
+# Local planning specs, plans & SDD scratch (never committed)
+docs/superpowers/
+.superpowers/
