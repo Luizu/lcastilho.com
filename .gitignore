@@ -12,6 +12,7 @@ coverage/
 
 # Generated build artifacts
 packages/content/generated/
+next-env.d.ts
 
 # Local env files
 .env
