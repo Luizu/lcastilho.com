@@ -8,6 +8,7 @@ import { HomeHero } from "@/modules/home/home-hero";
 import { RecentPostsSection } from "@/modules/home/recent-posts-section";
 import { SelectedWorkSection } from "@/modules/home/selected-work-section";
 import { getDictionary } from "@/modules/i18n";
+import { buildPageMetadata } from "@/modules/seo/metadata";
 
 interface LocaleHomePageProps {
   readonly params: Promise<{ locale: string }>;
@@ -17,10 +18,16 @@ export async function generateMetadata({ params }: LocaleHomePageProps): Promise
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
-  return {
+  return buildPageMetadata({
+    locale,
     title: `Luiz Castilho — ${dict.hero.role}`,
     description: dict.hero.bio,
-  };
+    canonicalPath: `/${locale}`,
+    languages: {
+      en: "/en",
+      "pt-BR": "/pt-br",
+    },
+  });
 }
 
 export default async function LocaleHomePage({ params }: LocaleHomePageProps) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCaseStudies } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
+import { buildPageMetadata } from "@/modules/seo/metadata";
 
 interface CasesPageProps {
   readonly params: Promise<{ locale: string }>;
@@ -14,10 +15,16 @@ export async function generateMetadata({ params }: CasesPageProps): Promise<Meta
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
-  return {
+  return buildPageMetadata({
+    locale,
     title: `${dict.casesPage.title} — Luiz Castilho`,
     description: dict.casesPage.subtitle,
-  };
+    canonicalPath: `/${locale}/cases`,
+    languages: {
+      en: "/en/cases",
+      "pt-BR": "/pt-br/cases",
+    },
+  });
 }
 
 export default async function CasesPage({ params }: CasesPageProps) {

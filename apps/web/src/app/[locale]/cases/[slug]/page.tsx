@@ -8,10 +8,14 @@ import {
   getCaseBySlug,
   getCaseStudies,
 } from "@/modules/content/repository";
-import { getAlternateLocale, getDictionary } from "@/modules/i18n";
+import { getAlternateLocale, getDictionary, toHtmlLang } from "@/modules/i18n";
 import { LocaleAlternateSync } from "@/modules/i18n/locale-alternate-context";
 import { LocaleSwitchLink } from "@/modules/i18n/locale-switch-link";
 import { MdxRenderer } from "@/modules/mdx/mdx-renderer";
+import { buildTechArticleJsonLd } from "@/modules/seo/json-ld";
+import { JsonLd } from "@/modules/seo/json-ld-script";
+import { buildPageMetadata } from "@/modules/seo/metadata";
+import { getSiteUrl } from "@/modules/seo/site-url";
 
 interface CaseDetailPageProps {
   readonly params: Promise<{ locale: string; slug: string }>;
@@ -31,10 +35,33 @@ export async function generateMetadata({ params }: CaseDetailPageProps): Promise
   if (!isLocale(locale)) return {};
   const doc = getCaseBySlug(locale, slug);
   if (!doc) return {};
-  return {
+
+  const targetLocale = getAlternateLocale(locale);
+  const translatedHref = findTranslatedCaseHref(doc, targetLocale);
+  const canonicalPath = `/${locale}/cases/${doc.frontmatter.slug}`;
+  const currentHrefLang = toHtmlLang(locale);
+  const targetHrefLang = toHtmlLang(targetLocale);
+
+  const ogParams = new URLSearchParams({
+    title: doc.frontmatter.title,
+    eyebrow: `CASE ${doc.frontmatter.index}`,
+    meta: `${doc.frontmatter.company} · ${locale.toUpperCase()}`,
+  });
+
+  return buildPageMetadata({
+    locale,
     title: `${doc.frontmatter.title} — Luiz Castilho`,
     description: doc.frontmatter.summary,
-  };
+    canonicalPath,
+    languages: {
+      [currentHrefLang]: canonicalPath,
+      ...(translatedHref ? { [targetHrefLang]: translatedHref } : {}),
+    },
+    type: "article",
+    publishedTime: doc.frontmatter.publishedAt,
+    ogImageUrl: `/${locale}/og?${ogParams.toString()}`,
+    ogImageAlt: doc.frontmatter.title,
+  });
 }
 
 export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
@@ -52,9 +79,11 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
   const targetLocale = getAlternateLocale(locale);
   const translatedHref = findTranslatedCaseHref(doc, targetLocale);
   const { frontmatter } = doc;
+  const articleJsonLd = buildTechArticleJsonLd(doc, getSiteUrl());
 
   return (
     <article className="py-12 sm:py-16">
+      <JsonLd data={articleJsonLd} />
       <LocaleAlternateSync href={translatedHref} />
       <Container>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

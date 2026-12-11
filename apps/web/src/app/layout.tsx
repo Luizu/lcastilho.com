@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { getLocaleLangInitScript } from "@/modules/i18n";
+import { getSiteUrl } from "@/modules/seo/site-url";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -22,6 +23,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: "Luiz Castilho — Senior Full Stack · AI · Systems Architect",
   description: "Bilingual engineering portfolio, career case studies, and technical blog.",
   icons: {

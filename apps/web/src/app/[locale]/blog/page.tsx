@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { collectUniqueTags, filterPostsByTag } from "@/modules/blog/blog-helpers";
 import { getBlogPosts } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
+import { buildPageMetadata } from "@/modules/seo/metadata";
 
 interface BlogIndexPageProps {
   readonly params: Promise<{ locale: string }>;
@@ -16,10 +17,16 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
-  return {
+  return buildPageMetadata({
+    locale,
     title: `${dict.blogPage.title} — Luiz Castilho`,
     description: dict.blogPage.subtitle,
-  };
+    canonicalPath: `/${locale}/blog`,
+    languages: {
+      en: "/en/blog",
+      "pt-BR": "/pt-br/blog",
+    },
+  });
 }
 
 export default async function BlogIndexPage({ params, searchParams }: BlogIndexPageProps) {
@@ -42,14 +49,22 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   return (
     <div className="py-12 sm:py-16">
       <Container>
-        <header className="max-w-3xl space-y-3 pb-8">
-          <p className="font-mono text-xs font-medium tracking-[0.08em] text-accent">
-            {dict.blogPage.indexLabel}
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
-            {dict.blogPage.title}
-          </h1>
-          <p className="text-base leading-relaxed text-ink-secondary">{dict.blogPage.subtitle}</p>
+        <header className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-3xl space-y-3">
+            <p className="font-mono text-xs font-medium tracking-[0.08em] text-accent">
+              {dict.blogPage.indexLabel}
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+              {dict.blogPage.title}
+            </h1>
+            <p className="text-base leading-relaxed text-ink-secondary">{dict.blogPage.subtitle}</p>
+          </div>
+          <a
+            href={`/${locale}/rss.xml`}
+            className="w-fit shrink-0 rounded-[2px] border border-line-subtle px-2.5 py-1 font-mono text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            RSS ↗
+          </a>
         </header>
 
         <nav
