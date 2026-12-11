@@ -9,7 +9,12 @@ export { getResumePdfPath } from "@/modules/career/timeline-data";
 
 export const CANONICAL_EMAIL = "contato@lcastilho.com";
 
-export type QuickActionId = "toggle-theme" | "toggle-locale" | "copy-email" | "download-cv";
+export type QuickActionId =
+  | "toggle-theme"
+  | "toggle-locale"
+  | "copy-email"
+  | "download-cv"
+  | "open-contact";
 
 export type CommandItem =
   | {
@@ -108,6 +113,13 @@ function getQuickActions(locale: Locale): CommandItem[] {
           title: "Download ATS Resume (EN PDF)",
           subtitle: "1-page single-column ATS format",
         },
+        {
+          id: "action:contact",
+          kind: "action",
+          actionId: "open-contact",
+          title: "Contact Luiz Castilho",
+          subtitle: "Send a recruiter or engineering inquiry",
+        },
       ];
     case "pt-br":
       return [
@@ -138,6 +150,13 @@ function getQuickActions(locale: Locale): CommandItem[] {
           actionId: "download-cv",
           title: "Baixar Currículo ATS (PT-BR PDF)",
           subtitle: "Formato ATS coluna única 1 página",
+        },
+        {
+          id: "action:contact",
+          kind: "action",
+          actionId: "open-contact",
+          title: "Entrar em Contato",
+          subtitle: "Enviar mensagem para recrutamento ou engenharia",
         },
       ];
     default: {

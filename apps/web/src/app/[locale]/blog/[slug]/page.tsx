@@ -14,6 +14,7 @@ import { getAlternateLocale, getDictionary, toHtmlLang } from "@/modules/i18n";
 import { LocaleAlternateSync } from "@/modules/i18n/locale-alternate-context";
 import { LocaleSwitchLink } from "@/modules/i18n/locale-switch-link";
 import { MdxRenderer } from "@/modules/mdx/mdx-renderer";
+import { EngagementBar } from "@/modules/metrics/engagement-bar";
 import { buildTechArticleJsonLd } from "@/modules/seo/json-ld";
 import { JsonLd } from "@/modules/seo/json-ld-script";
 import { buildPageMetadata } from "@/modules/seo/metadata";
@@ -149,6 +150,8 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
           </div>
           <TableOfContents headings={headings} title={dict.blogPage.tocTitle} />
         </div>
+
+        <EngagementBar type="blog" slug={frontmatter.slug} copy={dict.engagement} />
 
         {previous || next ? (
           <nav

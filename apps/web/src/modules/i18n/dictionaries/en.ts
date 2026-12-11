@@ -8,6 +8,7 @@ export interface Dictionary {
     readonly cases: string;
     readonly blog: string;
     readonly about: string;
+    readonly contact: string;
     readonly cvShort: string;
     readonly cvAriaLabel: string;
     readonly menuOpenLabel: string;
@@ -19,7 +20,7 @@ export interface Dictionary {
     readonly role: string;
     readonly bio: string;
     readonly ctaCases: string;
-    readonly ctaAbout: string;
+    readonly ctaContact: string;
   };
   readonly home: {
     readonly selectedWorkIndex: string;
@@ -86,6 +87,51 @@ export interface Dictionary {
     readonly resumeHeading: string;
     readonly resumeNote: string;
   };
+  readonly engagement: {
+    readonly sectionAriaLabel: string;
+    readonly viewsSingular: string;
+    readonly viewsPlural: string;
+    readonly reactions: {
+      readonly insightful: string;
+      readonly solid_arch: string;
+      readonly useful: string;
+    };
+    readonly latencyPrefix: string;
+  };
+  readonly contactPage: {
+    readonly indexLabel: string;
+    readonly title: string;
+    readonly subtitle: string;
+    readonly directHeading: string;
+    readonly directNote: string;
+    readonly locationLabel: string;
+    readonly form: {
+      readonly nameLabel: string;
+      readonly namePlaceholder: string;
+      readonly emailLabel: string;
+      readonly emailPlaceholder: string;
+      readonly companyLabel: string;
+      readonly companyPlaceholder: string;
+      readonly roleContextLabel: string;
+      readonly roleContextPlaceholder: string;
+      readonly messageLabel: string;
+      readonly messagePlaceholder: string;
+      readonly optionalHint: string;
+      readonly submitLabel: string;
+      readonly submittingLabel: string;
+      readonly successTitle: string;
+      readonly successBody: string;
+      readonly sendAnotherLabel: string;
+      readonly errorValidation: string;
+      readonly errorRateLimited: string;
+      readonly errorProvider: string;
+      readonly fieldErrors: {
+        readonly name: string;
+        readonly email: string;
+        readonly message: string;
+      };
+    };
+  };
   readonly footer: {
     readonly contactLabel: string;
     readonly casesHeading: string;
@@ -105,6 +151,7 @@ export const enDictionary: Dictionary = {
     cases: "Cases",
     blog: "Blog",
     about: "About",
+    contact: "Contact",
     cvShort: "CV ↓",
     cvAriaLabel: "Download ATS Resume PDF (English)",
     menuOpenLabel: "Open navigation menu",
@@ -116,7 +163,7 @@ export const enDictionary: Dictionary = {
     role: "Senior Full Stack & AI Engineer",
     bio: "6+ years building backend systems, web applications, and payment/logistics platforms in TypeScript, Node.js, Next.js, and PostgreSQL. Currently leading unified commerce and AI initiatives at Stefanini LATAM (NIU / Ri Happy).",
     ctaCases: "Read Cases ↓",
-    ctaAbout: "About",
+    ctaContact: "Contact",
   },
   home: {
     selectedWorkIndex: "01 / SELECTED WORK",
@@ -208,6 +255,54 @@ export const enDictionary: Dictionary = {
     educationHeading: "Education",
     resumeHeading: "ATS Resumes",
     resumeNote: "Single-page, ATS-friendly PDFs ready for recruiting pipelines.",
+  },
+  engagement: {
+    sectionAriaLabel: "Article engagement",
+    viewsSingular: "view",
+    viewsPlural: "views",
+    reactions: {
+      insightful: "Insightful",
+      solid_arch: "Solid Architecture",
+      useful: "Useful",
+    },
+    latencyPrefix: "p50",
+  },
+  contactPage: {
+    indexLabel: "CONTACT",
+    title: "Start a Conversation",
+    subtitle:
+      "Hiring for a Senior / Staff Full Stack or AI Engineering role, or want to discuss distributed systems and architecture? Send a note directly — I reply within 24 hours.",
+    directHeading: "Direct Channels",
+    directNote: "Prefer email? Reach out directly or download my ATS-ready resume.",
+    locationLabel: "Vila Velha, ES, Brazil · Remote (UTC-3)",
+    form: {
+      nameLabel: "Name",
+      namePlaceholder: "Ana Silva",
+      emailLabel: "Work Email",
+      emailPlaceholder: "ana@company.com",
+      companyLabel: "Company",
+      companyPlaceholder: "Acme AI",
+      roleContextLabel: "Role or Context",
+      roleContextPlaceholder: "Senior / Staff Full Stack Engineer",
+      messageLabel: "Message",
+      messagePlaceholder:
+        "Share a bit about the team, scope, stack, or engineering challenge you are hiring for.",
+      optionalHint: "optional",
+      submitLabel: "Send Message →",
+      submittingLabel: "Sending...",
+      successTitle: "Message received.",
+      successBody: "Thanks for reaching out. I will reply to your email shortly.",
+      sendAnotherLabel: "Send another message",
+      errorValidation: "Please review the highlighted fields below.",
+      errorRateLimited:
+        "Too many messages sent recently. Please try again shortly or email me directly:",
+      errorProvider: "Message delivery is temporarily unavailable. Please email me directly:",
+      fieldErrors: {
+        name: "Please enter at least 2 characters.",
+        email: "Please enter a valid email address.",
+        message: "Please write at least 10 characters.",
+      },
+    },
   },
   footer: {
     contactLabel: "Direct Contact",
