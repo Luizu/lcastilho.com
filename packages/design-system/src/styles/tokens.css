@@ -1,0 +1,181 @@
+/**
+ * Luiz Castilho — Production Design Tokens (Level 4 VI System)
+ * Direction: Architectural Precision & Refined Engineering Instrument (A + C)
+ * Polarity: Dark Default (#0E1013 Obsidian) + Light Mode (#F4F3EF Mineral Paper)
+ * Locked Logo Source: AC-3 (brand/assets/logo/)
+ * License: Design tokens structured for Next.js / Tailwind CSS v4 / CSS Variables
+ * Note: Code may be open-sourced; personal brand identity ("Luiz Castilho" / "LC") remains reserved.
+ */
+
+:root {
+  /* ========================================================================
+   * 1. COLOR SYSTEM — DARK DEFAULT (OBSIDIAN INSTRUMENT)
+   * ======================================================================== */
+  color-scheme: dark light;
+
+  /* Surfaces */
+  --color-bg-canvas: #0e1013; /* Primary canvas — Obsidian Dark */
+  --color-bg-surface: #15181d; /* Cards, navbar, code blocks — Graphite Surface */
+  --color-bg-elevated: #1c2027; /* Modals, popovers, interactive hover */
+  --color-bg-recessed: #090b0d; /* Deep recessed technical wells */
+
+  /* Ink / Text (WCAG Verified on #0E1013) */
+  --color-text-primary: #f4f3ef; /* 17.16:1 AAA — Mineral Off-White */
+  --color-text-secondary: #a6acb8; /* 8.10:1 AAA  — Technical Slate */
+  --color-text-tertiary: #7a818c; /* 4.85:1 AA   — Metadata & Hairline Gray */
+  --color-text-inverse: #111317; /* Carbon Ink on light badges/pills */
+
+  /* Structural Hairlines & Borders */
+  --color-border-subtle: #262b34; /* 1px architectural divider */
+  --color-border-strong: #3a414e; /* Focus / active frame rule */
+  --color-border-hairline: #7a818c; /* Neutral logo vertical hairline */
+
+  /* Signature Accent — Signal Amber (Non-neon technical instrument) */
+  --color-accent-primary: #df9142; /* 7.50:1 AAA on #0E1013 */
+  --color-accent-hover: #eba55d; /* Hover state */
+  --color-accent-muted: rgba(223, 145, 66, 0.14);
+  --color-accent-border: rgba(223, 145, 66, 0.38);
+
+  /* Desaturated Engineering Status Colors */
+  --color-status-success: #3fa374;
+  --color-status-success-bg: rgba(63, 163, 116, 0.12);
+  --color-status-warning: #df9142;
+  --color-status-warning-bg: rgba(223, 145, 66, 0.12);
+  --color-status-error: #d95f59;
+  --color-status-error-bg: rgba(217, 95, 89, 0.12);
+  --color-status-info: #5b91d6;
+  --color-status-info-bg: rgba(91, 145, 214, 0.12);
+
+  /* ========================================================================
+   * 2. TYPOGRAPHY SYSTEM (BILINGUAL PT-BR / EN — SIL OFL / next/font/google)
+   * ======================================================================== */
+  --font-sans:
+    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* Modular Type Scale */
+  --text-xs: 0.75rem; /* 12px — Micro tags, table indices */
+  --text-sm: 0.875rem; /* 14px — Metadata, captions, compact UI */
+  --text-base: 1rem; /* 16px — Standard UI & editorial body */
+  --text-lg: 1.125rem; /* 18px — Long-form case/blog lead body */
+  --text-xl: 1.25rem; /* 20px — Card titles, H4 */
+  --text-2xl: 1.5rem; /* 24px — Section subheadings, H3 */
+  --text-3xl: 2rem; /* 32px — Section headings, H2 */
+  --text-4xl: 2.75rem; /* 44px — Page titles, H1 */
+  --text-5xl: 3.5rem; /* 56px — Hero display */
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Line Heights */
+  --leading-tight: 1.12; /* Hero & H1 */
+  --leading-snug: 1.28; /* H2–H4 */
+  --leading-normal: 1.55; /* UI body */
+  --leading-editorial: 1.72; /* Long-form PT-BR / EN blog & case prose */
+
+  /* Tracking */
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.06em;
+  --tracking-mono: 0.08em;
+
+  /* ========================================================================
+   * 3. SPACING, LAYOUT & GRID SYSTEM (4px / 8px MODULAR BASE)
+   * ======================================================================== */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+  --space-20: 5rem; /* 80px */
+  --space-24: 6rem; /* 96px */
+
+  --container-max: 75rem; /* 1200px — Main architectural grid */
+  --container-prose: 68ch; /* Optimal reading measure for PT-BR / EN */
+  --grid-columns: 12;
+  --grid-gutter: 1.5rem; /* 24px */
+
+  /* ========================================================================
+   * 4. SHAPE, ELEVATION & MOTION (R=0 LOGO DNA -> RESTRAINED 0–4px UI RADII)
+   * ======================================================================== */
+  --radius-none: 0px; /* Structural grids, dividers, architectural frames */
+  --radius-xs: 2px; /* Code badges, metric pills, inputs */
+  --radius-sm: 4px; /* Buttons, case cards, interactive panels */
+  --radius-full: 9999px; /* Circular social avatars & status dots only */
+
+  --border-width-hairline: 1px;
+  --border-width-accent: 2px;
+
+  /* Flat-first elevation (borders lead; shadows only for floating layers) */
+  --shadow-none: none;
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.42);
+
+  /* Motion — Crisp Engineering Discipline */
+  --duration-fast: 120ms; /* Button press, copy feedback */
+  --duration-base: 180ms; /* Hover border, theme switch, links */
+  --duration-slow: 280ms; /* Modal, section reveal */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Logo Reference Geometry */
+  --logo-min-height-primary: 28px; /* With hairline */
+  --logo-min-height-compact: 18px; /* Without hairline */
+  --logo-min-size-icon: 16px; /* Standalone LC monogram */
+}
+
+/* ==========================================================================
+ * LIGHT MODE — ARCHITECTURAL MINERAL PAPER
+ * ========================================================================== */
+[data-theme="light"] {
+  /* Surfaces */
+  --color-bg-canvas: #f4f3ef; /* Architectural Mineral Paper */
+  --color-bg-surface: #fbfbf9; /* Elevated spec panel */
+  --color-bg-elevated: #eae8e1; /* Recessed code & subtle hover */
+  --color-bg-recessed: #e2dfd7; /* Deep recessed well */
+
+  /* Ink / Text (WCAG Verified on #F4F3EF) */
+  --color-text-primary: #111317; /* 16.75:1 AAA — Carbon Ink */
+  --color-text-secondary: #4c515c; /* 7.20:1 AAA  — Editorial Slate */
+  --color-text-tertiary: #666b75; /* 4.82:1 AA   — Technical Metadata */
+  --color-text-inverse: #f4f3ef; /* Off-White on dark badges */
+
+  /* Structural Hairlines & Borders */
+  --color-border-subtle: #d6d5cf;
+  --color-border-strong: #aeada6;
+  --color-border-hairline: #848a94;
+
+  /* Signature Accent — Architectural Copper */
+  --color-accent-primary: #9c5518; /* 5.08:1 AA on #F4F3EF */
+  --color-accent-hover: #7e4311;
+  --color-accent-muted: rgba(156, 85, 24, 0.1);
+  --color-accent-border: rgba(156, 85, 24, 0.34);
+
+  /* Desaturated Engineering Status Colors */
+  --color-status-success: #1f7a52;
+  --color-status-success-bg: rgba(31, 122, 82, 0.1);
+  --color-status-warning: #9c5518;
+  --color-status-warning-bg: rgba(156, 85, 24, 0.1);
+  --color-status-error: #b83b36;
+  --color-status-error-bg: rgba(184, 59, 54, 0.1);
+  --color-status-info: #2b62a8;
+  --color-status-info-bg: rgba(43, 98, 168, 0.1);
+
+  --shadow-popover: 0 12px 32px rgba(17, 19, 23, 0.12);
+}
+
+/* Accessibility: Strict Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+  }
+}
