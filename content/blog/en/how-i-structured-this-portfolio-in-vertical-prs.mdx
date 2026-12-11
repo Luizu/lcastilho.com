@@ -1,0 +1,63 @@
+---
+slug: how-i-structured-this-portfolio-in-vertical-prs
+translationKey: portfolio-vertical-prs
+locale: en
+title: How I Structured This Portfolio in Vertical PRs
+summary: Why I split a personal engineering site into thin, shippable vertical PRs with a Turborepo monorepo, validated bilingual MDX content, and zero-config local DX.
+tags:
+  - Architecture
+  - Next.js
+  - TypeScript
+publishedAt: "2026-12-10"
+draft: false
+---
+
+## Why Vertical PRs Instead of One Big Rewrite
+
+Personal sites usually stall for the same reason side projects do: you open one branch, try to design the tokens, build the CMS, wire up the database, and polish copy all at once. Two weekends later the branch has 90 changed files and nothing is deployed.
+
+When I started this repository, I treated it like a small production product. Every pull request had to leave `main` deployable, pass lint, typecheck, unit tests, and Playwright E2E checks, and own one thin vertical slice:
+
+1. **Monorepo & CI foundation** — Turborepo, pnpm workspaces, Biome, TypeScript strict config, and Playwright wired up before any page existed.
+2. **Design tokens & editorial shell** — Mineral Paper light default, Full Obsidian dark theme, and `EN` / `PT-BR` routing with cookie persistence.
+3. **Content engine** — Typed Zod schemas for MDX frontmatter, bilingual parity validation, and build-time search/knowledge chunk generation.
+4. **Cases & career timeline** — Real production outcomes above the fold instead of generic skill bars.
+5. **Technical blog** — This section: URL-based tag filtering, `68ch` reading measure, sticky Table of Contents, and Shiki syntax highlighting.
+
+Keeping each PR scoped to one deliverable made code review and visual regression checks straightforward. If a layout tweak broke mobile overflow at `375px`, Playwright caught it in the same PR before merge.
+
+## Separating Content Validation from Rendering
+
+One rule I wanted from day one was that broken content should fail at build time, not in production. All MDX files live under `content/cases/{en,pt-br}` and `content/blog/{en,pt-br}`, and `@portfolio/content` validates every file against strict Zod schemas before Next.js builds.
+
+Every document carries a `translationKey`. During indexing, the loader verifies that every English document has a matching Portuguese sibling (unless explicitly opted out with `singleLocale: true`). That same key powers the locale switcher on detail pages so switching from `EN` to `PT-BR` lands on the translated slug instead of a 404.
+
+```ts
+import type { BlogPostDocument, Locale } from "@portfolio/content";
+
+export function findTranslatedPostHref(
+  current: BlogPostDocument,
+  allPostsForTargetLocale: readonly BlogPostDocument[],
+  targetLocale: Locale,
+): string | null {
+  const sibling = allPostsForTargetLocale.find(
+    (doc) => doc.frontmatter.translationKey === current.frontmatter.translationKey,
+  );
+
+  return sibling ? `/${targetLocale}/blog/${sibling.frontmatter.slug}` : null;
+}
+```
+
+Because `apps/web` consumes `@portfolio/content` through a thin repository module, the UI never touches `fs` directly or duplicates frontmatter parsing.
+
+## Zero-Config Local Setup with Explicit Boundaries
+
+A public portfolio repo should boot cleanly with `pnpm install && pnpm dev` without requiring someone to provision PostgreSQL, Redis, or an LLM API key just to render pages.
+
+For static and editorial features — Home, Cases, About, and Blog — everything compiles from versioned TypeScript and MDX files in the repository. When dynamic features like metrics or AI search are added in later PRs, they sit behind explicit port interfaces with deterministic in-memory adapters when external environment variables are absent.
+
+## Trade-offs Worth Calling Out
+
+- **URL query filtering (`?tag=`) over client-side state** — Filtering the blog index via `searchParams` keeps links shareable, works without client hydration, and avoids shipping extra state management for a list of articles.
+- **No heavy UI component library** — A small `@portfolio/design-system` package with CSS custom properties gives tighter control over typography, `1px` hairline dividers, and dark-mode parity than overriding a large third-party theme.
+- **Build-time Shiki highlighting** — Code blocks are highlighted on the server during RSC rendering, shipping zero syntax-highlighting JavaScript to the browser while preserving both light and dark themes.

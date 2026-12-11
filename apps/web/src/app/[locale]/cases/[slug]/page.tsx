@@ -131,7 +131,11 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
         </header>
 
         <div className="pt-10">
-          <MdxRenderer source={doc.body} />
+          <MdxRenderer
+            source={doc.body}
+            copyLabel={dict.codeBlock.copyLabel}
+            copiedLabel={dict.codeBlock.copiedLabel}
+          />
         </div>
       </Container>
     </article>

@@ -1,0 +1,110 @@
+---
+slug: resolvendo-race-conditions-postgres-e-retry-storms
+translationKey: postgres-race-conditions-retry-storms
+locale: pt-br
+title: Resolvendo Race Conditions no PostgreSQL e Retry Storms em Pagamentos
+summary: Como zeramos ~40 erros diários de concorrência no checkout e paramos uma tempestade de ~500 retentativas em gift cards tirando chamadas HTTP de dentro dos locks e aplicando idempotência estrita.
+tags:
+  - PostgreSQL
+  - Redis
+  - Backend
+publishedAt: "2026-12-11"
+draft: false
+---
+
+## Como Dois Problemas Pequenos Se Somaram no Pico de Tráfego
+
+Em um checkout de comércio unificado que atende tanto PDVs físicos quanto o e-commerce, bugs de concorrência quase nunca aparecem em homologação. Eles surgem nos picos de fim de semana, quando o operador clica duas vezes, a rede oscila e webhooks de pagamento chegam fora de ordem.
+
+Enfrentamos duas falhas que se retroalimentavam:
+
+1. **Cerca de 40 erros diários de race condition na confirmação de pedidos e pagamentos** — Requisições concorrentes liam a mesma perna de pagamento em `PENDING`, ambas passavam pela validação em memória e disputavam a escrita no banco.
+2. **Uma tempestade de ~500 requisições contra o gateway de gift cards ePay** — Quando uma chamada sofria timeout ou retornava recusa de negócio encapsulada como erro genérico, o worker retentava em loop sem classificar falhas terminais nem deduplicar execuções em andamento.
+
+Resolver os dois pontos exigiu separar transições de estado no banco de chamadas de rede externas e tratar idempotência como invariante do PostgreSQL, não como checagem otimista no Node.js.
+
+## Locks Curtos e Nenhuma Chamada Externa Dentro da Transação
+
+Uma armadilha clássica ao introduzir `SELECT ... FOR UPDATE` é segurar a transação do PostgreSQL aberta enquanto se chama um provedor de pagamento externo. Se o gateway demorar 15 segundos para responder, o pool de conexões satura e bloqueia operações que nada tinham a ver com aquele pedido.
+
+Em vez disso, quebramos cada perna de pagamento em três fases curtas e explícitas:
+
+1. **Reserva (transação curta)** — Insere ou reivindica a tentativa de forma idempotente em `IN_FLIGHT`. Se outro worker já reivindicou ou capturou a chave, a execução encerra imediatamente.
+2. **Chamada ao provedor (sem transação aberta)** — Executa o HTTP contra o gateway usando a mesma `idempotency_key` determinística e timeout estrito.
+3. **Finalização (transação curta)** — Faz lock da linha com `FOR UPDATE`, confirma que o estado ainda é `IN_FLIGHT` e transita para `CAPTURED` ou `FAILED`.
+
+```sql
+-- Fase 1: Reivindicar atomicamente a tentativa antes de chamar o provedor
+BEGIN;
+
+INSERT INTO payment_attempts (idempotency_key, order_id, amount_cents, status)
+VALUES ($1, $2, $3, 'IN_FLIGHT')
+ON CONFLICT (idempotency_key) DO NOTHING
+RETURNING id, status;
+
+COMMIT;
+
+-- Fase 3: Finalizar após o retorno HTTP (nunca segurar lock durante I/O externo)
+BEGIN;
+
+SELECT id, status
+FROM payment_attempts
+WHERE idempotency_key = $1
+FOR UPDATE;
+
+UPDATE payment_attempts
+SET status = 'CAPTURED',
+    provider_tx_id = $2,
+    updated_at = NOW()
+WHERE idempotency_key = $1
+  AND status = 'IN_FLIGHT'
+RETURNING id, status;
+
+COMMIT;
+```
+
+Com a constraint `UNIQUE (idempotency_key)` garantindo exclusividade no banco, cliques duplicados no PDV e webhooks simultâneos deixaram de gerar capturas parciais ou erros de concorrência.
+
+## Parando a Tempestade de ~500 Retentativas
+
+O retry storm acontecia porque qualquer resposta diferente de `2xx` era tratada como erro transiente. Um vale-presente sem saldo ou já utilizado era reenviado repetidamente até cair na dead-letter queue, consumindo o limite de taxa do provedor para todas as outras lojas.
+
+Colocamos duas proteções no cliente de pagamento:
+
+- **Classificação explícita de erro** — Apenas timeouts de rede, `429` e `5xx` entram em retry. Erros de validação e recusas de negócio (`400`, `402`, `404`, `409`, `422`) falham na primeira tentativa.
+- **Backoff exponencial limitado com jitter + lock seguro por token no Redis** — Impede workers concorrentes de baterem no mesmo cartão e garante que um worker lento nunca apague o lock de uma tentativa mais recente.
+
+```ts
+const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+
+export interface ProviderAttemptResult {
+  readonly ok: boolean;
+  readonly status: number;
+  readonly retryable: boolean;
+}
+
+export function classifyProviderResponse(status: number): ProviderAttemptResult {
+  if (status >= 200 && status < 300) {
+    return { ok: true, status, retryable: false };
+  }
+  return {
+    ok: false,
+    status,
+    retryable: RETRYABLE_STATUSES.has(status),
+  };
+}
+
+export function computeBackoffMs(attempt: number, baseMs = 200, maxMs = 4_000): number {
+  const exponential = Math.min(maxMs, baseMs * 2 ** Math.max(0, attempt - 1));
+  const jitter = Math.floor(Math.random() * Math.min(150, exponential));
+  return Math.min(maxMs, exponential + jitter);
+}
+```
+
+Na liberação do lock de curto TTL no Redis, comparamos o token único dentro de um script Lua antes de deletar a chave, evitando que um lock expirado de um worker lento remova um lock ativo de outra requisição.
+
+## Resultados Medidos em Produção
+
+- **~40 → 0** erros diários de concorrência e race condition na captura de pedidos e pagamentos.
+- **~500 → 1** requisição por transação de gift card no ePay, encerrando incidentes de rate limit.
+- **Zero saturação do pool de conexões** durante lentidões do provedor, pois nenhuma transação do PostgreSQL aguarda I/O HTTP externo.

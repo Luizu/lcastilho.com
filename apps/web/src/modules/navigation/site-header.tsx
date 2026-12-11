@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 import { LocaleSwitcher } from "@/modules/i18n/locale-switcher";
+import { MobileNavMenu } from "./mobile-nav-menu";
 
 export interface SiteHeaderProps {
   readonly locale: Locale;
@@ -15,7 +16,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#262B34] bg-[#0E1013] text-[#F4F3EF]">
-      <Container className="flex h-[72px] items-center justify-between gap-2.5 sm:gap-4">
+      <Container className="flex h-[72px] items-center justify-between gap-2 sm:gap-4">
         <Link
           href={`/${locale}`}
           aria-label={`Luiz Castilho ${dict.nav.home}`}
@@ -25,13 +26,19 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
           <BrandLogo tone="dark" />
         </Link>
 
-        <div className="flex items-center gap-2.5 sm:gap-6">
-          <nav aria-label="Primary" className="flex items-center gap-2.5 sm:gap-6">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-6">
+          <nav aria-label="Primary" className="hidden items-center gap-6 sm:flex">
             <Link
               href={`/${locale}/cases`}
               className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
             >
               {dict.nav.cases}
+            </Link>
+            <Link
+              href={`/${locale}/blog`}
+              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
+            >
+              {dict.nav.blog}
             </Link>
             <Link
               href={`/${locale}/about`}
@@ -55,10 +62,11 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={dict.nav.cvAriaLabel}
-              className="inline-flex h-8 items-center whitespace-nowrap rounded-[4px] bg-[#F4F3EF] px-2.5 font-mono text-xs font-semibold text-[#111317] transition-colors duration-150 hover:bg-[#DF9142] hover:text-[#111317] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142] sm:px-3"
+              className="hidden h-8 items-center whitespace-nowrap rounded-[4px] bg-[#F4F3EF] px-3 font-mono text-xs font-semibold text-[#111317] transition-colors duration-150 hover:bg-[#DF9142] hover:text-[#111317] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142] sm:inline-flex"
             >
               {dict.nav.cvShort}
             </a>
+            <MobileNavMenu locale={locale} dict={dict} resumeHref={resumeHref} />
           </div>
         </div>
       </Container>

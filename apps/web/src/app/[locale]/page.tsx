@@ -1,10 +1,11 @@
 import { isLocale } from "@portfolio/content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCaseStudies } from "@/modules/content/repository";
+import { getBlogPosts, getCaseStudies } from "@/modules/content/repository";
 import { AiWorkflowSection } from "@/modules/home/ai-workflow-section";
 import { ExperienceSection } from "@/modules/home/experience-section";
 import { HomeHero } from "@/modules/home/home-hero";
+import { RecentPostsSection } from "@/modules/home/recent-posts-section";
 import { SelectedWorkSection } from "@/modules/home/selected-work-section";
 import { getDictionary } from "@/modules/i18n";
 
@@ -30,6 +31,7 @@ export default async function LocaleHomePage({ params }: LocaleHomePageProps) {
 
   const dict = getDictionary(locale);
   const cases = getCaseStudies(locale);
+  const posts = getBlogPosts(locale);
 
   return (
     <>
@@ -37,6 +39,7 @@ export default async function LocaleHomePage({ params }: LocaleHomePageProps) {
       <SelectedWorkSection locale={locale} dict={dict} cases={cases} />
       <AiWorkflowSection dict={dict} />
       <ExperienceSection locale={locale} dict={dict} />
+      <RecentPostsSection locale={locale} dict={dict} posts={posts} />
     </>
   );
 }

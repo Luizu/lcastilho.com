@@ -29,6 +29,18 @@ test("redirects root to /en, renders Mineral Paper editorial body default, toggl
   await expect(visibleLogo).toHaveAttribute("src", "/brand/logo-white-tight.png");
   expect(await visibleLogo.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 
+  // Desktop nav is visible and mobile hamburger trigger is hidden at 1280x800
+  await expect(page.getByTestId("mobile-nav-toggle")).toBeHidden();
+  await expect(
+    page.locator("header").getByRole("link", { name: "Cases", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator("header").getByRole("link", { name: "Blog", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator("header").getByRole("link", { name: "About", exact: true }),
+  ).toBeVisible();
+
   // Toggle to Full Obsidian Dark mode (#0E1013 = rgb(14, 16, 19))
   await page.getByTestId("theme-toggle").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -82,7 +94,7 @@ test("switches locale between /en and /pt-br with localized copy, html lang, and
   await expect(switcher).toHaveText("EN / PT");
 });
 
-test("renders mobile viewport (390x844 and 375x812) without horizontal overflow and with visible PNG logo", async ({
+test("renders mobile viewport (390x844 and 375x812) without horizontal overflow, with visible PNG logo, and functional mobile menu", async ({
   page,
 }) => {
   for (const viewport of [
@@ -102,5 +114,29 @@ test("renders mobile viewport (390x844 and 375x812) without horizontal overflow 
     expect(await visibleLogo.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(
       0,
     );
+
+    const menuToggle = page.getByTestId("mobile-nav-toggle");
+    await expect(menuToggle).toBeVisible();
+    await expect(menuToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByTestId("mobile-nav-panel")).toHaveCount(0);
+
+    if (viewport.width === 375) {
+      await menuToggle.click();
+      await expect(menuToggle).toHaveAttribute("aria-expanded", "true");
+      const panel = page.getByTestId("mobile-nav-panel");
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole("link", { name: "Cases", exact: true })).toBeVisible();
+      await expect(panel.getByRole("link", { name: "Blog", exact: true })).toBeVisible();
+      await expect(panel.getByRole("link", { name: "About", exact: true })).toBeVisible();
+
+      const hasNoOverflowWithMenuOpen = await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      );
+      expect(hasNoOverflowWithMenuOpen).toBe(true);
+
+      await page.keyboard.press("Escape");
+      await expect(menuToggle).toHaveAttribute("aria-expanded", "false");
+      await expect(page.getByTestId("mobile-nav-panel")).toHaveCount(0);
+    }
   }
 });
