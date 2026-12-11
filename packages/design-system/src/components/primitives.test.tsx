@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { THEME_STORAGE_KEY } from "../theme";
+import { applyTheme, THEME_CHANGE_EVENT, THEME_STORAGE_KEY } from "../theme";
 import { Badge } from "./badge";
 import { BrandLogo } from "./brand-logo";
 import { Button } from "./button";
@@ -75,6 +75,22 @@ describe("design-system primitives", () => {
       <ThemeToggle tone="dark-bar" darkLabel="Switch to dark" lightLabel="Switch to light" />,
     );
     expect(screen.getByTestId("theme-toggle")).toHaveClass("text-[#A6ACB8]");
+  });
+
+  it("reacts to THEME_CHANGE_EVENT dispatched externally", () => {
+    render(<ThemeToggle darkLabel="Switch to dark" lightLabel="Switch to light" />);
+    const button = screen.getByRole("button", { name: "Switch to dark" });
+
+    act(() => {
+      document.documentElement.setAttribute("data-theme", "dark");
+      window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: "dark" }));
+    });
+    expect(button).toHaveAccessibleName("Switch to light");
+
+    act(() => {
+      applyTheme("light");
+    });
+    expect(button).toHaveAccessibleName("Switch to dark");
   });
 
   it("renders Button variants and forwards click handlers", () => {

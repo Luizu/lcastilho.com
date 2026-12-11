@@ -1,10 +1,14 @@
-import type { Locale } from "@portfolio/content";
+import type { Locale, SearchRecord } from "@portfolio/content/client";
+import rawSearchIndex from "@portfolio/content/generated/search-index.json";
 import { BrandLogo, Container, ThemeToggle } from "@portfolio/design-system";
 import Link from "next/link";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 import { LocaleSwitcher } from "@/modules/i18n/locale-switcher";
+import { CommandPalette } from "@/modules/search/command-palette";
 import { MobileNavMenu } from "./mobile-nav-menu";
+
+const SEARCH_RECORDS = rawSearchIndex as readonly SearchRecord[];
 
 export interface SiteHeaderProps {
   readonly locale: Locale;
@@ -13,6 +17,7 @@ export interface SiteHeaderProps {
 
 export function SiteHeader({ locale, dict }: SiteHeaderProps) {
   const resumeHref = getResumePdfPath(locale);
+  const localeRecords = SEARCH_RECORDS.filter((record) => record.locale === locale);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#262B34] bg-[#0E1013] text-[#F4F3EF]">
@@ -51,6 +56,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
           <span className="hidden h-4 w-px bg-[#262B34] sm:block" aria-hidden="true" />
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <CommandPalette locale={locale} records={localeRecords} />
             <LocaleSwitcher locale={locale} ariaLabel={dict.switchLocaleLabel} />
             <ThemeToggle
               tone="dark-bar"

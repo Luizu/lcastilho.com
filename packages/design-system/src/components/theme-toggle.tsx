@@ -2,7 +2,14 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { DEFAULT_THEME, resolveNextTheme, THEME_STORAGE_KEY, type Theme } from "../theme";
+import {
+  applyTheme,
+  DEFAULT_THEME,
+  readCurrentTheme,
+  resolveNextTheme,
+  THEME_CHANGE_EVENT,
+  type Theme,
+} from "../theme";
 
 export type ThemeToggleTone = "default" | "dark-bar";
 
@@ -26,33 +33,6 @@ function resolveToneClasses(tone: ThemeToggleTone): string {
   }
 }
 
-function readCurrentTheme(): Theme {
-  if (typeof document === "undefined") {
-    return DEFAULT_THEME;
-  }
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-}
-
-function applyTheme(next: Theme): void {
-  switch (next) {
-    case "dark":
-      document.documentElement.setAttribute("data-theme", "dark");
-      break;
-    case "light":
-      document.documentElement.removeAttribute("data-theme");
-      break;
-    default: {
-      const exhaustive: never = next;
-      throw new Error(`Unhandled Theme: ${String(exhaustive)}`);
-    }
-  }
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, next);
-  } catch {
-    // Ignore storage failures in restricted browsing contexts
-  }
-}
-
 export function ThemeToggle({
   darkLabel,
   lightLabel,
@@ -63,6 +43,11 @@ export function ThemeToggle({
 
   useEffect(() => {
     setTheme(readCurrentTheme());
+    const handleThemeChange = () => {
+      setTheme(readCurrentTheme());
+    };
+    window.addEventListener(THEME_CHANGE_EVENT, handleThemeChange);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, handleThemeChange);
   }, []);
 
   const handleToggle = () => {

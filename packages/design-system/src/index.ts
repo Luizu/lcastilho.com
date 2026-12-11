@@ -11,10 +11,13 @@ export {
   type ThemeToggleTone,
 } from "./components/theme-toggle";
 export {
+  applyTheme,
   DEFAULT_THEME,
   getThemeInitScript,
   isTheme,
+  readCurrentTheme,
   resolveNextTheme,
+  THEME_CHANGE_EVENT,
   THEME_STORAGE_KEY,
   type Theme,
 } from "./theme";
