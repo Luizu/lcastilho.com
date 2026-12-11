@@ -4,6 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { getLocaleLangInitScript } from "@/modules/i18n";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -46,6 +47,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: deterministic static pre-hydration theme script */}
         <script dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: deterministic static pre-hydration locale lang script */}
+        <script dangerouslySetInnerHTML={{ __html: getLocaleLangInitScript() }} />
       </head>
       <body className="flex min-h-screen flex-col">
         {children}

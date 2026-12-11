@@ -24,3 +24,15 @@ body {
   color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
 }
+
+.shiki-container .shiki,
+.shiki-container .shiki span {
+  color: var(--shiki-dark);
+  background-color: transparent;
+}
+
+[data-theme="light"] .shiki-container .shiki,
+[data-theme="light"] .shiki-container .shiki span {
+  color: var(--shiki-light);
+  background-color: transparent;
+}
