@@ -2,6 +2,7 @@ import { isLocale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import {
   getEducation,
   getExperienceTimeline,
@@ -55,6 +56,9 @@ export default async function AboutPage({ params }: AboutPageProps) {
             <p className="max-w-[65ch] text-base leading-relaxed text-ink-secondary">
               {dict.aboutPage.intro}
             </p>
+            <div className="pt-1">
+              <AssistantTriggerButton label={dict.assistantTriggerLabel} />
+            </div>
           </div>
 
           <div className="flex flex-col justify-end gap-3 md:col-span-4 md:items-end">

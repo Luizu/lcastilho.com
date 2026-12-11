@@ -3,6 +3,7 @@ export interface Dictionary {
   readonly switchLocaleLabel: string;
   readonly themeDarkLabel: string;
   readonly themeLightLabel: string;
+  readonly assistantTriggerLabel: string;
   readonly nav: {
     readonly home: string;
     readonly cases: string;
@@ -146,6 +147,7 @@ export const enDictionary: Dictionary = {
   switchLocaleLabel: "Switch to Portuguese (PT-BR)",
   themeDarkLabel: "Switch to dark theme",
   themeLightLabel: "Switch to light theme",
+  assistantTriggerLabel: "Ask AI about my work →",
   nav: {
     home: "Home",
     cases: "Cases",

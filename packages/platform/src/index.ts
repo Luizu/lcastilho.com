@@ -1,4 +1,11 @@
 export {
+  buildGroundedSystemPrompt,
+  DEFAULT_AI_MODEL_ID,
+  DeterministicMockAssistantEngine,
+  extractCitations,
+  VercelAiSdkAssistantEngine,
+} from "./adapters/assistant";
+export {
   ConsoleEmailSender,
   InMemoryBudgetGuard,
   InMemoryMetricsStore,
@@ -17,6 +24,14 @@ export {
   DEFAULT_CONTACT_TO_EMAIL,
 } from "./factory";
 export type {
+  AssistantChunkKind,
+  AssistantCitation,
+  AssistantEngine,
+  AssistantGenerateInput,
+  AssistantKnowledgeChunk,
+  AssistantLocale,
+  AssistantMessage,
+  AssistantStreamOutput,
   BudgetCheckResult,
   BudgetGuard,
   ContactEmailMessage,

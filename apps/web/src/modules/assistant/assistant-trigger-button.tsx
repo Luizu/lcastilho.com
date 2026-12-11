@@ -1,0 +1,24 @@
+"use client";
+
+import { dispatchOpenAssistant } from "./events";
+
+export interface AssistantTriggerButtonProps {
+  readonly label: string;
+  readonly className?: string | undefined;
+}
+
+export function AssistantTriggerButton({ label, className }: AssistantTriggerButtonProps) {
+  return (
+    <button
+      type="button"
+      data-testid="open-assistant-button"
+      onClick={dispatchOpenAssistant}
+      className={
+        className ??
+        "inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent transition-colors duration-150 hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+      }
+    >
+      {label}
+    </button>
+  );
+}

@@ -1,5 +1,10 @@
 import { Redis } from "@upstash/redis";
 import {
+  DEFAULT_AI_MODEL_ID,
+  DeterministicMockAssistantEngine,
+  VercelAiSdkAssistantEngine,
+} from "./adapters/assistant";
+import {
   ConsoleEmailSender,
   InMemoryBudgetGuard,
   InMemoryMetricsStore,
@@ -23,6 +28,8 @@ export function createPlatformServices(
   const upstashUrl = env.UPSTASH_REDIS_REST_URL?.trim();
   const upstashToken = env.UPSTASH_REDIS_REST_TOKEN?.trim();
   const resendApiKey = env.RESEND_API_KEY?.trim();
+  const openAiApiKey = env.OPENAI_API_KEY?.trim();
+  const aiModelId = env.AI_MODEL_ID?.trim() || DEFAULT_AI_MODEL_ID;
 
   const redis =
     upstashUrl && upstashToken ? new Redis({ url: upstashUrl, token: upstashToken }) : null;
@@ -40,10 +47,14 @@ export function createPlatformServices(
           env.CONTACT_FROM_EMAIL?.trim() || DEFAULT_CONTACT_FROM_EMAIL,
         )
       : new ConsoleEmailSender(),
+    assistant: openAiApiKey
+      ? new VercelAiSdkAssistantEngine(openAiApiKey, aiModelId)
+      : new DeterministicMockAssistantEngine(),
     hashSalt: env.METRICS_HASH_SALT?.trim() || "local-dev-salt",
     mode: {
       redis: redis ? "upstash" : "memory",
       email: resendApiKey ? "resend" : "console",
+      ai: openAiApiKey ? "live" : "mock",
     },
   };
 }

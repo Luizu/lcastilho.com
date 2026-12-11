@@ -70,14 +70,60 @@ export interface EmailSender {
   send(message: ContactEmailMessage): Promise<ContactSendResult>;
 }
 
+export type AssistantLocale = "en" | "pt-br";
+export type AssistantChunkKind = "case" | "blog" | "career";
+
+export interface AssistantCitation {
+  readonly title: string;
+  readonly section: string;
+  readonly url: string;
+  readonly kind: AssistantChunkKind;
+}
+
+export interface AssistantKnowledgeChunk {
+  readonly id: string;
+  readonly kind: AssistantChunkKind;
+  readonly locale: AssistantLocale;
+  readonly slug: string;
+  readonly title: string;
+  readonly section: string;
+  readonly url: string;
+  readonly text: string;
+  readonly tags: readonly string[];
+}
+
+export interface AssistantMessage {
+  readonly role: "user" | "assistant";
+  readonly content: string;
+}
+
+export interface AssistantGenerateInput {
+  readonly locale: AssistantLocale;
+  readonly messages: readonly AssistantMessage[];
+  readonly chunks: readonly AssistantKnowledgeChunk[];
+  readonly signal?: AbortSignal | undefined;
+}
+
+export interface AssistantStreamOutput {
+  readonly textStream: AsyncIterable<string>;
+  readonly citations: readonly AssistantCitation[];
+  getEstimatedTokens(): Promise<number>;
+}
+
+export interface AssistantEngine {
+  stream(input: AssistantGenerateInput): Promise<AssistantStreamOutput>;
+}
+
 export interface PlatformServices {
   readonly metrics: MetricsStore;
   readonly rateLimiter: RateLimiter;
   readonly budgetGuard: BudgetGuard;
   readonly emailSender: EmailSender;
+  readonly assistant: AssistantEngine;
   readonly hashSalt: string;
   readonly mode: {
     readonly redis: "upstash" | "memory";
     readonly email: "resend" | "console";
+    readonly ai: "live" | "mock";
   };
 }

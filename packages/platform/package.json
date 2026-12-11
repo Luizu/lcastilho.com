@@ -12,7 +12,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/openai": "4.0.133",
     "@upstash/redis": "1.41.1",
+    "ai": "7.1.4",
     "resend": "6.43.2"
   },
   "devDependencies": {
