@@ -30,16 +30,3 @@
     var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco,
     Consolas, monospace;
 }
-
-/* Polarity-aware display for locked raster PNG logo pairs */
-:root .brand-pair-light {
-  display: none;
-}
-
-[data-theme="light"] .brand-pair-dark {
-  display: none;
-}
-
-[data-theme="light"] .brand-pair-light {
-  display: inline-flex;
-}

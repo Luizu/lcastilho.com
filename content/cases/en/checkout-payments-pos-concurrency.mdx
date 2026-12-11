@@ -1,0 +1,78 @@
+---
+slug: checkout-payments-pos-concurrency
+translationKey: checkout-payments-pos
+locale: en
+index: "02"
+title: Checkout, Multi-Provider Payments & POS Latency
+summary: Cut POS receipt print latency from 155ms to 39ms, stopped a ~500-request ePay retry storm, eliminated ~40 daily production race errors, and supported 6+ combined payment methods.
+company: Stefanini LATAM · NIU / Ri Happy
+role: Senior Software Engineer
+period: Nov 2025 – Present
+featured: true
+publishedAt: "2026-12-01"
+metrics:
+  - value: "155 → 39ms"
+    label: Print latency
+  - value: "~500 → 1"
+    label: ePay retry storm
+  - value: "~40 → 0"
+    label: Daily race errors
+stack:
+  - TypeScript
+  - Node.js
+  - Fastify
+  - PostgreSQL
+  - Redis
+  - RabbitMQ
+  - PIX
+  - ePay
+---
+
+## Problem & Constraints
+
+Store checkout terminals and web checkout shared the same order and payment orchestration layer. During peak retail hours, three production issues stacked on top of each other:
+
+1. **POS `PRINT` latency sat at 155ms**, stalling cashiers right after payment capture while the API re-queried static store/fiscal metadata on every receipt.
+2. **Concurrent stock and payment callbacks** threw roughly 40 race-condition errors per day on `POST /order`, occasionally double-reserving inventory or leaving split payments half-captured.
+3. **An ePay gift-card integration retry bug** fired up to ~500 duplicate requests for a single card when the gateway returned a transient timeout, tripping provider rate limits.
+
+At the same time, checkout needed to support combining **6+ gift cards alongside credit card or PIX** in a single order with clean rollback if any leg failed.
+
+## Architecture & Trade-offs
+
+### Cutting POS Print Latency by 75% (155ms → 39ms)
+
+Profiling the `PRINT` endpoint showed over 110ms spent repeating joins for store fiscal headers, tax templates, and terminal capabilities that rarely changed during a business day. I introduced a short-TTL Redis read-through cache keyed by `(tenant_id, store_id, fiscal_version)` with explicit invalidation on back-office updates, plus trimmed redundant ORM hydration on `POST /order` (dropping order creation latency by 15%).
+
+### Eliminating ~40 Daily Race Errors & the ~500-Request ePay Storm
+
+For multi-leg checkout (gift cards + card/PIX), I moved reservation and capture state transitions into explicit PostgreSQL row-level locks (`SELECT ... FOR UPDATE`) paired with deterministic idempotency keys per payment leg. On the ePay client, we added an in-flight Redis lock + bounded exponential backoff with terminal error classification so non-retryable gift-card responses stop after the first attempt instead of looping ~500 times.
+
+```sql
+BEGIN;
+
+SELECT id, status, remaining_balance_cents
+FROM gift_card_reservations
+WHERE order_id = $1 AND card_hash = $2
+FOR UPDATE;
+
+-- Only transition from PENDING -> CAPTURED once per idempotency key
+UPDATE gift_card_reservations
+SET status = 'CAPTURED',
+    provider_tx_id = $3,
+    captured_at = NOW()
+WHERE id = $4 AND status = 'PENDING';
+
+COMMIT;
+```
+
+### Multi-Provider Orchestration
+
+Splitting payment execution into a provider-agnostic state machine (`AUTHORIZED` → `CAPTURED` | `COMPENSATED`) allowed cashiers and shoppers to stack 6+ gift cards with PIX or credit card while guaranteeing automatic compensation if the final payment leg declined.
+
+## Results
+
+- **155ms → 39ms** (`-75%`) POS `PRINT` endpoint latency and **-15%** on `POST /order`.
+- **~500 → 1** ePay gift-card request per transaction, ending provider throttling incidents.
+- **~40 → 0** daily production concurrency and race-condition errors.
+- Reliable checkout combining **6+ gift cards with credit card or PIX** under one transactional state machine.

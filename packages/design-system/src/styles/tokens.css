@@ -1,50 +1,48 @@
 /**
- * Luiz Castilho — Production Design Tokens (Level 4 VI System)
- * Direction: Architectural Precision & Refined Engineering Instrument (A + C)
- * Polarity: Dark Default (#0E1013 Obsidian) + Light Mode (#F4F3EF Mineral Paper)
- * Locked Logo Source: AC-3 (brand/assets/logo/)
- * License: Design tokens structured for Next.js / Tailwind CSS v4 / CSS Variables
- * Note: Code may be open-sourced; personal brand identity ("Luiz Castilho" / "LC") remains reserved.
+ * Luiz Castilho — Production Design Tokens (Home v5 Editorial System)
+ * Direction: Architectural Precision & Editorial Craft
+ * Polarity: Mineral Paper Editorial Body (#F4F3EF) default + Full Obsidian Dark (#0E1013) toggle
+ * Header, Hero & Footer: Solid Obsidian (#0E1013) with tight-cropped transparent AC-3 PNG mark
  */
 
 :root {
   /* ========================================================================
-   * 1. COLOR SYSTEM — DARK DEFAULT (OBSIDIAN INSTRUMENT)
+   * 1. COLOR SYSTEM — MINERAL PAPER EDITORIAL DEFAULT
    * ======================================================================== */
-  color-scheme: dark light;
+  color-scheme: light dark;
 
   /* Surfaces */
-  --color-bg-canvas: #0e1013; /* Primary canvas — Obsidian Dark */
-  --color-bg-surface: #15181d; /* Cards, navbar, code blocks — Graphite Surface */
-  --color-bg-elevated: #1c2027; /* Modals, popovers, interactive hover */
-  --color-bg-recessed: #090b0d; /* Deep recessed technical wells */
+  --color-bg-canvas: #f4f3ef; /* Architectural Mineral Paper */
+  --color-bg-surface: #fbfbf9; /* Elevated editorial surface */
+  --color-bg-elevated: #eae8e1; /* Recessed code & subtle hover */
+  --color-bg-recessed: #e2dfd7; /* Deep recessed well */
 
-  /* Ink / Text (WCAG Verified on #0E1013) */
-  --color-text-primary: #f4f3ef; /* 17.16:1 AAA — Mineral Off-White */
-  --color-text-secondary: #a6acb8; /* 8.10:1 AAA  — Technical Slate */
-  --color-text-tertiary: #7a818c; /* 4.85:1 AA   — Metadata & Hairline Gray */
-  --color-text-inverse: #111317; /* Carbon Ink on light badges/pills */
+  /* Ink / Text (WCAG Verified on #F4F3EF) */
+  --color-text-primary: #111317; /* 16.75:1 AAA — Carbon Ink */
+  --color-text-secondary: #4c515c; /* 7.20:1 AAA  — Editorial Slate */
+  --color-text-tertiary: #666b75; /* 4.82:1 AA   — Technical Metadata */
+  --color-text-inverse: #f4f3ef; /* Off-White on dark surfaces */
 
   /* Structural Hairlines & Borders */
-  --color-border-subtle: #262b34; /* 1px architectural divider */
-  --color-border-strong: #3a414e; /* Focus / active frame rule */
-  --color-border-hairline: #7a818c; /* Neutral logo vertical hairline */
+  --color-border-subtle: #d6d5cf; /* 1px architectural divider */
+  --color-border-strong: #aeada6; /* Focus / active frame rule */
+  --color-border-hairline: #848a94;
 
-  /* Signature Accent — Signal Amber (Non-neon technical instrument) */
-  --color-accent-primary: #df9142; /* 7.50:1 AAA on #0E1013 */
-  --color-accent-hover: #eba55d; /* Hover state */
-  --color-accent-muted: rgba(223, 145, 66, 0.14);
-  --color-accent-border: rgba(223, 145, 66, 0.38);
+  /* Signature Accent — Architectural Copper */
+  --color-accent-primary: #9c5518; /* 5.08:1 AA on #F4F3EF */
+  --color-accent-hover: #7e4311;
+  --color-accent-muted: rgba(156, 85, 24, 0.1);
+  --color-accent-border: rgba(156, 85, 24, 0.34);
 
   /* Desaturated Engineering Status Colors */
-  --color-status-success: #3fa374;
-  --color-status-success-bg: rgba(63, 163, 116, 0.12);
-  --color-status-warning: #df9142;
-  --color-status-warning-bg: rgba(223, 145, 66, 0.12);
-  --color-status-error: #d95f59;
-  --color-status-error-bg: rgba(217, 95, 89, 0.12);
-  --color-status-info: #5b91d6;
-  --color-status-info-bg: rgba(91, 145, 214, 0.12);
+  --color-status-success: #1f7a52;
+  --color-status-success-bg: rgba(31, 122, 82, 0.1);
+  --color-status-warning: #9c5518;
+  --color-status-warning-bg: rgba(156, 85, 24, 0.1);
+  --color-status-error: #b83b36;
+  --color-status-error-bg: rgba(184, 59, 54, 0.1);
+  --color-status-info: #2b62a8;
+  --color-status-info-bg: rgba(43, 98, 168, 0.1);
 
   /* ========================================================================
    * 2. TYPOGRAPHY SYSTEM (BILINGUAL PT-BR / EN — SIL OFL / next/font/google)
@@ -116,7 +114,7 @@
 
   /* Flat-first elevation (borders lead; shadows only for floating layers) */
   --shadow-none: none;
-  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-popover: 0 12px 32px rgba(17, 19, 23, 0.12);
 
   /* Motion — Crisp Engineering Discipline */
   --duration-fast: 120ms; /* Button press, copy feedback */
@@ -126,49 +124,49 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
   /* Logo Reference Geometry */
-  --logo-min-height-primary: 28px; /* With hairline */
-  --logo-min-height-compact: 18px; /* Without hairline */
-  --logo-min-size-icon: 16px; /* Standalone LC monogram */
+  --logo-min-height-primary: 28px;
+  --logo-min-height-compact: 22px;
+  --logo-min-size-icon: 16px;
 }
 
 /* ==========================================================================
- * LIGHT MODE — ARCHITECTURAL MINERAL PAPER
+ * DARK MODE — FULL OBSIDIAN INSTRUMENT
  * ========================================================================== */
-[data-theme="light"] {
+[data-theme="dark"] {
   /* Surfaces */
-  --color-bg-canvas: #f4f3ef; /* Architectural Mineral Paper */
-  --color-bg-surface: #fbfbf9; /* Elevated spec panel */
-  --color-bg-elevated: #eae8e1; /* Recessed code & subtle hover */
-  --color-bg-recessed: #e2dfd7; /* Deep recessed well */
+  --color-bg-canvas: #0e1013; /* Primary canvas — Obsidian Dark */
+  --color-bg-surface: #15181d; /* Cards, code blocks — Graphite Surface */
+  --color-bg-elevated: #1c2027; /* Modals, popovers, interactive hover */
+  --color-bg-recessed: #090b0d; /* Deep recessed technical wells */
 
-  /* Ink / Text (WCAG Verified on #F4F3EF) */
-  --color-text-primary: #111317; /* 16.75:1 AAA — Carbon Ink */
-  --color-text-secondary: #4c515c; /* 7.20:1 AAA  — Editorial Slate */
-  --color-text-tertiary: #666b75; /* 4.82:1 AA   — Technical Metadata */
-  --color-text-inverse: #f4f3ef; /* Off-White on dark badges */
+  /* Ink / Text (WCAG Verified on #0E1013) */
+  --color-text-primary: #f4f3ef; /* 17.16:1 AAA — Mineral Off-White */
+  --color-text-secondary: #a6acb8; /* 8.10:1 AAA  — Technical Slate */
+  --color-text-tertiary: #7a818c; /* 4.85:1 AA   — Metadata & Hairline Gray */
+  --color-text-inverse: #111317; /* Carbon Ink on light badges/pills */
 
   /* Structural Hairlines & Borders */
-  --color-border-subtle: #d6d5cf;
-  --color-border-strong: #aeada6;
-  --color-border-hairline: #848a94;
+  --color-border-subtle: #262b34; /* 1px architectural divider */
+  --color-border-strong: #3a414e; /* Focus / active frame rule */
+  --color-border-hairline: #7a818c;
 
-  /* Signature Accent — Architectural Copper */
-  --color-accent-primary: #9c5518; /* 5.08:1 AA on #F4F3EF */
-  --color-accent-hover: #7e4311;
-  --color-accent-muted: rgba(156, 85, 24, 0.1);
-  --color-accent-border: rgba(156, 85, 24, 0.34);
+  /* Signature Accent — Signal Amber (Non-neon technical instrument) */
+  --color-accent-primary: #df9142; /* 7.50:1 AAA on #0E1013 */
+  --color-accent-hover: #eba55d; /* Hover state */
+  --color-accent-muted: rgba(223, 145, 66, 0.14);
+  --color-accent-border: rgba(223, 145, 66, 0.38);
 
   /* Desaturated Engineering Status Colors */
-  --color-status-success: #1f7a52;
-  --color-status-success-bg: rgba(31, 122, 82, 0.1);
-  --color-status-warning: #9c5518;
-  --color-status-warning-bg: rgba(156, 85, 24, 0.1);
-  --color-status-error: #b83b36;
-  --color-status-error-bg: rgba(184, 59, 54, 0.1);
-  --color-status-info: #2b62a8;
-  --color-status-info-bg: rgba(43, 98, 168, 0.1);
+  --color-status-success: #3fa374;
+  --color-status-success-bg: rgba(63, 163, 116, 0.12);
+  --color-status-warning: #df9142;
+  --color-status-warning-bg: rgba(223, 145, 66, 0.12);
+  --color-status-error: #d95f59;
+  --color-status-error-bg: rgba(217, 95, 89, 0.12);
+  --color-status-info: #5b91d6;
+  --color-status-info-bg: rgba(91, 145, 214, 0.12);
 
-  --shadow-popover: 0 12px 32px rgba(17, 19, 23, 0.12);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.42);
 }
 
 /* Accessibility: Strict Reduced Motion Support */
