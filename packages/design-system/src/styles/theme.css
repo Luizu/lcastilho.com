@@ -1,0 +1,45 @@
+@theme inline {
+  --color-canvas: var(--color-bg-canvas);
+  --color-surface: var(--color-bg-surface);
+  --color-elevated: var(--color-bg-elevated);
+  --color-recessed: var(--color-bg-recessed);
+
+  --color-ink-primary: var(--color-text-primary);
+  --color-ink-secondary: var(--color-text-secondary);
+  --color-ink-tertiary: var(--color-text-tertiary);
+  --color-ink-inverse: var(--color-text-inverse);
+
+  --color-line-subtle: var(--color-border-subtle);
+  --color-line-strong: var(--color-border-strong);
+  --color-line-hairline: var(--color-border-hairline);
+
+  --color-accent: var(--color-accent-primary);
+  --color-accent-strong: var(--color-accent-hover);
+  --color-accent-tint: var(--color-accent-muted);
+  --color-accent-ring: var(--color-accent-border);
+
+  --color-status-ok: var(--color-status-success);
+  --color-status-warn: var(--color-status-warning);
+  --color-status-err: var(--color-status-error);
+  --color-status-notice: var(--color-status-info);
+
+  --font-sans:
+    var(--font-ibm-plex-sans), "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Helvetica, Arial, sans-serif;
+  --font-mono:
+    var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco,
+    Consolas, monospace;
+}
+
+/* Polarity-aware display for locked raster PNG logo pairs */
+:root .brand-pair-light {
+  display: none;
+}
+
+[data-theme="light"] .brand-pair-dark {
+  display: none;
+}
+
+[data-theme="light"] .brand-pair-light {
+  display: inline-flex;
+}
