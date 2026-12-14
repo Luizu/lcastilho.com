@@ -2,10 +2,12 @@ import type { Locale, SearchRecord } from "@portfolio/content/client";
 import rawSearchIndex from "@portfolio/content/generated/search-index.json";
 import { BrandLogo, Container, ThemeToggle } from "@portfolio/design-system";
 import Link from "next/link";
+import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 import { LocaleSwitcher } from "@/modules/i18n/locale-switcher";
 import { CommandPalette } from "@/modules/search/command-palette";
+import { DesktopNavLinks } from "./desktop-nav-links";
 import { MobileNavMenu } from "./mobile-nav-menu";
 
 const SEARCH_RECORDS = rawSearchIndex as readonly SearchRecord[];
@@ -20,66 +22,42 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
   const localeRecords = SEARCH_RECORDS.filter((record) => record.locale === locale);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#262B34] bg-[#0E1013] text-[#F4F3EF]">
-      <Container className="flex h-[72px] items-center justify-between gap-2 sm:gap-4">
+    <header className="sticky top-0 z-40 border-b border-line-faint bg-canvas/88 text-ink-primary backdrop-blur-md">
+      <Container className="flex h-[76px] items-center justify-between gap-2 sm:gap-4">
         <Link
           href={`/${locale}`}
           aria-label={`Luiz Castilho ${dict.nav.home}`}
           data-testid="brand-home-link"
-          className="inline-flex shrink-0 items-center rounded-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
+          className="inline-flex shrink-0 items-center rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <BrandLogo tone="dark" />
+          <BrandLogo tone="auto" />
         </Link>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-6">
-          <nav aria-label="Primary" className="hidden items-center gap-6 sm:flex">
-            <Link
-              href={`/${locale}/cases`}
-              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
-            >
-              {dict.nav.cases}
-            </Link>
-            <Link
-              href={`/${locale}/blog`}
-              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
-            >
-              {dict.nav.blog}
-            </Link>
-            <Link
-              href={`/${locale}/about`}
-              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
-            >
-              {dict.nav.about}
-            </Link>
-            <Link
-              href={`/${locale}/contact`}
-              className="whitespace-nowrap text-sm font-medium text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142]"
-            >
-              {dict.nav.contact}
-            </Link>
-          </nav>
+        <DesktopNavLinks locale={locale} nav={dict.nav} />
 
-          <span className="hidden h-4 w-px bg-[#262B34] sm:block" aria-hidden="true" />
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <CommandPalette locale={locale} records={localeRecords} />
-            <LocaleSwitcher locale={locale} ariaLabel={dict.switchLocaleLabel} />
-            <ThemeToggle
-              tone="dark-bar"
-              darkLabel={dict.themeDarkLabel}
-              lightLabel={dict.themeLightLabel}
-            />
-            <a
-              href={resumeHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={dict.nav.cvAriaLabel}
-              className="hidden h-8 items-center whitespace-nowrap rounded-[4px] bg-[#F4F3EF] px-3 font-mono text-xs font-semibold text-[#111317] transition-colors duration-150 hover:bg-[#DF9142] hover:text-[#111317] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142] sm:inline-flex"
-            >
-              {dict.nav.cvShort}
-            </a>
-            <MobileNavMenu locale={locale} dict={dict} resumeHref={resumeHref} />
-          </div>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <AssistantTriggerButton
+            label={dict.nav.consoleShort}
+            testId="header-console-trigger"
+            className="hidden h-[34px] items-center whitespace-nowrap rounded-[6px] border border-line-subtle bg-surface px-2.5 font-mono text-xs font-medium text-ink-secondary transition-colors duration-150 hover:border-line-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none lg:inline-flex"
+          />
+          <CommandPalette locale={locale} records={localeRecords} />
+          <LocaleSwitcher locale={locale} ariaLabel={dict.switchLocaleLabel} />
+          <ThemeToggle
+            tone="default"
+            darkLabel={dict.themeDarkLabel}
+            lightLabel={dict.themeLightLabel}
+          />
+          <a
+            href={resumeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={dict.nav.cvAriaLabel}
+            className="hidden h-[34px] items-center whitespace-nowrap rounded-[6px] bg-ink-primary px-3 font-mono text-xs font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent hover:text-[#111317] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:inline-flex"
+          >
+            {dict.nav.cvShort}
+          </a>
+          <MobileNavMenu locale={locale} dict={dict} resumeHref={resumeHref} />
         </div>
       </Container>
     </header>
