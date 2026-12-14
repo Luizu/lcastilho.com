@@ -25,7 +25,6 @@ export interface Dictionary {
     readonly mobileNavAriaLabel: string;
   };
   readonly hero: {
-    readonly availability: string;
     readonly name: string;
     readonly role: string;
     readonly roleHighlight: string;
@@ -202,13 +201,11 @@ export const enDictionary: Dictionary = {
     mobileNavAriaLabel: "Mobile navigation",
   },
   hero: {
-    availability: "Available for Senior / Staff roles · Remote Brazil & International",
     name: "Luiz Castilho",
     role: "Senior Full Stack & AI Engineer",
-    roleHighlight: "Senior Full Stack & AI Engineer",
-    roleContinuation:
-      "designing distributed systems, payments, and unified commerce in production.",
-    bio: "6+ years shipping end-to-end software in TypeScript, Node.js, Next.js, and PostgreSQL — from database concurrency and multi-provider payments to fast web interfaces and cost-capped production AI. Currently leading critical deliveries at Stefanini LATAM (NIU / Ri Happy).",
+    roleHighlight: "Senior Full Stack & AI Engineer.",
+    roleContinuation: "Building distributed systems, payments, and unified commerce in production.",
+    bio: "6+ years shipping end-to-end software in TypeScript, Node.js, Next.js, and PostgreSQL, from database concurrency and multi-provider payments to fast web interfaces and cost-capped production AI. Currently working on critical deliveries at Stefanini LATAM (NIU / Ri Happy).",
     ctaCases: "Explore cases ↓",
     ctaResume: "Download Resume (PDF) ↓",
     ctaAskAi: "Ask AI",
@@ -252,7 +249,7 @@ export const enDictionary: Dictionary = {
     aiWorkflowIndex: "02 / APPLIED AI ENGINEERING",
     aiWorkflowTitle: "How I ship software with AI without losing rigor",
     aiWorkflowIntro:
-      "I treat AI models as disciplined engineering tools backed by specs, strict types, and fast tests — both in daily delivery velocity and in multi-tenant production features.",
+      "I treat AI models as disciplined engineering tools backed by specs, strict types, and fast tests, both in daily delivery velocity and in multi-tenant production features.",
     aiTryConsoleLabel: "Try Portfolio AI",
     aiWorkflowSteps: [
       {
@@ -366,7 +363,7 @@ export const enDictionary: Dictionary = {
     indexLabel: "CONTACT",
     title: "Start a Conversation",
     subtitle:
-      "Hiring for a Senior / Staff Full Stack or AI Engineering role, or want to discuss distributed systems and architecture? Send a note directly — I reply within 24 hours.",
+      "Hiring for a Senior / Staff Full Stack or AI Engineering role, or want to discuss distributed systems and architecture? Send a note directly. I reply within 24 hours.",
     directHeading: "Direct Channels",
     directNote: "Prefer email? Reach out directly or download my ATS-ready resume.",
     locationLabel: "Vila Velha, ES, Brazil · Remote (UTC-3)",

@@ -26,21 +26,13 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
       />
 
       <Container className="relative">
-        <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-line-faint bg-surface px-3.5 py-1.5 font-mono text-xs text-ink-secondary">
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 shrink-0 rounded-full bg-status-ok shadow-[0_0_0_4px_var(--color-status-success-bg)]"
-          />
-          <span>{dict.hero.availability}</span>
-        </div>
-
         <h1 className="mb-4 text-[clamp(3rem,6.6vw,5.25rem)] leading-[0.98] font-bold tracking-[-0.04em] text-ink-primary">
           {dict.hero.name}
           <span className="text-accent">.</span>
         </h1>
 
         <p className="mb-5 max-w-[34ch] text-[clamp(1.25rem,2.4vw,1.8rem)] leading-[1.28] font-medium tracking-[-0.02em] text-ink-secondary">
-          <strong className="font-semibold text-ink-primary">{dict.hero.roleHighlight}</strong> —{" "}
+          <strong className="font-semibold text-ink-primary">{dict.hero.roleHighlight}</strong>{" "}
           {dict.hero.roleContinuation}
         </p>
 

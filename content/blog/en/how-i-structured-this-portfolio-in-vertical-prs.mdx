@@ -18,11 +18,11 @@ Personal sites usually stall for the same reason side projects do: you open one 
 
 When I started this repository, I treated it like a small production product. Every pull request had to leave `main` deployable, pass lint, typecheck, unit tests, and Playwright E2E checks, and own one thin vertical slice:
 
-1. **Monorepo & CI foundation** — Turborepo, pnpm workspaces, Biome, TypeScript strict config, and Playwright wired up before any page existed.
-2. **Design tokens & editorial shell** — Mineral Paper light default, Full Obsidian dark theme, and `EN` / `PT-BR` routing with cookie persistence.
-3. **Content engine** — Typed Zod schemas for MDX frontmatter, bilingual parity validation, and build-time search/knowledge chunk generation.
-4. **Cases & career timeline** — Real production outcomes above the fold instead of generic skill bars.
-5. **Technical blog** — This section: URL-based tag filtering, `68ch` reading measure, sticky Table of Contents, and Shiki syntax highlighting.
+1. **Monorepo & CI foundation:** Turborepo, pnpm workspaces, Biome, TypeScript strict config, and Playwright wired up before any page existed.
+2. **Design tokens & editorial shell:** Obsidian Dark default, Mineral Paper light theme, and `EN` / `PT-BR` routing with cookie persistence.
+3. **Content engine:** Typed Zod schemas for MDX frontmatter, bilingual parity validation, and build-time search/knowledge chunk generation.
+4. **Cases & career timeline:** Real production outcomes upfront instead of generic skill bars.
+5. **Technical blog:** This section, with URL-based tag filtering, `68ch` reading measure, sticky Table of Contents, and Shiki syntax highlighting.
 
 Keeping each PR scoped to one deliverable made code review and visual regression checks straightforward. If a layout tweak broke mobile overflow at `375px`, Playwright caught it in the same PR before merge.
 
@@ -54,10 +54,10 @@ Because `apps/web` consumes `@portfolio/content` through a thin repository modul
 
 A public portfolio repo should boot cleanly with `pnpm install && pnpm dev` without requiring someone to provision PostgreSQL, Redis, or an LLM API key just to render pages.
 
-For static and editorial features — Home, Cases, About, and Blog — everything compiles from versioned TypeScript and MDX files in the repository. When dynamic features like metrics or AI search are added in later PRs, they sit behind explicit port interfaces with deterministic in-memory adapters when external environment variables are absent.
+For static and editorial features (Home, Cases, About, and Blog), everything compiles from versioned TypeScript and MDX files in the repository. When dynamic features like metrics or AI search are added in later PRs, they sit behind explicit port interfaces with deterministic in-memory adapters when external environment variables are absent.
 
 ## Trade-offs Worth Calling Out
 
-- **URL query filtering (`?tag=`) over client-side state** — Filtering the blog index via `searchParams` keeps links shareable, works without client hydration, and avoids shipping extra state management for a list of articles.
-- **No heavy UI component library** — A small `@portfolio/design-system` package with CSS custom properties gives tighter control over typography, `1px` hairline dividers, and dark-mode parity than overriding a large third-party theme.
-- **Build-time Shiki highlighting** — Code blocks are highlighted on the server during RSC rendering, shipping zero syntax-highlighting JavaScript to the browser while preserving both light and dark themes.
+- **URL query filtering (`?tag=`) over client-side state:** filtering the blog index via `searchParams` keeps links shareable, works without client hydration, and avoids shipping extra state management for a list of articles.
+- **No heavy UI component library:** a small `@portfolio/design-system` package with CSS custom properties gives tighter control over typography, `1px` hairline dividers, and dark-mode parity than overriding a large third-party theme.
+- **Build-time Shiki highlighting:** code blocks are highlighted on the server during RSC rendering, shipping zero syntax-highlighting JavaScript to the browser while preserving both light and dark themes.

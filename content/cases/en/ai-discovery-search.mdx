@@ -54,7 +54,7 @@ export type DiscoveryFilter = z.infer<typeof DiscoveryFilterSchema>;
 
 ### Progressive Zero-Result Broadening
 
-When a strict filter combination returns zero hits (for example, a narrow age bracket combined with a low price cap), the query planner relaxes non-critical constraints in a deterministic order — first category specificity, then age window, then price ceiling — while keeping `inStockOnly: true` intact and logging which constraint triggered broadening.
+When a strict filter combination returns zero hits (for example, a narrow age bracket combined with a low price cap), the query planner relaxes non-critical constraints in a deterministic order (first category specificity, then age window, then price ceiling) while keeping `inStockOnly: true` intact and logging which constraint triggered broadening.
 
 ### Per-Tenant Spend Caps & Graceful Degradation
 

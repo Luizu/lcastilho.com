@@ -51,7 +51,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Nov 2025 – Present",
           location: "Remote · Brazil",
           summary:
-            "Leading unified commerce, multi-provider payments, POS concurrency fixes, and AI product discovery across six TypeScript/Node.js/Next.js repositories.",
+            "Building unified commerce, multi-provider payments, POS concurrency fixes, and AI product discovery across six TypeScript/Node.js/Next.js repositories.",
           highlights: [
             "Unified ~349,000 in-store orders with online history across 3 services using cursor pagination and per-service fallbacks.",
             "Cut POS receipt print latency from 155ms to 39ms (-75%), stopped a ~500-request ePay retry storm, and eliminated ~40 daily production race errors.",
@@ -129,7 +129,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Nov 2025 – Atual",
           location: "Remoto · Brasil",
           summary:
-            "Liderando entregas de comércio unificado, pagamentos multi-provedor, concorrência no PDV e busca com IA em seis repositórios TypeScript/Node.js/Next.js.",
+            "Atuação em comércio unificado, pagamentos multi-provedor, concorrência no PDV e busca com IA em seis repositórios TypeScript/Node.js/Next.js.",
           highlights: [
             "Unifiquei ~349 mil pedidos físicos ao histórico online entre 3 serviços usando paginação por cursor e fallback por fonte.",
             "Reduzi a latência de impressão no PDV de 155ms para 39ms (-75%), encerrei tempestade de ~500 retries na ePay e zerei ~40 erros diários de race.",

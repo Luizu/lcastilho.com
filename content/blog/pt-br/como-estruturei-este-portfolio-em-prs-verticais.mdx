@@ -18,11 +18,11 @@ Sites pessoais costumam travar pelo mesmo motivo que projetos paralelos: você a
 
 Quando comecei este repositório, tratei o projeto como um produto pequeno em produção. Cada pull request precisava deixar a `main` publicável, passar por lint, typecheck, testes unitários e Playwright E2E, e entregar uma única fatia vertical:
 
-1. **Base de monorepo e CI** — Turborepo, workspaces com pnpm, Biome, TypeScript estrito e Playwright configurados antes da primeira página.
-2. **Tokens de design e shell editorial** — Tema claro Mineral Paper como padrão, tema escuro Full Obsidian e roteamento `EN` / `PT-BR` com persistência em cookie.
-3. **Motor de conteúdo** — Schemas Zod tipados para frontmatter de MDX, validação de paridade bilíngue e geração de índices em tempo de build.
-4. **Cases e trajetória** — Resultados reais de produção acima da dobra em vez de barras genéricas de habilidades.
-5. **Blog técnico** — Esta seção: filtro por tag na URL, coluna de leitura em `68ch`, sumário fixo no desktop e blocos de código com Shiki.
+1. **Base de monorepo e CI:** Turborepo, workspaces com pnpm, Biome, TypeScript estrito e Playwright configurados antes da primeira página.
+2. **Tokens de design e shell editorial:** Tema escuro Obsidian Dark como padrão, tema claro Mineral Paper e roteamento `EN` / `PT-BR` com persistência em cookie.
+3. **Motor de conteúdo:** Schemas Zod tipados para frontmatter de MDX, validação de paridade bilíngue e geração de índices em tempo de build.
+4. **Cases e trajetória:** Resultados reais de produção em destaque em vez de barras genéricas de habilidades.
+5. **Blog técnico:** Esta seção, com filtro por tag na URL, coluna de leitura em `68ch`, sumário fixo no desktop e blocos de código com Shiki.
 
 Manter cada PR focado em uma entrega tornou revisão e regressão visual muito mais simples. Se um ajuste de layout causasse overflow horizontal em `375px`, o Playwright pegava na hora, antes do merge.
 
@@ -54,10 +54,10 @@ Como o `apps/web` consome `@portfolio/content` por meio de um módulo fino de re
 
 Um repositório público de portfólio deve subir com `pnpm install && pnpm dev` sem exigir que ninguém suba PostgreSQL, Redis ou chave de LLM apenas para renderizar páginas.
 
-Para a camada estática e editorial — Início, Cases, Sobre e Blog — tudo compila a partir de arquivos TypeScript e MDX versionados no próprio repositório. Quando recursos dinâmicos como métricas ou busca com IA entram em PRs seguintes, eles ficam atrás de portas explícitas com adaptadores em memória determinísticos quando variáveis externas não estão configuradas.
+Para a camada estática e editorial (Início, Cases, Sobre e Blog), tudo compila a partir de arquivos TypeScript e MDX versionados no próprio repositório. Quando recursos dinâmicos como métricas ou busca com IA entram em PRs seguintes, eles ficam atrás de portas explícitas com adaptadores em memória determinísticos quando variáveis externas não estão configuradas.
 
 ## Trade-offs Que Valem Registro
 
-- **Filtro por query string (`?tag=`) em vez de estado local** — Filtrar o índice do blog via `searchParams` mantém links compartilháveis, funciona sem hidratação no cliente e evita carregar estado desnecessário para uma lista de artigos.
-- **Sem biblioteca pesada de componentes** — Um pacote enxuto `@portfolio/design-system` com variáveis CSS dá mais controle sobre tipografia, divisores de `1px` e consistência no modo escuro do que sobrescrever um tema de terceiros.
-- **Syntax highlighting com Shiki no servidor** — Os blocos de código são processados em tempo de renderização RSC, sem enviar JavaScript de highlighter para o navegador e mantendo suporte nativo aos temas claro e escuro.
+- **Filtro por query string (`?tag=`) em vez de estado local:** filtrar o índice do blog via `searchParams` mantém links compartilháveis, funciona sem hidratação no cliente e evita carregar estado desnecessário para uma lista de artigos.
+- **Sem biblioteca pesada de componentes:** um pacote enxuto `@portfolio/design-system` com variáveis CSS dá mais controle sobre tipografia, divisores de `1px` e consistência no modo escuro do que sobrescrever um tema de terceiros.
+- **Syntax highlighting com Shiki no servidor:** os blocos de código são processados em tempo de renderização RSC, sem enviar JavaScript de highlighter para o navegador e mantendo suporte nativo aos temas claro e escuro.

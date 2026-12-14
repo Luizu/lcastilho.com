@@ -54,7 +54,7 @@ export type DiscoveryFilter = z.infer<typeof DiscoveryFilterSchema>;
 
 ### Relaxamento Progressivo para Zero Resultados
 
-Quando uma combinação restrita de filtros retorna zero produtos (por exemplo, faixa etária estreita com preço muito baixo), o planejador relaxa restrições secundárias em ordem determinística — primeiro categoria, depois faixa etária, depois teto de preço — mantendo `inStockOnly: true` e registrando em métrica qual filtro foi flexibilizado.
+Quando uma combinação restrita de filtros retorna zero produtos (por exemplo, faixa etária estreita com preço muito baixo), o planejador relaxa restrições secundárias em ordem determinística (primeiro categoria, depois faixa etária, depois teto de preço), mantendo `inStockOnly: true` e registrando em métrica qual filtro foi flexibilizado.
 
 ### Teto de Custo por Tenant e Fallback Automático
 

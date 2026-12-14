@@ -21,13 +21,12 @@ export const ptBrDictionary: Dictionary = {
     mobileNavAriaLabel: "Navegação mobile",
   },
   hero: {
-    availability: "Disponível para vagas Sênior / Staff · Remoto Brasil & Internacional",
     name: "Luiz Castilho",
     role: "Engenheiro Full Stack Sênior & IA",
-    roleHighlight: "Engenheiro Full Stack Sênior & IA",
+    roleHighlight: "Engenheiro Full Stack Sênior & IA.",
     roleContinuation:
-      "projetando sistemas distribuídos, pagamentos e comércio unificado em produção.",
-    bio: "Há mais de 6 anos entrego software ponta a ponta em TypeScript, Node.js, Next.js e PostgreSQL — da modelagem de dados e concorrência de backend até interfaces rápidas e IA com custo previsível. Hoje lidero entregas críticas na Stefanini LATAM (NIU / Ri Happy).",
+      "Projetando sistemas distribuídos, pagamentos e comércio unificado em produção.",
+    bio: "Há mais de 6 anos entrego software ponta a ponta em TypeScript, Node.js, Next.js e PostgreSQL, indo da modelagem de dados e concorrência de backend até interfaces rápidas e IA com custo previsível. Hoje atuo em entregas críticas na Stefanini LATAM (NIU / Ri Happy).",
     ctaCases: "Explorar cases ↓",
     ctaResume: "Baixar Currículo (PDF) ↓",
     ctaAskAi: "Perguntar à IA",
@@ -71,7 +70,7 @@ export const ptBrDictionary: Dictionary = {
     aiWorkflowIndex: "02 / ENGENHARIA DE IA APLICADA",
     aiWorkflowTitle: "Como entrego software com IA sem perder rigor",
     aiWorkflowIntro:
-      "Trato modelos de IA como disciplina de engenharia apoiada em contratos, tipagem estrita e testes rápidos — tanto na velocidade do time quanto em features multi-tenant em produção.",
+      "Trato modelos de IA como disciplina de engenharia apoiada em contratos, tipagem estrita e testes rápidos, tanto na velocidade do time quanto em features multi-tenant em produção.",
     aiTryConsoleLabel: "Testar IA do portfólio",
     aiWorkflowSteps: [
       {
@@ -86,7 +85,7 @@ export const ptBrDictionary: Dictionary = {
         tag: "GUARDRAILS",
         title: "Regras versionadas no repositório",
         description:
-          "Convenções arquiteturais, limites de TypeScript e validações de lint ficam no repositório para que qualquer diff — humano ou assistido — siga o mesmo padrão.",
+          "Convenções arquiteturais, limites de TypeScript e validações de lint ficam no repositório para que qualquer diff (humano ou assistido) siga o mesmo padrão.",
       },
       {
         step: "03",
@@ -185,7 +184,7 @@ export const ptBrDictionary: Dictionary = {
     indexLabel: "CONTATO",
     title: "Vamos Conversar",
     subtitle:
-      "Recrutando para uma vaga Sênior / Staff Full Stack ou Engenharia de IA, ou quer discutir sistemas distribuídos e arquitetura? Envie uma mensagem direta — respondo em até 24 horas.",
+      "Recrutando para uma vaga Sênior / Staff Full Stack ou Engenharia de IA, ou quer discutir sistemas distribuídos e arquitetura? Envie uma mensagem direta. Respondo em até 24 horas.",
     directHeading: "Canais Diretos",
     directNote: "Prefere e-mail? Fale diretamente ou baixe meu currículo formatado para ATS.",
     locationLabel: "Vila Velha, ES, Brasil · Remoto (UTC-3)",
