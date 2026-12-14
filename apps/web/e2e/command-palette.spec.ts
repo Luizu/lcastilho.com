@@ -56,10 +56,10 @@ test("filters quick actions, toggles theme cleanly with ThemeToggle synced, supp
   await expect(dialog.getByRole("option", { name: /Toggle Dark \/ Light Theme/i })).toBeVisible();
   await page.keyboard.press("Enter");
 
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByTestId("theme-toggle")).toHaveAttribute(
     "aria-label",
-    "Switch to light theme",
+    "Switch to dark theme",
   );
   await expect(trigger).toBeFocused();
 

@@ -161,7 +161,7 @@ export function ContactForm({ locale, copy }: ContactFormProps) {
   const websiteId = `${idPrefix}-website`;
 
   const inputBaseClass =
-    "w-full rounded-[4px] border bg-surface px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-tertiary transition-colors focus:outline-none focus:ring-2 focus:ring-accent/40";
+    "w-full rounded-[6px] border bg-canvas px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-tertiary transition-colors focus:outline-none focus:ring-2 focus:ring-accent/40";
 
   return (
     <form onSubmit={handleSubmit} noValidate data-testid="contact-form" className="space-y-5">
@@ -348,7 +348,7 @@ export function ContactForm({ locale, copy }: ContactFormProps) {
           type="submit"
           disabled={status.state === "submitting"}
           data-testid="contact-submit"
-          className="inline-flex h-10 items-center justify-center rounded-[4px] bg-accent px-5 font-mono text-xs font-semibold text-[#111317] transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 motion-reduce:transition-none"
+          className="inline-flex h-10 items-center justify-center rounded-[6px] bg-accent px-5 font-mono text-xs font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 motion-reduce:transition-none"
         >
           {status.state === "submitting" ? copy.submittingLabel : copy.submitLabel}
         </button>

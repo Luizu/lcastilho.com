@@ -1,3 +1,9 @@
+export interface HeroKpi {
+  readonly value: string;
+  readonly label: string;
+  readonly accent?: boolean | undefined;
+}
+
 export interface Dictionary {
   readonly localeLabel: string;
   readonly switchLocaleLabel: string;
@@ -10,6 +16,8 @@ export interface Dictionary {
     readonly blog: string;
     readonly about: string;
     readonly contact: string;
+    readonly consoleShort: string;
+    readonly consoleAriaLabel: string;
     readonly cvShort: string;
     readonly cvAriaLabel: string;
     readonly menuOpenLabel: string;
@@ -17,29 +25,47 @@ export interface Dictionary {
     readonly mobileNavAriaLabel: string;
   };
   readonly hero: {
+    readonly availability: string;
     readonly name: string;
     readonly role: string;
+    readonly roleHighlight: string;
+    readonly roleContinuation: string;
     readonly bio: string;
     readonly ctaCases: string;
+    readonly ctaResume: string;
+    readonly ctaAskAi: string;
     readonly ctaContact: string;
+    readonly locationLine: string;
+    readonly alternateResumeLabel: string;
+    readonly kpis: readonly HeroKpi[];
   };
   readonly home: {
     readonly selectedWorkIndex: string;
     readonly selectedWorkTitle: string;
+    readonly selectedWorkSubtitle: string;
+    readonly filterAll: string;
+    readonly filterCommerce: string;
+    readonly filterPayments: string;
+    readonly filterAi: string;
+    readonly filterCdc: string;
+    readonly filterAriaLabel: string;
     readonly readCaseLabel: string;
     readonly otherCasesLabel: string;
     readonly viewAllCasesLabel: string;
     readonly aiWorkflowIndex: string;
     readonly aiWorkflowTitle: string;
     readonly aiWorkflowIntro: string;
+    readonly aiTryConsoleLabel: string;
     readonly aiWorkflowSteps: readonly {
       readonly step: string;
+      readonly tag: string;
       readonly title: string;
       readonly description: string;
     }[];
     readonly experienceIndex: string;
     readonly experienceTitle: string;
     readonly experienceIntro: string;
+    readonly gitLogCommand: string;
     readonly fullAboutLink: string;
     readonly resumeEnLabel: string;
     readonly resumePtLabel: string;
@@ -62,6 +88,13 @@ export interface Dictionary {
     readonly adjacentPostsAriaLabel: string;
     readonly previousPostLabel: string;
     readonly nextPostLabel: string;
+    readonly authorRole: string;
+    readonly askAiTitle: string;
+    readonly askAiBody: string;
+    readonly askAiCta: string;
+    readonly authorBioHeading: string;
+    readonly authorBioBody: string;
+    readonly hireContactCta: string;
   };
   readonly codeBlock: {
     readonly copyLabel: string;
@@ -76,7 +109,9 @@ export interface Dictionary {
     readonly companyLabel: string;
     readonly roleLabel: string;
     readonly periodLabel: string;
+    readonly statusProduction: string;
     readonly readInOtherLocale: string;
+    readonly askAiCaseCta: string;
   };
   readonly aboutPage: {
     readonly indexLabel: string;
@@ -134,6 +169,10 @@ export interface Dictionary {
     };
   };
   readonly footer: {
+    readonly ctaKicker: string;
+    readonly ctaTitle: string;
+    readonly ctaBody: string;
+    readonly ctaContact: string;
     readonly contactLabel: string;
     readonly casesHeading: string;
     readonly siteHeading: string;
@@ -154,6 +193,8 @@ export const enDictionary: Dictionary = {
     blog: "Blog",
     about: "About",
     contact: "Contact",
+    consoleShort: ">_ Console",
+    consoleAriaLabel: "Open Engineering Console & AI Assistant",
     cvShort: "CV ↓",
     cvAriaLabel: "Download ATS Resume PDF (English)",
     menuOpenLabel: "Open navigation menu",
@@ -161,59 +202,100 @@ export const enDictionary: Dictionary = {
     mobileNavAriaLabel: "Mobile navigation",
   },
   hero: {
-    name: "LUIZ CASTILHO",
+    availability: "Available for Senior / Staff roles · Remote Brazil & International",
+    name: "Luiz Castilho",
     role: "Senior Full Stack & AI Engineer",
-    bio: "6+ years building backend systems, web applications, and payment/logistics platforms in TypeScript, Node.js, Next.js, and PostgreSQL. Currently leading unified commerce and AI initiatives at Stefanini LATAM (NIU / Ri Happy).",
-    ctaCases: "Read Cases ↓",
-    ctaContact: "Contact",
+    roleHighlight: "Senior Full Stack & AI Engineer",
+    roleContinuation:
+      "designing distributed systems, payments, and unified commerce in production.",
+    bio: "6+ years shipping end-to-end software in TypeScript, Node.js, Next.js, and PostgreSQL — from database concurrency and multi-provider payments to fast web interfaces and cost-capped production AI. Currently leading critical deliveries at Stefanini LATAM (NIU / Ri Happy).",
+    ctaCases: "Explore cases ↓",
+    ctaResume: "Download Resume (PDF) ↓",
+    ctaAskAi: "Ask AI",
+    ctaContact: "Get in touch →",
+    locationLine: "Vila Velha, ES · UTC-3",
+    alternateResumeLabel: "Currículo PT-BR (PDF) ↓",
+    kpis: [
+      {
+        value: "349k+",
+        label: "In-store & online orders unified with cursor pagination",
+        accent: true,
+      },
+      {
+        value: "-66%",
+        label: "CI runtime across 12,553 tests using SWC & isolated DBs",
+      },
+      {
+        value: "155 → 39ms",
+        label: "75% latency cut on critical POS receipt printing",
+      },
+      {
+        value: "~40 → 0",
+        label: "Daily production race errors & ePay retry storms eliminated",
+      },
+    ],
   },
   home: {
-    selectedWorkIndex: "01 / SELECTED WORK",
-    selectedWorkTitle: "Production Case Studies",
+    selectedWorkIndex: "01 / PRODUCTION CASE STUDIES",
+    selectedWorkTitle: "Systems delivered under real constraints",
+    selectedWorkSubtitle:
+      "Business constraints, architectural trade-offs, and verified outcomes shipped to production.",
+    filterAll: "All",
+    filterCommerce: "Commerce & Logistics",
+    filterPayments: "Payments & POS",
+    filterAi: "AI & Search",
+    filterCdc: "Migrations & CDC",
+    filterAriaLabel: "Filter case studies by engineering domain",
     readCaseLabel: "Read case study →",
     otherCasesLabel: "MORE PRODUCTION CASES",
     viewAllCasesLabel: "View all cases →",
-    aiWorkflowIndex: "02 / AI IN THE ENGINEERING WORKFLOW",
-    aiWorkflowTitle: "How I Apply AI in Day-to-Day Engineering",
+    aiWorkflowIndex: "02 / APPLIED AI ENGINEERING",
+    aiWorkflowTitle: "How I ship software with AI without losing rigor",
     aiWorkflowIntro:
-      "I treat AI models as disciplined engineering tools backed by specs, strict types, and fast tests — both when shipping code and when putting LLM features into multi-tenant production.",
+      "I treat AI models as disciplined engineering tools backed by specs, strict types, and fast tests — both in daily delivery velocity and in multi-tenant production features.",
+    aiTryConsoleLabel: "Try Portfolio AI",
     aiWorkflowSteps: [
       {
         step: "01",
-        title: "Spec-first decomposition",
+        tag: "SPEC-DRIVEN",
+        title: "Contract-first decomposition",
         description:
           "Break ambiguous product requests into small, verifiable contracts (API schemas, database invariants, failure modes) before generating or writing implementation code.",
       },
       {
         step: "02",
-        title: "Repo rules & guardrails",
+        tag: "GUARDRAILS",
+        title: "Versioned repository rules",
         description:
           "Encode architectural conventions, strict TypeScript boundaries, and linter checks directly in the repository so generated diffs follow the same standards as human PRs.",
       },
       {
         step: "03",
-        title: "Fast automated TDD & isolated suites",
+        tag: "FAST TDD",
+        title: "Isolated suites & rapid feedback",
         description:
           "Pair AI-assisted iteration with sub-minute SWC test runs and isolated ephemeral integration databases so regressions fail loudly before review.",
       },
       {
         step: "04",
-        title: "Deterministic search & per-tenant caps",
+        tag: "PRODUCTION AI",
+        title: "Deterministic filters & cost caps",
         description:
-          "In production, constrain LLM outputs to Zod-validated OpenSearch filters over live inventory with Redis token budgets and automatic lexical fallback.",
+          "In production, constrain LLM outputs to Zod-validated OpenSearch filters over live inventory with per-tenant Redis budgets and automatic lexical fallback.",
       },
     ],
     experienceIndex: "03 / EXPERIENCE",
-    experienceTitle: "Where I've Worked",
+    experienceTitle: "Where I've shipped production software",
     experienceIntro:
-      "Remote-first engineering across retail commerce, fintech, education, and food-tech platforms.",
-    fullAboutLink: "Full timeline & technical skills →",
+      "Remote-first engineering across unified retail commerce, fintech, education, and food-tech platforms.",
+    gitLogCommand: "$ git log --career --stat · 6+ years · 5 chapters",
+    fullAboutLink: "Full timeline & technical stack →",
     resumeEnLabel: "Resume PDF (EN) ↓",
     resumePtLabel: "Currículo PDF (PT-BR) ↓",
     recentPostsIndex: "04 / RECENT POSTS",
-    recentPostsTitle: "Technical Writing",
+    recentPostsTitle: "Engineering notes & deep dives",
     viewAllPostsLabel: "All articles →",
-    readPostLabel: "Read article →",
+    readPostLabel: "Read →",
   },
   blogPage: {
     indexLabel: "TECHNICAL BLOG",
@@ -230,6 +312,15 @@ export const enDictionary: Dictionary = {
     adjacentPostsAriaLabel: "Adjacent articles",
     previousPostLabel: "← Newer",
     nextPostLabel: "Older →",
+    authorRole: "Senior Full Stack & AI Engineer · Stefanini LATAM",
+    askAiTitle: ">_ CONSOLE + AI",
+    askAiBody:
+      "Want to unpack a trade-off from this post or inspect related production case studies?",
+    askAiCta: "Ask AI about this post →",
+    authorBioHeading: "Written by Luiz Castilho",
+    authorBioBody:
+      "Senior Full Stack & AI Engineer building resilient TypeScript, Node.js, Next.js, and PostgreSQL systems in production.",
+    hireContactCta: "Get in touch →",
   },
   codeBlock: {
     copyLabel: "Copy",
@@ -245,7 +336,9 @@ export const enDictionary: Dictionary = {
     companyLabel: "Company",
     roleLabel: "Role",
     periodLabel: "Period",
+    statusProduction: "In production",
     readInOtherLocale: "Ler este case em Português →",
+    askAiCaseCta: ">_ Ask AI about this case",
   },
   aboutPage: {
     indexLabel: "ABOUT",
@@ -307,6 +400,11 @@ export const enDictionary: Dictionary = {
     },
   },
   footer: {
+    ctaKicker: "Next step",
+    ctaTitle: "Let's talk about your team?",
+    ctaBody:
+      "I reply within 24h regarding Senior / Staff Full Stack, AI Engineering, or distributed systems roles.",
+    ctaContact: "Send a message →",
     contactLabel: "Direct Contact",
     casesHeading: "Cases",
     siteHeading: "Site",

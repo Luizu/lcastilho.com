@@ -41,7 +41,7 @@ export function LocaleSwitcher({ locale, ariaLabel, alternateHref }: LocaleSwitc
       onClick={handleSwitch}
       aria-label={ariaLabel}
       data-testid="locale-switcher"
-      className="inline-flex h-8 items-center whitespace-nowrap px-1.5 font-mono text-xs font-medium tracking-wide text-[#A6ACB8] transition-colors duration-150 hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142] motion-reduce:transition-none"
+      className="inline-flex h-[34px] items-center whitespace-nowrap rounded-[6px] px-2 font-mono text-xs font-medium tracking-wide text-ink-secondary transition-colors duration-150 hover:bg-elevated hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
     >
       {locale === "en" ? "EN / PT" : "PT / EN"}
     </button>

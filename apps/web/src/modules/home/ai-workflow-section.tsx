@@ -1,4 +1,5 @@
 import { Container } from "@portfolio/design-system";
+import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import type { Dictionary } from "@/modules/i18n";
 
 export interface AiWorkflowSectionProps {
@@ -7,39 +8,41 @@ export interface AiWorkflowSectionProps {
 
 export function AiWorkflowSection({ dict }: AiWorkflowSectionProps) {
   return (
-    <section className="border-t border-line-subtle py-14 sm:py-16">
-      <Container>
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="space-y-3 md:col-span-4">
-            <p className="font-mono text-xs font-medium tracking-[0.08em] text-accent">
+    <section className="border-t border-line-faint py-20 sm:py-24">
+      <Container className="space-y-10">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="space-y-2">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
               {dict.home.aiWorkflowIndex}
             </p>
-            <h2 className="text-2xl font-semibold tracking-tight text-ink-primary">
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-[36px]">
               {dict.home.aiWorkflowTitle}
             </h2>
-            <p className="text-sm leading-relaxed text-ink-secondary">
-              {dict.home.aiWorkflowIntro}
-            </p>
+            <p className="max-w-[58ch] text-base text-ink-secondary">{dict.home.aiWorkflowIntro}</p>
           </div>
 
-          <div className="divide-y divide-line-subtle border-t border-b border-line-subtle md:col-span-8">
-            {dict.home.aiWorkflowSteps.map((item) => (
-              <div
-                key={item.step}
-                className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:items-baseline sm:gap-6"
-              >
-                <div className="flex items-baseline gap-3 sm:col-span-5">
-                  <span className="font-mono text-xs font-medium text-accent">{item.step}</span>
-                  <h3 className="text-base font-semibold tracking-tight text-ink-primary">
-                    {item.title}
-                  </h3>
-                </div>
-                <p className="text-sm leading-relaxed text-ink-secondary sm:col-span-7">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
+          <AssistantTriggerButton
+            label={`>_ ${dict.home.aiTryConsoleLabel}`}
+            testId="ai-workflow-console-trigger"
+            className="inline-flex h-11 items-center gap-2 rounded-[6px] border border-line-subtle bg-surface px-4 font-mono text-xs font-medium text-ink-primary transition-colors duration-150 hover:border-accent-ring hover:bg-elevated hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {dict.home.aiWorkflowSteps.map((item) => (
+            <div
+              key={item.step}
+              className="flex flex-col gap-2.5 rounded-[8px] border border-line-faint bg-surface p-7 transition-colors duration-150 hover:border-line-strong motion-reduce:transition-none"
+            >
+              <span className="font-mono text-xs font-medium tracking-[0.06em] text-accent">
+                {item.step} / {item.tag}
+              </span>
+              <h3 className="text-lg font-semibold tracking-[-0.015em] text-ink-primary">
+                {item.title}
+              </h3>
+              <p className="text-[15px] leading-relaxed text-ink-secondary">{item.description}</p>
+            </div>
+          ))}
         </div>
       </Container>
     </section>

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   buildGroundedSystemPrompt,
+  DEFAULT_AI_MODEL_ID,
+  DEFAULT_OPENROUTER_MODEL_ID,
   DeterministicMockAssistantEngine,
   extractCitations,
+  OPENROUTER_BASE_URL,
 } from "./adapters/assistant";
-import { createPlatformServices } from "./factory";
+import { createPlatformServices, resolveLiveAssistantConfig } from "./factory";
 import type { AssistantKnowledgeChunk } from "./types";
 
 const CHUNKS: readonly AssistantKnowledgeChunk[] = [
@@ -95,14 +98,47 @@ describe("AssistantEngine adapters", () => {
     expect(ptResult.citations).toHaveLength(0);
   });
 
-  it("selects mock AI mode by default and live AI mode when OPENAI_API_KEY is configured", () => {
+  it("selects mock AI mode by default and live AI mode for OpenAI or OpenRouter", () => {
     const devServices = createPlatformServices({});
     expect(devServices.mode.ai).toBe("mock");
+    expect(resolveLiveAssistantConfig({})).toBeNull();
 
-    const liveServices = createPlatformServices({
+    const openAiServices = createPlatformServices({
       OPENAI_API_KEY: "sk-test-123",
-      AI_MODEL_ID: "gpt-4o-mini",
     });
-    expect(liveServices.mode.ai).toBe("live");
+    expect(openAiServices.mode.ai).toBe("live");
+    expect(resolveLiveAssistantConfig({ OPENAI_API_KEY: "sk-test-123" })).toEqual({
+      provider: "openai",
+      apiKey: "sk-test-123",
+      modelId: DEFAULT_AI_MODEL_ID,
+    });
+
+    const openRouterServices = createPlatformServices({
+      OPENROUTER_API_KEY: "sk-or-v1-test",
+    });
+    expect(openRouterServices.mode.ai).toBe("live");
+    expect(
+      resolveLiveAssistantConfig({
+        OPENROUTER_API_KEY: "sk-or-v1-test",
+        NEXT_PUBLIC_SITE_URL: "https://lcastilho.com",
+      }),
+    ).toEqual({
+      provider: "openrouter",
+      apiKey: "sk-or-v1-test",
+      modelId: DEFAULT_OPENROUTER_MODEL_ID,
+      baseURL: OPENROUTER_BASE_URL,
+      siteUrl: "https://lcastilho.com",
+    });
+
+    expect(
+      resolveLiveAssistantConfig({
+        OPENROUTER_API_KEY: "sk-or-v1-test",
+        AI_MODEL_ID: "google/gemini-2.5-flash",
+      }),
+    ).toMatchObject({
+      provider: "openrouter",
+      modelId: "google/gemini-2.5-flash",
+      baseURL: OPENROUTER_BASE_URL,
+    });
   });
 });

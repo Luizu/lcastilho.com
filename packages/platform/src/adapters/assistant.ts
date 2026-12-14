@@ -10,6 +10,18 @@ import type {
 } from "../types";
 
 export const DEFAULT_AI_MODEL_ID = "gpt-4o-mini";
+export const DEFAULT_OPENROUTER_MODEL_ID = "deepseek/deepseek-v4.1-flash";
+export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+
+export type AssistantProviderKind = "openai" | "openrouter";
+
+export interface LiveAssistantConfig {
+  readonly provider: AssistantProviderKind;
+  readonly apiKey: string;
+  readonly modelId: string;
+  readonly baseURL?: string | undefined;
+  readonly siteUrl?: string | undefined;
+}
 
 export function extractCitations(chunks: readonly AssistantKnowledgeChunk[]): AssistantCitation[] {
   const seen = new Set<string>();
@@ -117,20 +129,45 @@ export class DeterministicMockAssistantEngine implements AssistantEngine {
   }
 }
 
-export class VercelAiSdkAssistantEngine implements AssistantEngine {
-  private readonly apiKey: string;
-  private readonly modelId: string;
+function createLanguageModel(config: LiveAssistantConfig) {
+  switch (config.provider) {
+    case "openrouter": {
+      const openrouter = createOpenAI({
+        name: "openrouter",
+        apiKey: config.apiKey,
+        baseURL: config.baseURL ?? OPENROUTER_BASE_URL,
+        headers: {
+          "HTTP-Referer": config.siteUrl ?? "https://lcastilho.com",
+          "X-Title": "Luiz Castilho Portfolio",
+        },
+      });
+      return openrouter.chat(config.modelId);
+    }
+    case "openai": {
+      const openai = createOpenAI({
+        apiKey: config.apiKey,
+        ...(config.baseURL ? { baseURL: config.baseURL } : {}),
+      });
+      return config.baseURL ? openai.chat(config.modelId) : openai(config.modelId);
+    }
+    default: {
+      const exhaustive: never = config.provider;
+      throw new Error(`Unhandled AssistantProviderKind: ${String(exhaustive)}`);
+    }
+  }
+}
 
-  constructor(apiKey: string, modelId = DEFAULT_AI_MODEL_ID) {
-    this.apiKey = apiKey;
-    this.modelId = modelId;
+export class VercelAiSdkAssistantEngine implements AssistantEngine {
+  private readonly config: LiveAssistantConfig;
+
+  constructor(config: LiveAssistantConfig) {
+    this.config = config;
   }
 
   async stream(input: AssistantGenerateInput): Promise<AssistantStreamOutput> {
     const citations = extractCitations(input.chunks);
-    const openai = createOpenAI({ apiKey: this.apiKey });
     const result = streamText({
-      model: openai(this.modelId),
+      model: createLanguageModel(this.config),
       system: buildGroundedSystemPrompt(input.locale, input.chunks),
       messages: input.messages.map((message) => ({
         role: message.role,

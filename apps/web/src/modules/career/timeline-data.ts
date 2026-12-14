@@ -1,13 +1,16 @@
 import type { Locale } from "@portfolio/content";
 
 export interface ExperienceEntry {
+  readonly commitHash: string;
+  readonly isHead?: boolean | undefined;
   readonly company: string;
-  readonly client?: string;
+  readonly client?: string | undefined;
   readonly role: string;
   readonly period: string;
   readonly location: string;
   readonly summary: string;
   readonly highlights: readonly string[];
+  readonly stack: readonly string[];
 }
 
 export interface EducationEntry {
@@ -40,6 +43,8 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
     case "en":
       return [
         {
+          commitHash: "a7f3c1e",
+          isHead: true,
           company: "Stefanini LATAM",
           client: "NIU / Ri Happy",
           role: "Senior Software Engineer",
@@ -53,8 +58,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Reduced CI runtime by 66% across 12,553 tests using SWC and parallel isolated databases.",
             "Built Fastify + OpenSearch AI product discovery with deterministic structured filters and per-tenant spend caps.",
           ],
+          stack: ["TypeScript", "Fastify 5", "Next.js 15", "PostgreSQL", "Redis", "OpenSearch"],
         },
         {
+          commitHash: "6e3b91d",
           company: "Pecege",
           role: "Software Engineer & Tech Lead",
           period: "Jul 2022 – Oct 2025",
@@ -66,8 +73,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Executed incremental zero-downtime strangler migration with dual-read verification.",
             "Owned architecture reviews, code quality standards, and CI reliability for the squad.",
           ],
+          stack: ["NestJS", "PostgreSQL", "TypeScript", "Docker", "AWS"],
         },
         {
+          commitHash: "4c10a8b",
           company: "FunderPro",
           role: "Software Engineer (Contract)",
           period: "Apr 2023 – Aug 2025",
@@ -78,8 +87,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Shipped an affiliate attribution and payout system driving +20% customer acquisition.",
             "Reduced production defects by 15% through stricter TypeScript contracts and automated regression tests.",
           ],
+          stack: ["TypeScript", "Node.js", "Next.js", "PostgreSQL", "Redis"],
         },
         {
+          commitHash: "2b8d4f0",
           company: "PRTE Tecnologia",
           client: "Leroy Merlin",
           role: "Software Engineer",
@@ -91,8 +102,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Implemented PostgreSQL-to-MongoDB real-time synchronization using Debezium and Apache Kafka.",
             "Built idempotent event projections resistant to out-of-order replays.",
           ],
+          stack: ["Node.js", "Apache Kafka", "Debezium CDC", "PostgreSQL", "MongoDB"],
         },
         {
+          commitHash: "19e7c03",
           company: "Tastefy",
           role: "Full Stack Engineer",
           period: "Apr 2021 – Jul 2022",
@@ -102,11 +115,14 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           highlights: [
             "Delivered Node.js APIs and React frontends handling high-frequency menu, order, and delivery updates.",
           ],
+          stack: ["Node.js", "React", "TypeScript", "PostgreSQL"],
         },
       ];
     case "pt-br":
       return [
         {
+          commitHash: "a7f3c1e",
+          isHead: true,
           company: "Stefanini LATAM",
           client: "NIU / Ri Happy",
           role: "Engenheiro de Software Sênior",
@@ -120,8 +136,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Cortei 66% do tempo de CI em 12.553 testes com SWC e bancos paralelos isolados.",
             "Construí busca de descoberta com IA em Fastify + OpenSearch usando filtros determinísticos e teto de custo por tenant.",
           ],
+          stack: ["TypeScript", "Fastify 5", "Next.js 15", "PostgreSQL", "Redis", "OpenSearch"],
         },
         {
+          commitHash: "6e3b91d",
           company: "Pecege",
           role: "Engenheiro de Software e Tech Lead",
           period: "Jul 2022 – Out 2025",
@@ -133,8 +151,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Migração incremental sem downtime no padrão strangler com scripts de validação em leitura dupla.",
             "Responsável por revisões arquiteturais, padrões de código e estabilidade de CI do squad.",
           ],
+          stack: ["NestJS", "PostgreSQL", "TypeScript", "Docker", "AWS"],
         },
         {
+          commitHash: "4c10a8b",
           company: "FunderPro",
           role: "Engenheiro de Software (Contrato)",
           period: "Abr 2023 – Ago 2025",
@@ -145,8 +165,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Entreguei sistema de afiliados que impulsionou +20% na aquisição de clientes.",
             "Reduzi bugs em produção em 15% com contratos TypeScript mais rígidos e testes automatizados de regressão.",
           ],
+          stack: ["TypeScript", "Node.js", "Next.js", "PostgreSQL", "Redis"],
         },
         {
+          commitHash: "2b8d4f0",
           company: "PRTE Tecnologia",
           client: "Leroy Merlin",
           role: "Engenheiro de Software",
@@ -158,8 +180,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
             "Implementei sincronização PostgreSQL → MongoDB em tempo real usando Debezium e Apache Kafka.",
             "Projetei consumidores idempotentes resilientes a replays fora de ordem.",
           ],
+          stack: ["Node.js", "Apache Kafka", "Debezium CDC", "PostgreSQL", "MongoDB"],
         },
         {
+          commitHash: "19e7c03",
           company: "Tastefy",
           role: "Engenheiro Full Stack",
           period: "Abr 2021 – Jul 2022",
@@ -169,6 +193,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           highlights: [
             "Entreguei APIs Node.js e frontends React para cardápios, pedidos e acompanhamento de entrega.",
           ],
+          stack: ["Node.js", "React", "TypeScript", "PostgreSQL"],
         },
       ];
     default: {

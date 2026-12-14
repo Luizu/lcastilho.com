@@ -308,7 +308,7 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
         aria-modal="true"
         aria-label={copy.dialogAriaLabel}
         data-testid="command-palette-dialog"
-        className="relative z-10 w-full max-w-xl overflow-hidden rounded-[4px] border border-line-strong bg-surface text-ink-primary shadow-[var(--shadow-popover)]"
+        className="relative z-10 w-full max-w-xl overflow-hidden rounded-[8px] border border-line-strong bg-surface text-ink-primary shadow-[var(--shadow-popover)]"
       >
         <div className="flex items-center gap-3 border-b border-line-subtle px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-ink-tertiary" aria-hidden="true" />
@@ -415,7 +415,7 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
         aria-label={copy.triggerAriaLabel}
         title={copy.triggerAriaLabel}
         data-testid="command-palette-trigger"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] font-mono text-xs font-medium tracking-wide text-[#A6ACB8] transition-colors duration-150 hover:bg-[#1C2027] hover:text-[#F4F3EF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DF9142] motion-reduce:transition-none sm:w-auto sm:px-1.5 sm:hover:bg-transparent"
+        className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[6px] border border-line-subtle bg-surface font-mono text-xs font-medium tracking-wide text-ink-secondary transition-colors duration-150 hover:border-line-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:w-auto sm:px-2.5"
       >
         <Search className="h-4 w-4 sm:hidden" aria-hidden="true" />
         <span className="hidden whitespace-nowrap sm:inline">⌘K</span>

@@ -1,25 +1,43 @@
 import { expect, test } from "@playwright/test";
 
-test("renders Home v5 with Case 01 visible on first desktop screen, navigates Cases 01 & 02, preserves translated slug on EN <-> PT-BR switch, renders About, and serves ATS PDFs", async ({
+test("renders Editorial Horizon Hero & KPIs above fold, filters Cases by domain, navigates Cases 01 & 02 with bilingual slug parity, renders About git-log, and serves ATS PDFs", async ({
   page,
   request,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/en");
 
-  // Case 01 title, summary, and metrics appear on first desktop viewport (y < 800)
+  // Personal Hero + 4-KPI proof band visible above the fold on desktop (y < 800)
+  const kpiBand = page.getByTestId("hero-kpi-band");
+  await expect(kpiBand).toBeVisible();
+  const kpiBox = await kpiBand.boundingBox();
+  expect(kpiBox).not.toBeNull();
+  if (kpiBox) {
+    expect(kpiBox.y).toBeLessThan(800);
+  }
+  await expect(kpiBand).toContainText("349k+");
+  await expect(kpiBand).toContainText("155 → 39ms");
+
+  // Interactive domain filter bar filters cases cleanly
+  const domainFilters = page.getByTestId("case-domain-filters");
+  await domainFilters.getByRole("button", { name: "Payments & POS" }).click();
+  await expect(
+    page
+      .locator("main")
+      .getByRole("link", { name: "Checkout, Multi-Provider Payments & POS Latency", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator("main")
+      .getByRole("link", { name: "Omnichannel Logistics & Unified Commerce", exact: true }),
+  ).toHaveCount(0);
+
+  await domainFilters.getByRole("button", { name: /^All/ }).click();
   const case01Heading = page.locator("main").getByRole("link", {
     name: "Omnichannel Logistics & Unified Commerce",
     exact: true,
   });
   await expect(case01Heading).toBeVisible();
-  const case01Box = await case01Heading.boundingBox();
-  expect(case01Box).not.toBeNull();
-  if (case01Box) {
-    expect(case01Box.y).toBeLessThan(800);
-  }
-  await expect(page.getByText("349,000").first()).toBeVisible();
-  await expect(page.getByText("155 → 39ms").first()).toBeVisible();
 
   // Navigate to Case 01 and switch EN <-> PT-BR preserving exact translated case slug
   await case01Heading.click();
@@ -53,7 +71,7 @@ test("renders Home v5 with Case 01 visible on first desktop screen, navigates Ca
   await expect(page).toHaveURL(/\/en\/cases\/checkout-payments-pos-concurrency$/);
   await expect(page.getByText("155 → 39ms").first()).toBeVisible();
 
-  // Verify About page timeline & education
+  // Verify About page git-log timeline & education
   await page.goto("/en/about");
   await expect(page.getByText("Stefanini LATAM").first()).toBeVisible();
   await expect(page.getByText("Pecege").first()).toBeVisible();

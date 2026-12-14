@@ -36,26 +36,26 @@ export default async function ContactPage({ params }: ContactPageProps) {
   const whatsappUrl = process.env.NEXT_PUBLIC_WHATSAPP_URL?.trim();
 
   return (
-    <div className="py-12 sm:py-16">
+    <div className="py-14 sm:py-20">
       <Container className="space-y-12">
-        <header className="space-y-3 border-b border-line-subtle pb-8">
-          <p className="font-mono text-xs font-medium tracking-[0.08em] text-accent">
+        <header className="space-y-3 border-b border-line-faint pb-10">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
             {dict.contactPage.indexLabel}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-[-0.03em] text-ink-primary sm:text-5xl">
             {dict.contactPage.title}
           </h1>
-          <p className="max-w-[65ch] text-base leading-relaxed text-ink-secondary">
+          <p className="max-w-[64ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
             {dict.contactPage.subtitle}
           </p>
         </header>
 
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
-          <div className="md:col-span-7">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="rounded-[8px] border border-line-faint bg-surface p-6 sm:p-8 md:col-span-7">
             <ContactForm locale={locale} copy={dict.contactPage.form} />
           </div>
 
-          <aside className="space-y-6 border-t border-line-subtle pt-8 md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-10">
+          <aside className="space-y-6 rounded-[8px] border border-line-faint bg-surface p-6 sm:p-8 md:col-span-5">
             <div className="space-y-2">
               <h2 className="font-mono text-xs uppercase tracking-[0.08em] text-ink-tertiary">
                 {dict.contactPage.directHeading}
@@ -65,7 +65,7 @@ export default async function ContactPage({ params }: ContactPageProps) {
               </p>
             </div>
 
-            <div className="space-y-3 border-t border-line-subtle pt-5">
+            <div className="space-y-2.5 border-t border-line-faint pt-5">
               <a
                 href="mailto:contato@lcastilho.com"
                 className="block w-fit font-mono text-sm font-medium text-accent transition-colors hover:text-accent-strong"
@@ -77,7 +77,7 @@ export default async function ContactPage({ params }: ContactPageProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 border-t border-line-subtle pt-5 text-sm text-ink-secondary">
+            <div className="flex flex-wrap items-center gap-4 border-t border-line-faint pt-5 text-sm text-ink-secondary">
               <a
                 href="https://linkedin.com/in/luiz-castilho"
                 target="_blank"
@@ -106,12 +106,12 @@ export default async function ContactPage({ params }: ContactPageProps) {
               </a>
             </div>
 
-            <div className="flex flex-wrap gap-3 border-t border-line-subtle pt-5">
+            <div className="flex flex-wrap gap-2.5 border-t border-line-faint pt-5">
               <a
                 href="/resume/Luiz_Castilho_Resume_EN.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center rounded-[4px] border border-line-strong px-3.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex h-10 items-center rounded-[6px] border border-line-subtle bg-canvas px-3.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-accent-ring hover:text-accent"
               >
                 {dict.home.resumeEnLabel}
               </a>
@@ -119,7 +119,7 @@ export default async function ContactPage({ params }: ContactPageProps) {
                 href="/resume/Luiz_Castilho_CV_PTBR.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center rounded-[4px] border border-line-strong px-3.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex h-10 items-center rounded-[6px] border border-line-subtle bg-canvas px-3.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-accent-ring hover:text-accent"
               >
                 {dict.home.resumePtLabel}
               </a>

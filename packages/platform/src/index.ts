@@ -1,8 +1,12 @@
 export {
+  type AssistantProviderKind,
   buildGroundedSystemPrompt,
   DEFAULT_AI_MODEL_ID,
+  DEFAULT_OPENROUTER_MODEL_ID,
   DeterministicMockAssistantEngine,
   extractCitations,
+  type LiveAssistantConfig,
+  OPENROUTER_BASE_URL,
   VercelAiSdkAssistantEngine,
 } from "./adapters/assistant";
 export {
@@ -22,6 +26,7 @@ export {
   createPlatformServices,
   DEFAULT_CONTACT_FROM_EMAIL,
   DEFAULT_CONTACT_TO_EMAIL,
+  resolveLiveAssistantConfig,
 } from "./factory";
 export type {
   AssistantChunkKind,

@@ -47,21 +47,23 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   const normalizedActiveTag = activeTag?.trim().toLowerCase();
 
   return (
-    <div className="py-12 sm:py-16">
+    <div className="py-14 sm:py-20">
       <Container>
-        <header className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col gap-5 pb-10 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-3xl space-y-3">
-            <p className="font-mono text-xs font-medium tracking-[0.08em] text-accent">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
               {dict.blogPage.indexLabel}
             </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-[-0.03em] text-ink-primary sm:text-5xl">
               {dict.blogPage.title}
             </h1>
-            <p className="text-base leading-relaxed text-ink-secondary">{dict.blogPage.subtitle}</p>
+            <p className="max-w-[60ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
+              {dict.blogPage.subtitle}
+            </p>
           </div>
           <a
             href={`/${locale}/rss.xml`}
-            className="w-fit shrink-0 rounded-[2px] border border-line-subtle px-2.5 py-1 font-mono text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="w-fit shrink-0 rounded-full border border-line-subtle bg-surface px-3.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             RSS ↗
           </a>
@@ -70,15 +72,15 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
         <nav
           aria-label={dict.blogPage.tagFiltersAriaLabel}
           data-testid="blog-tag-filters"
-          className="flex flex-wrap items-center gap-2 border-t border-line-subtle py-4"
+          className="flex flex-wrap items-center gap-2 border-t border-line-faint py-5"
         >
           <Link
             href={`/${locale}/blog`}
             aria-current={!normalizedActiveTag ? "page" : undefined}
-            className={`inline-flex items-center rounded-[2px] border px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`inline-flex items-center rounded-full border px-3.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               !normalizedActiveTag
-                ? "border-accent text-accent"
-                : "border-line-subtle text-ink-secondary hover:border-line-strong hover:text-ink-primary"
+                ? "border-accent-ring bg-accent-tint font-medium text-accent"
+                : "border-line-subtle bg-surface text-ink-secondary hover:border-line-strong hover:text-ink-primary"
             }`}
           >
             {dict.blogPage.allTagsLabel}
@@ -90,10 +92,10 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                 key={tag}
                 href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`}
                 aria-current={isSelected ? "page" : undefined}
-                className={`inline-flex items-center rounded-[2px] border px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`inline-flex items-center rounded-full border px-3.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isSelected
-                    ? "border-accent text-accent"
-                    : "border-line-subtle text-ink-secondary hover:border-line-strong hover:text-ink-primary"
+                    ? "border-accent-ring bg-accent-tint font-medium text-accent"
+                    : "border-line-subtle bg-surface text-ink-secondary hover:border-line-strong hover:text-ink-primary"
                 }`}
               >
                 {tag}
@@ -103,11 +105,11 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
         </nav>
 
         {posts.length === 0 ? (
-          <div className="border-t border-b border-line-subtle py-12">
+          <div className="border-t border-b border-line-faint py-12">
             <p className="text-sm text-ink-secondary">{dict.blogPage.emptyTagState}</p>
           </div>
         ) : (
-          <div className="divide-y divide-line-subtle border-t border-b border-line-subtle">
+          <div className="border-t border-line-faint">
             {posts.map((post) => {
               const { frontmatter, readingTimeMinutes } = post;
               const href = `/${locale}/blog/${frontmatter.slug}`;
@@ -115,20 +117,20 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
               return (
                 <article
                   key={frontmatter.slug}
-                  className="grid grid-cols-1 gap-4 py-8 md:grid-cols-12 md:gap-10"
+                  className="grid grid-cols-1 gap-4 rounded-[6px] border-b border-line-faint py-8 transition-colors duration-150 hover:bg-subtle md:grid-cols-[175px_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:px-4 motion-reduce:transition-none"
                 >
-                  <div className="flex flex-col justify-between gap-2 md:col-span-3">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-xs text-ink-tertiary md:flex-col md:gap-1">
-                      <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
-                      <span className="md:hidden">·</span>
-                      <span>
-                        {readingTimeMinutes} {dict.blogPage.minReadSuffix}
-                      </span>
-                    </div>
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-mono text-xs text-ink-tertiary tabular-nums md:flex-col md:gap-1">
+                    <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
+                    <span className="md:hidden" aria-hidden="true">
+                      ·
+                    </span>
+                    <span>
+                      {readingTimeMinutes} {dict.blogPage.minReadSuffix}
+                    </span>
                   </div>
 
-                  <div className="flex flex-col gap-3 md:col-span-9">
-                    <h2 className="text-xl font-semibold tracking-tight text-ink-primary sm:text-2xl">
+                  <div className="flex flex-col gap-2.5">
+                    <h2 className="text-xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-2xl">
                       <Link
                         href={href}
                         className="transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -137,21 +139,29 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                       </Link>
                     </h2>
 
-                    <p className="max-w-[68ch] text-base leading-relaxed text-ink-secondary">
+                    <p className="max-w-[66ch] text-[15px] leading-relaxed text-ink-secondary">
                       {frontmatter.summary}
                     </p>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                      <p className="font-mono text-xs text-ink-tertiary">
-                        {frontmatter.tags.join(" · ")}
-                      </p>
-                      <Link
-                        href={href}
-                        className="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-strong"
-                      >
-                        {dict.home.readPostLabel}
-                      </Link>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {frontmatter.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-line-faint bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-tertiary"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
+                  </div>
+
+                  <div className="md:text-right">
+                    <Link
+                      href={href}
+                      className="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-strong"
+                    >
+                      {dict.home.readPostLabel}
+                    </Link>
                   </div>
                 </article>
               );

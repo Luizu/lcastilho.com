@@ -35,6 +35,28 @@ test("opens AI Career Assistant via Command Palette, streams grounded reply with
   await expect(page).toHaveURL(/\/en\/(cases|blog|about)/);
 });
 
+test("runs instant local Engineering Console commands (whoami, cases, clear) from the Hero trigger without consuming LLM quota", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/en", { waitUntil: "networkidle" });
+
+  await page.getByTestId("hero-console-trigger").click();
+  const dialog = page.getByRole("dialog", { name: /AI Career Assistant/i });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole("button", { name: "whoami", exact: true }).click();
+  await expect(dialog).toContainText("Stefanini LATAM");
+
+  await dialog.getByRole("button", { name: "cases", exact: true }).click();
+  await expect(
+    dialog.getByRole("link", { name: /Omnichannel Logistics & Unified Commerce/i }),
+  ).toBeVisible();
+
+  await dialog.getByRole("button", { name: "clear", exact: true }).click();
+  await expect(dialog).toContainText("ASK ABOUT PRODUCTION WORK");
+});
+
 test("opens AI Career Assistant via /en/about editorial trigger and closes cleanly on Escape", async ({
   page,
 }) => {
