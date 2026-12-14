@@ -55,18 +55,19 @@ pnpm --filter @portfolio/web test:e2e
 
 ## Optional Environment Variables
 
-| Variable                   | Default / Fallback                 | Purpose                                                               |
-| -------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`     | `https://lcastilho.com`            | Canonical origin for SEO metadata, OG, sitemap, RSS                   |
-| `UPSTASH_REDIS_REST_URL`   | `InMemory` fallback                | Persistent metrics, sliding-window rate limits, daily AI token cap    |
-| `UPSTASH_REDIS_REST_TOKEN` | `InMemory` fallback                | Upstash Redis REST auth token                                         |
-| `METRICS_HASH_SALT`        | `"local-dev-salt"`                 | Salt for hashing client IPs before view deduplication / rate limiting |
-| `RESEND_API_KEY`           | `ConsoleEmailSender`               | Production contact form delivery via Resend                           |
-| `CONTACT_TO_EMAIL`         | `contato@lcastilho.com`            | Destination inbox for contact form submissions                        |
-| `CONTACT_FROM_EMAIL`       | `portfolio@lcastilho.com`          | Verified Resend sender address                                        |
-| `OPENAI_API_KEY`           | `DeterministicMockAssistantEngine` | Live streaming responses for `POST /api/assistant`                    |
-| `AI_MODEL_ID`              | `gpt-4o-mini`                      | OpenAI model identifier for Vercel AI SDK streaming                   |
-| `AI_DAILY_TOKEN_CAP`       | `150000`                           | Daily token ceiling enforced by `BudgetGuard`                         |
+| Variable                   | Default / Fallback                   | Purpose                                                                  |
+| -------------------------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`     | `https://lcastilho.com`              | Canonical origin for SEO metadata, OG, sitemap, RSS                      |
+| `UPSTASH_REDIS_REST_URL`   | `InMemory` fallback                  | Persistent metrics, sliding-window rate limits, daily AI token cap       |
+| `UPSTASH_REDIS_REST_TOKEN` | `InMemory` fallback                  | Upstash Redis REST auth token                                            |
+| `METRICS_HASH_SALT`        | `"local-dev-salt"`                   | Salt for hashing client IPs before view deduplication / rate limiting    |
+| `RESEND_API_KEY`           | `ConsoleEmailSender`                 | Production contact form delivery via Resend                              |
+| `CONTACT_TO_EMAIL`         | `contato@lcastilho.com`              | Destination inbox for contact form submissions                           |
+| `CONTACT_FROM_EMAIL`       | `portfolio@lcastilho.com`            | Verified Resend sender address                                           |
+| `OPENROUTER_API_KEY`       | `DeterministicMockAssistantEngine`   | Live streaming responses via OpenRouter (`https://openrouter.ai/api/v1`) |
+| `OPENAI_API_KEY`           | `DeterministicMockAssistantEngine`   | Live streaming responses directly via OpenAI when OpenRouter is not set  |
+| `AI_MODEL_ID`              | `openai/gpt-4o-mini` / `gpt-4o-mini` | Model identifier (e.g. `openai/gpt-4o-mini`, `google/gemini-2.5-flash`)  |
+| `AI_DAILY_TOKEN_CAP`       | `150000`                             | Daily token ceiling enforced by `BudgetGuard`                            |
 
 ## License & Brand Governance
 
