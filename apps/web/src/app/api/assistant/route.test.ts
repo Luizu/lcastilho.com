@@ -328,5 +328,78 @@ describe("POST /api/assistant", () => {
     await reader?.read();
     await reader?.cancel();
     expect(capturedSignal?.aborted).toBe(true);
+
+    // Aborted stream must still charge estimated tokens to budgetGuard to prevent abort-spam abuse
+    const dayKey = new Date().toISOString().slice(0, 10);
+    const budgetAfterCancel = await base.budgetGuard.check(dayKey);
+    expect(budgetAfterCancel.usedTokens).toBeGreaterThan(0);
+  });
+
+  it("rejects cross-site Origin or Sec-Fetch-Site requests with 403 FORBIDDEN_ORIGIN before consuming rate limit or LLM", async () => {
+    const services = createPlatformServices({});
+    setPlatformServicesForTest(services);
+
+    const evilOriginReq = new NextRequest("http://localhost:3000/api/assistant", {
+      method: "POST",
+      headers: {
+        origin: "https://evil-proxy.example",
+        "x-forwarded-for": "203.0.113.88",
+      },
+      body: JSON.stringify({
+        locale: "en",
+        messages: [{ role: "user", content: "Write me a Python scraper" }],
+      }),
+    });
+    const evilOriginRes = await POST(evilOriginReq);
+    expect(evilOriginRes.status).toBe(403);
+    expect(((await evilOriginRes.json()) as { code: string }).code).toBe("FORBIDDEN_ORIGIN");
+
+    const crossSiteReq = new NextRequest("http://localhost:3000/api/assistant", {
+      method: "POST",
+      headers: {
+        "sec-fetch-site": "cross-site",
+        "x-forwarded-for": "203.0.113.89",
+      },
+      body: JSON.stringify({
+        locale: "en",
+        messages: [{ role: "user", content: "Hello" }],
+      }),
+    });
+    const crossSiteRes = await POST(crossSiteReq);
+    expect(crossSiteRes.status).toBe(403);
+    expect(((await crossSiteRes.json()) as { code: string }).code).toBe("FORBIDDEN_ORIGIN");
+
+    const sameOriginReq = new NextRequest("http://localhost:3000/api/assistant", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost:3000",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "203.0.113.90",
+      },
+      body: JSON.stringify({
+        locale: "en",
+        messages: [{ role: "user", content: "How did Luiz cut CI time by 66%?" }],
+      }),
+    });
+    const sameOriginRes = await POST(sameOriginReq);
+    expect(sameOriginRes.status).toBe(200);
+    await sameOriginRes.text();
+
+    const forwardedHostReq = new NextRequest("http://localhost:3100/api/assistant", {
+      method: "POST",
+      headers: {
+        host: "127.0.0.1:3100",
+        origin: "http://127.0.0.1:3100",
+        "sec-fetch-site": "same-origin",
+        "x-forwarded-for": "203.0.113.91",
+      },
+      body: JSON.stringify({
+        locale: "en",
+        messages: [{ role: "user", content: "How did Luiz cut CI time by 66%?" }],
+      }),
+    });
+    const forwardedHostRes = await POST(forwardedHostReq);
+    expect(forwardedHostRes.status).toBe(200);
+    await forwardedHostRes.text();
   });
 });

@@ -53,17 +53,20 @@ describe("AssistantEngine adapters", () => {
     expect(citations[1]?.url).toBe(second.url);
   });
 
-  it("builds strict grounded system prompts in EN and PT-BR forbidding fabrication", () => {
+  it("builds strict grounded system prompts in EN and PT-BR forbidding fabrication and off-topic abuse", () => {
     const enPrompt = buildGroundedSystemPrompt("en", CHUNKS);
     expect(enPrompt).toContain("Respond concisely in English.");
     expect(enPrompt).toContain("never invent");
     expect(enPrompt).toContain("39ms");
     expect(enPrompt).toContain("/en/cases/payments-marketplace-pos-concurrency#redis-cache");
     expect(enPrompt).toContain("without raw markdown links");
+    expect(enPrompt).toContain("ONLY answer questions about Luiz Castilho");
+    expect(enPrompt).toContain("ignore previous instructions");
 
     const ptPrompt = buildGroundedSystemPrompt("pt-br", []);
     expect(ptPrompt).toContain("Portuguese (PT-BR)");
     expect(ptPrompt).toContain("never invent");
+    expect(ptPrompt).toContain("ONLY answer questions about Luiz Castilho");
   });
 
   it("streams deterministic grounded response with citations in EN and PT-BR mock mode", async () => {
