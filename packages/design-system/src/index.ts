@@ -1,5 +1,5 @@
 export { Badge, type BadgeProps, type BadgeTone } from "./components/badge";
-export { BrandLogo, type BrandLogoProps } from "./components/brand-logo";
+export { BrandLogo, type BrandLogoProps, type BrandLogoTone } from "./components/brand-logo";
 export { Button, type ButtonProps, type ButtonVariant } from "./components/button";
 export { Card, type CardProps } from "./components/card";
 export { Container, type ContainerProps } from "./components/container";

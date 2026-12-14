@@ -1,160 +1,40 @@
 /**
- * Luiz Castilho — Production Design Tokens (Home v5 Editorial System)
+ * Luiz Castilho — Production Design Tokens (Editorial Horizon · Brand Manual Rev 1.0)
  * Direction: Architectural Precision & Editorial Craft
- * Polarity: Mineral Paper Editorial Body (#F4F3EF) default + Full Obsidian Dark (#0E1013) toggle
- * Header, Hero & Footer: Solid Obsidian (#0E1013) with tight-cropped transparent AC-3 PNG mark
+ * Polarity: Obsidian Dark (#0E1013) default + Full Mineral Paper Light (#F4F3EF) toggle
+ * Logo: Locked tight-cropped transparent AC-3 raster PNG marks (auto-polarity via CSS)
  */
 
 :root {
   /* ========================================================================
-   * 1. COLOR SYSTEM — MINERAL PAPER EDITORIAL DEFAULT
+   * 1. COLOR SYSTEM — OBSIDIAN DARK DEFAULT (BRAND MANUAL REV 1.0)
    * ======================================================================== */
-  color-scheme: light dark;
+  color-scheme: dark light;
 
-  /* Surfaces */
-  --color-bg-canvas: #f4f3ef; /* Architectural Mineral Paper */
-  --color-bg-surface: #fbfbf9; /* Elevated editorial surface */
-  --color-bg-elevated: #eae8e1; /* Recessed code & subtle hover */
-  --color-bg-recessed: #e2dfd7; /* Deep recessed well */
-
-  /* Ink / Text (WCAG Verified on #F4F3EF) */
-  --color-text-primary: #111317; /* 16.75:1 AAA — Carbon Ink */
-  --color-text-secondary: #4c515c; /* 7.20:1 AAA  — Editorial Slate */
-  --color-text-tertiary: #666b75; /* 4.82:1 AA   — Technical Metadata */
-  --color-text-inverse: #f4f3ef; /* Off-White on dark surfaces */
-
-  /* Structural Hairlines & Borders */
-  --color-border-subtle: #d6d5cf; /* 1px architectural divider */
-  --color-border-strong: #aeada6; /* Focus / active frame rule */
-  --color-border-hairline: #848a94;
-
-  /* Signature Accent — Architectural Copper */
-  --color-accent-primary: #9c5518; /* 5.08:1 AA on #F4F3EF */
-  --color-accent-hover: #7e4311;
-  --color-accent-muted: rgba(156, 85, 24, 0.1);
-  --color-accent-border: rgba(156, 85, 24, 0.34);
-
-  /* Desaturated Engineering Status Colors */
-  --color-status-success: #1f7a52;
-  --color-status-success-bg: rgba(31, 122, 82, 0.1);
-  --color-status-warning: #9c5518;
-  --color-status-warning-bg: rgba(156, 85, 24, 0.1);
-  --color-status-error: #b83b36;
-  --color-status-error-bg: rgba(184, 59, 54, 0.1);
-  --color-status-info: #2b62a8;
-  --color-status-info-bg: rgba(43, 98, 168, 0.1);
-
-  /* ========================================================================
-   * 2. TYPOGRAPHY SYSTEM (BILINGUAL PT-BR / EN — SIL OFL / next/font/google)
-   * ======================================================================== */
-  --font-sans:
-    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-
-  /* Modular Type Scale */
-  --text-xs: 0.75rem; /* 12px — Micro tags, table indices */
-  --text-sm: 0.875rem; /* 14px — Metadata, captions, compact UI */
-  --text-base: 1rem; /* 16px — Standard UI & editorial body */
-  --text-lg: 1.125rem; /* 18px — Long-form case/blog lead body */
-  --text-xl: 1.25rem; /* 20px — Card titles, H4 */
-  --text-2xl: 1.5rem; /* 24px — Section subheadings, H3 */
-  --text-3xl: 2rem; /* 32px — Section headings, H2 */
-  --text-4xl: 2.75rem; /* 44px — Page titles, H1 */
-  --text-5xl: 3.5rem; /* 56px — Hero display */
-
-  /* Weights */
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-
-  /* Line Heights */
-  --leading-tight: 1.12; /* Hero & H1 */
-  --leading-snug: 1.28; /* H2–H4 */
-  --leading-normal: 1.55; /* UI body */
-  --leading-editorial: 1.72; /* Long-form PT-BR / EN blog & case prose */
-
-  /* Tracking */
-  --tracking-tight: -0.025em;
-  --tracking-normal: 0em;
-  --tracking-wide: 0.06em;
-  --tracking-mono: 0.08em;
-
-  /* ========================================================================
-   * 3. SPACING, LAYOUT & GRID SYSTEM (4px / 8px MODULAR BASE)
-   * ======================================================================== */
-  --space-1: 0.25rem; /* 4px */
-  --space-2: 0.5rem; /* 8px */
-  --space-3: 0.75rem; /* 12px */
-  --space-4: 1rem; /* 16px */
-  --space-5: 1.25rem; /* 20px */
-  --space-6: 1.5rem; /* 24px */
-  --space-8: 2rem; /* 32px */
-  --space-10: 2.5rem; /* 40px */
-  --space-12: 3rem; /* 48px */
-  --space-16: 4rem; /* 64px */
-  --space-20: 5rem; /* 80px */
-  --space-24: 6rem; /* 96px */
-
-  --container-max: 75rem; /* 1200px — Main architectural grid */
-  --container-prose: 68ch; /* Optimal reading measure for PT-BR / EN */
-  --grid-columns: 12;
-  --grid-gutter: 1.5rem; /* 24px */
-
-  /* ========================================================================
-   * 4. SHAPE, ELEVATION & MOTION (R=0 LOGO DNA -> RESTRAINED 0–4px UI RADII)
-   * ======================================================================== */
-  --radius-none: 0px; /* Structural grids, dividers, architectural frames */
-  --radius-xs: 2px; /* Code badges, metric pills, inputs */
-  --radius-sm: 4px; /* Buttons, case cards, interactive panels */
-  --radius-full: 9999px; /* Circular social avatars & status dots only */
-
-  --border-width-hairline: 1px;
-  --border-width-accent: 2px;
-
-  /* Flat-first elevation (borders lead; shadows only for floating layers) */
-  --shadow-none: none;
-  --shadow-popover: 0 12px 32px rgba(17, 19, 23, 0.12);
-
-  /* Motion — Crisp Engineering Discipline */
-  --duration-fast: 120ms; /* Button press, copy feedback */
-  --duration-base: 180ms; /* Hover border, theme switch, links */
-  --duration-slow: 280ms; /* Modal, section reveal */
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-
-  /* Logo Reference Geometry */
-  --logo-min-height-primary: 28px;
-  --logo-min-height-compact: 22px;
-  --logo-min-size-icon: 16px;
-}
-
-/* ==========================================================================
- * DARK MODE — FULL OBSIDIAN INSTRUMENT
- * ========================================================================== */
-[data-theme="dark"] {
   /* Surfaces */
   --color-bg-canvas: #0e1013; /* Primary canvas — Obsidian Dark */
-  --color-bg-surface: #15181d; /* Cards, code blocks — Graphite Surface */
-  --color-bg-elevated: #1c2027; /* Modals, popovers, interactive hover */
-  --color-bg-recessed: #090b0d; /* Deep recessed technical wells */
+  --color-bg-surface: #14171d; /* Elevated cards & panels */
+  --color-bg-elevated: #1a1e26; /* Interactive hover, popovers, active tabs */
+  --color-bg-recessed: #0a0c0f; /* Deep code wells, visual vignettes, footer */
+  --color-bg-subtle: rgba(244, 243, 239, 0.03); /* Soft row hover tint */
 
   /* Ink / Text (WCAG Verified on #0E1013) */
   --color-text-primary: #f4f3ef; /* 17.16:1 AAA — Mineral Off-White */
   --color-text-secondary: #a6acb8; /* 8.10:1 AAA  — Technical Slate */
   --color-text-tertiary: #7a818c; /* 4.85:1 AA   — Metadata & Hairline Gray */
-  --color-text-inverse: #111317; /* Carbon Ink on light badges/pills */
+  --color-text-inverse: #111317; /* Carbon Ink on bright surfaces */
 
   /* Structural Hairlines & Borders */
-  --color-border-subtle: #262b34; /* 1px architectural divider */
-  --color-border-strong: #3a414e; /* Focus / active frame rule */
+  --color-border-faint: rgba(244, 243, 239, 0.07); /* Whisper-thin section dividers */
+  --color-border-subtle: rgba(244, 243, 239, 0.12); /* Card & control borders */
+  --color-border-strong: rgba(244, 243, 239, 0.22); /* Focus / hover frame rule */
   --color-border-hairline: #7a818c;
 
-  /* Signature Accent — Signal Amber (Non-neon technical instrument) */
+  /* Signature Accent — Signal Amber (<= 2% visual area, non-neon) */
   --color-accent-primary: #df9142; /* 7.50:1 AAA on #0E1013 */
-  --color-accent-hover: #eba55d; /* Hover state */
-  --color-accent-muted: rgba(223, 145, 66, 0.14);
-  --color-accent-border: rgba(223, 145, 66, 0.38);
+  --color-accent-hover: #eba55d;
+  --color-accent-muted: rgba(223, 145, 66, 0.12);
+  --color-accent-border: rgba(223, 145, 66, 0.34);
 
   /* Desaturated Engineering Status Colors */
   --color-status-success: #3fa374;
@@ -166,7 +46,131 @@
   --color-status-info: #5b91d6;
   --color-status-info-bg: rgba(91, 145, 214, 0.12);
 
-  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.42);
+  /* ========================================================================
+   * 2. TYPOGRAPHY SYSTEM (BILINGUAL PT-BR / EN — SIL OFL / next/font/google)
+   * ======================================================================== */
+  --font-sans:
+    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* Modular Type Scale */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 2rem; /* 32px */
+  --text-4xl: 2.75rem; /* 44px */
+  --text-5xl: 3.5rem; /* 56px */
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Line Heights */
+  --leading-tight: 1.12;
+  --leading-snug: 1.28;
+  --leading-normal: 1.55;
+  --leading-editorial: 1.76;
+
+  /* Tracking */
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.06em;
+  --tracking-mono: 0.08em;
+
+  /* ========================================================================
+   * 3. SPACING, LAYOUT & GRID SYSTEM (4px / 8px MODULAR BASE)
+   * ======================================================================== */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  --container-max: 75rem; /* 1200px */
+  --container-prose: 68ch;
+  --grid-columns: 12;
+  --grid-gutter: 1.5rem;
+
+  /* ========================================================================
+   * 4. SHAPE, ELEVATION & MOTION (BRAND MANUAL CH. 19.7: CARDS <= 8px)
+   * ======================================================================== */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-full: 9999px;
+
+  --border-width-hairline: 1px;
+  --border-width-accent: 2px;
+
+  --shadow-none: none;
+  --shadow-popover: 0 20px 48px rgba(0, 0, 0, 0.44);
+
+  /* Motion — Crisp Engineering Discipline */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Logo Reference Geometry */
+  --logo-min-height-primary: 28px;
+  --logo-min-height-compact: 22px;
+  --logo-min-size-icon: 16px;
+}
+
+/* ==========================================================================
+ * LIGHT MODE — MINERAL PAPER EDITORIAL TOGGLE
+ * ========================================================================== */
+[data-theme="light"] {
+  /* Surfaces */
+  --color-bg-canvas: #f4f3ef; /* Architectural Mineral Paper */
+  --color-bg-surface: #fbfbf9; /* Elevated editorial surface */
+  --color-bg-elevated: #eae8e1; /* Interactive hover & subtle well */
+  --color-bg-recessed: #e6e3db; /* Deep code well & vignette stage */
+  --color-bg-subtle: rgba(17, 19, 23, 0.03);
+
+  /* Ink / Text (WCAG Verified on #F4F3EF) */
+  --color-text-primary: #111317; /* 16.75:1 AAA — Carbon Ink */
+  --color-text-secondary: #4c515c; /* 7.20:1 AAA  — Editorial Slate */
+  --color-text-tertiary: #666b75; /* 4.82:1 AA   — Technical Metadata */
+  --color-text-inverse: #f4f3ef; /* Off-White on dark surfaces */
+
+  /* Structural Hairlines & Borders */
+  --color-border-faint: rgba(17, 19, 23, 0.07);
+  --color-border-subtle: rgba(17, 19, 23, 0.12);
+  --color-border-strong: rgba(17, 19, 23, 0.24);
+  --color-border-hairline: #848a94;
+
+  /* Signature Accent — Architectural Copper */
+  --color-accent-primary: #9c5518; /* 5.08:1 AA on #F4F3EF */
+  --color-accent-hover: #7e4311;
+  --color-accent-muted: rgba(156, 85, 24, 0.1);
+  --color-accent-border: rgba(156, 85, 24, 0.3);
+
+  /* Desaturated Engineering Status Colors */
+  --color-status-success: #1f7a52;
+  --color-status-success-bg: rgba(31, 122, 82, 0.1);
+  --color-status-warning: #9c5518;
+  --color-status-warning-bg: rgba(156, 85, 24, 0.1);
+  --color-status-error: #b83b36;
+  --color-status-error-bg: rgba(184, 59, 54, 0.1);
+  --color-status-info: #2b62a8;
+  --color-status-info-bg: rgba(43, 98, 168, 0.1);
+
+  --shadow-popover: 0 18px 40px rgba(17, 19, 23, 0.12);
 }
 
 /* Accessibility: Strict Reduced Motion Support */

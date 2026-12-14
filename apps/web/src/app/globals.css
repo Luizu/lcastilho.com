@@ -5,11 +5,11 @@
 @source "../../../../packages/design-system/src";
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
+[data-theme="light"] {
+  color-scheme: light;
 }
 
 html {
@@ -26,14 +26,28 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Auto-polarity AC-3 raster logo visibility (zero hydration flash, zero SVG) */
+.lc-logo-light {
+  display: none;
+}
+
+[data-theme="light"] .lc-logo-dark {
+  display: none;
+}
+
+[data-theme="light"] .lc-logo-light {
+  display: block;
+}
+
+/* Shiki syntax highlighting aligned to Obsidian Dark default */
 .shiki-container .shiki,
 .shiki-container .shiki span {
-  color: var(--shiki-light);
+  color: var(--shiki-dark);
   background-color: transparent;
 }
 
-[data-theme="dark"] .shiki-container .shiki,
-[data-theme="dark"] .shiki-container .shiki span {
-  color: var(--shiki-dark);
+[data-theme="light"] .shiki-container .shiki,
+[data-theme="light"] .shiki-container .shiki span {
+  color: var(--shiki-light);
   background-color: transparent;
 }

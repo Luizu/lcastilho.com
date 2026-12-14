@@ -3,12 +3,14 @@
   --color-surface: var(--color-bg-surface);
   --color-elevated: var(--color-bg-elevated);
   --color-recessed: var(--color-bg-recessed);
+  --color-subtle: var(--color-bg-subtle);
 
   --color-ink-primary: var(--color-text-primary);
   --color-ink-secondary: var(--color-text-secondary);
   --color-ink-tertiary: var(--color-text-tertiary);
   --color-ink-inverse: var(--color-text-inverse);
 
+  --color-line-faint: var(--color-border-faint);
   --color-line-subtle: var(--color-border-subtle);
   --color-line-strong: var(--color-border-strong);
   --color-line-hairline: var(--color-border-hairline);
@@ -19,6 +21,7 @@
   --color-accent-ring: var(--color-accent-border);
 
   --color-status-ok: var(--color-status-success);
+  --color-status-ok-tint: var(--color-status-success-bg);
   --color-status-warn: var(--color-status-warning);
   --color-status-err: var(--color-status-error);
   --color-status-notice: var(--color-status-info);
