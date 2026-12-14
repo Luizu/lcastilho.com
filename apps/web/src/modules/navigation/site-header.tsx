@@ -53,7 +53,7 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={dict.nav.cvAriaLabel}
-            className="hidden h-[34px] items-center whitespace-nowrap rounded-[6px] bg-ink-primary px-3 font-mono text-xs font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent hover:text-[#111317] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:inline-flex"
+            className="hidden h-[34px] items-center whitespace-nowrap rounded-[6px] bg-ink-primary px-3 font-mono text-xs font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent hover:text-ink-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:inline-flex"
           >
             {dict.nav.cvShort}
           </a>

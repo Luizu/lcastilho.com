@@ -46,6 +46,7 @@ test("renders Recent Posts on Home, navigates to /en/blog, filters by tag, opens
     "Fixing PostgreSQL Race Conditions and Payment Retry Storms",
   );
   await expect(page.getByTestId("table-of-contents")).toBeVisible();
+  await expect(page.getByTestId("author-conversion-strip")).toBeVisible();
   const copyButton = page.getByTestId("copy-code-button").first();
   await expect(copyButton).toBeVisible();
   await expect(copyButton).toContainText("Copy");

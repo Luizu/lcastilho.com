@@ -29,7 +29,7 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
         <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-line-faint bg-surface px-3.5 py-1.5 font-mono text-xs text-ink-secondary">
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-status-ok shadow-[0_0_0_4px_var(--color-status-success-bg)]"
+            className="h-2 w-2 shrink-0 rounded-full bg-status-ok shadow-[0_0_0_4px_var(--color-status-success-bg)]"
           />
           <span>{dict.hero.availability}</span>
         </div>
@@ -51,7 +51,7 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <a
             href="#cases"
-            className="inline-flex h-[46px] items-center rounded-[6px] bg-accent px-5 text-sm font-semibold text-[#111317] transition-all duration-150 hover:-translate-y-px hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            className="inline-flex h-[46px] items-center rounded-[6px] bg-accent px-5 text-sm font-semibold text-ink-inverse transition-all duration-150 hover:-translate-y-px hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             {dict.hero.ctaCases}
           </a>

@@ -185,7 +185,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
                 label={dict.blogPage.askAiCta}
                 testId="blog-rail-console-trigger"
                 initialInput={articlePrompt}
-                className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-elevated px-3 font-mono text-xs text-ink-primary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-9 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-elevated px-3 py-2 text-center font-mono text-xs leading-snug text-ink-primary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               />
             </div>
           </aside>
@@ -253,7 +253,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
             </a>
             <Link
               href={`/${locale}/contact`}
-              className="inline-flex h-10 items-center rounded-[6px] bg-accent px-4 text-xs font-semibold text-[#111317] transition-colors hover:bg-accent-strong"
+              className="inline-flex h-10 items-center rounded-[6px] bg-accent px-4 text-xs font-semibold text-ink-inverse transition-colors hover:bg-accent-strong"
             >
               {dict.blogPage.hireContactCta}
             </Link>

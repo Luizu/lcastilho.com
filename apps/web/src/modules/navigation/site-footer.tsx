@@ -33,7 +33,7 @@ export function SiteFooter({ locale, dict, cases }: SiteFooterProps) {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/${locale}/contact`}
-              className="inline-flex h-11 items-center rounded-[6px] bg-accent px-5 text-sm font-semibold text-[#111317] transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+              className="inline-flex h-11 items-center rounded-[6px] bg-accent px-5 text-sm font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
             >
               {dict.footer.ctaContact}
             </Link>

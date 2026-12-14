@@ -134,7 +134,7 @@ export function MobileNavMenu({ locale, dict, resumeHref }: MobileNavMenuProps) 
                 rel="noopener noreferrer"
                 aria-label={dict.nav.cvAriaLabel}
                 onClick={closeMenu}
-                className="inline-flex h-10 w-full items-center justify-center rounded-[6px] bg-ink-primary px-3 font-mono text-xs font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent hover:text-[#111317] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                className="inline-flex h-10 w-full items-center justify-center rounded-[6px] bg-ink-primary px-3 font-mono text-xs font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent hover:text-ink-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
               >
                 {dict.nav.cvShort}
               </a>

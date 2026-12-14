@@ -78,7 +78,7 @@ function getAssistantCopy(locale: Locale): AssistantCopy {
     case "en":
       return {
         dialogAriaLabel: "AI Career Assistant",
-        kicker: ">_ ENGINEERING CONSOLE + AI",
+        kicker: "ENGINEERING CONSOLE + AI",
         title: "Engineering Console & AI Assistant",
         subtitle:
           "Run instant commands (whoami, metrics, cases, stack, cv) or ask open questions grounded in published case studies and articles.",
@@ -116,7 +116,7 @@ function getAssistantCopy(locale: Locale): AssistantCopy {
     case "pt-br":
       return {
         dialogAriaLabel: "Assistente de Carreira com IA",
-        kicker: ">_ CONSOLE DE ENGENHARIA + IA",
+        kicker: "CONSOLE DE ENGENHARIA + IA",
         title: "Console de Engenharia & Assistente IA",
         subtitle:
           "Execute comandos instantâneos (whoami, metrics, cases, stack, cv) ou faça perguntas abertas baseadas nos cases e artigos publicados.",
@@ -713,7 +713,7 @@ export function AssistantDrawer({ locale, caseLinks }: AssistantDrawerProps) {
             <button
               type="submit"
               disabled={isStreaming || input.trim().length === 0}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[6px] bg-accent px-3.5 font-mono text-xs font-semibold text-[#111317] transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[6px] bg-accent px-3.5 font-mono text-xs font-semibold text-ink-inverse transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
             >
               <span>{copy.sendLabel}</span>
               <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
