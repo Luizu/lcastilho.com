@@ -10,7 +10,7 @@ import type {
 } from "../types";
 
 export const DEFAULT_AI_MODEL_ID = "gpt-4o-mini";
-export const DEFAULT_OPENROUTER_MODEL_ID = "openai/gpt-4o-mini";
+export const DEFAULT_OPENROUTER_MODEL_ID = "deepseek/deepseek-v4.1-flash";
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 export type AssistantProviderKind = "openai" | "openrouter";
