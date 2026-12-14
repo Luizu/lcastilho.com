@@ -102,7 +102,7 @@ export function EngagementBar({ type, slug, copy }: EngagementBarProps) {
     <section
       aria-label={copy.sectionAriaLabel}
       data-testid="engagement-bar"
-      className="mt-14 border-t border-line-subtle pt-6"
+      className="mt-16 rounded-[8px] border border-line-faint bg-surface px-6 py-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-tertiary">
@@ -112,7 +112,7 @@ export function EngagementBar({ type, slug, copy }: EngagementBarProps) {
           {snapshot.latencyP50Ms !== null ? (
             <span
               data-testid="engagement-latency"
-              className="inline-flex items-center rounded-[2px] border border-line-subtle px-2 py-0.5 text-[11px] tabular-nums text-ink-tertiary"
+              className="inline-flex items-center rounded-full border border-line-subtle px-2.5 py-0.5 text-[11px] tabular-nums text-ink-tertiary"
             >
               {copy.latencyPrefix} {snapshot.latencyP50Ms}ms
             </span>
@@ -134,12 +134,12 @@ export function EngagementBar({ type, slug, copy }: EngagementBarProps) {
                 aria-pressed={isReacted}
                 data-testid={`reaction-${reaction}`}
                 onClick={() => void handleReaction(reaction)}
-                className={`inline-flex h-8 items-center gap-2 rounded-[4px] border px-2.5 font-mono text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none ${
+                className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 font-mono text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none ${
                   pendingReaction !== null ? "disabled:opacity-60" : "disabled:cursor-default"
                 } ${
                   isReacted
-                    ? "border-accent bg-accent-tint text-accent"
-                    : "border-line-subtle bg-transparent text-ink-secondary hover:border-line-strong hover:text-ink-primary"
+                    ? "border-accent-ring bg-accent-tint text-accent"
+                    : "border-line-subtle bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink-primary"
                 }`}
               >
                 <span>{label}</span>

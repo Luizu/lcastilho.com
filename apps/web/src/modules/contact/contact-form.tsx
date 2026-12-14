@@ -161,7 +161,7 @@ export function ContactForm({ locale, copy }: ContactFormProps) {
   const websiteId = `${idPrefix}-website`;
 
   const inputBaseClass =
-    "w-full rounded-[4px] border bg-surface px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-tertiary transition-colors focus:outline-none focus:ring-2 focus:ring-accent/40";
+    "w-full rounded-[6px] border bg-canvas px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-tertiary transition-colors focus:outline-none focus:ring-2 focus:ring-accent/40";
 
   return (
     <form onSubmit={handleSubmit} noValidate data-testid="contact-form" className="space-y-5">

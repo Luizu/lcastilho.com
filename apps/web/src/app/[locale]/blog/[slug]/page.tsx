@@ -3,8 +3,10 @@ import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getAdjacentPosts } from "@/modules/blog/blog-helpers";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
+import { getResumePdfPath } from "@/modules/career/timeline-data";
 import {
   findTranslatedPostHref,
   getBlogPostBySlug,
@@ -14,6 +16,7 @@ import { getAlternateLocale, getDictionary, toHtmlLang } from "@/modules/i18n";
 import { LocaleAlternateSync } from "@/modules/i18n/locale-alternate-context";
 import { LocaleSwitchLink } from "@/modules/i18n/locale-switch-link";
 import { MdxRenderer } from "@/modules/mdx/mdx-renderer";
+import { ReadingProgressBar } from "@/modules/mdx/reading-progress";
 import { EngagementBar } from "@/modules/metrics/engagement-bar";
 import { buildTechArticleJsonLd } from "@/modules/seo/json-ld";
 import { JsonLd } from "@/modules/seo/json-ld-script";
@@ -86,16 +89,22 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
   const { previous, next } = getAdjacentPosts(allPosts, slug);
   const { frontmatter, readingTimeMinutes, headings } = doc;
   const articleJsonLd = buildTechArticleJsonLd(doc, getSiteUrl());
+  const resumeHref = getResumePdfPath(locale);
+  const articlePrompt =
+    locale === "pt-br"
+      ? `Resuma as principais decisões técnicas do artigo "${frontmatter.title}"`
+      : `Summarize the key engineering decisions in "${frontmatter.title}"`;
 
   return (
     <article className="py-12 sm:py-16">
+      <ReadingProgressBar />
       <JsonLd data={articleJsonLd} />
       <LocaleAlternateSync href={translatedHref} />
       <Container>
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-9 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
           <Link
             href={`/${locale}/blog`}
-            className="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-strong"
+            className="font-medium text-accent transition-colors hover:text-accent-strong"
           >
             {dict.blogPage.backToBlog}
           </Link>
@@ -103,44 +112,57 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
             <LocaleSwitchLink
               href={translatedHref}
               targetLocale={targetLocale}
-              className="font-mono text-xs text-ink-secondary underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+              className="rounded-full border border-line-subtle bg-surface px-3 py-1 text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
             >
               {dict.blogPage.readInOtherLocale}
             </LocaleSwitchLink>
           ) : null}
         </div>
 
-        <header className="space-y-5 border-b border-line-subtle pb-8">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-ink-tertiary">
+        <header className="space-y-5 border-b border-line-faint pb-10">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-tertiary tabular-nums">
             <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
-            <span>·</span>
+            <span aria-hidden="true">·</span>
             <span>
               {readingTimeMinutes} {dict.blogPage.minReadSuffix}
             </span>
+            <span aria-hidden="true">·</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {frontmatter.tags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`}
+                  className="inline-flex items-center rounded-full border border-line-subtle bg-surface px-2.5 py-0.5 text-[11px] text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <h1 className="max-w-4xl text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+          <h1 className="max-w-[24ch] text-3xl font-bold tracking-[-0.035em] text-ink-primary sm:text-5xl">
             {frontmatter.title}
           </h1>
 
-          <p className="max-w-[68ch] text-lg leading-relaxed text-ink-secondary">
+          <p className="max-w-[64ch] text-lg leading-relaxed text-ink-secondary sm:text-[19px]">
             {frontmatter.summary}
           </p>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            {frontmatter.tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`}
-                className="inline-flex items-center rounded-[2px] border border-line-subtle px-2 py-0.5 font-mono text-xs text-ink-tertiary transition-colors hover:border-accent hover:text-accent"
-              >
-                {tag}
-              </Link>
-            ))}
+          <div className="flex items-center gap-3 pt-2">
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-line-subtle bg-surface font-mono text-xs font-semibold text-accent"
+            >
+              LC
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-ink-primary">Luiz Castilho</p>
+              <p className="text-xs text-ink-tertiary">{dict.blogPage.authorRole}</p>
+            </div>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 gap-12 pt-10 lg:grid-cols-[minmax(0,68ch)_14rem] lg:justify-between">
+        <div className="grid grid-cols-1 items-start gap-12 pt-12 lg:grid-cols-[minmax(0,68ch)_256px] lg:justify-between">
           <div className="min-w-0">
             <MdxRenderer
               source={doc.body}
@@ -148,7 +170,25 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
               copiedLabel={dict.codeBlock.copiedLabel}
             />
           </div>
-          <TableOfContents headings={headings} title={dict.blogPage.tocTitle} />
+
+          <aside className="hidden flex-col gap-7 lg:sticky lg:top-24 lg:flex">
+            <TableOfContents headings={headings} title={dict.blogPage.tocTitle} />
+
+            <div className="space-y-3 rounded-[8px] border border-line-faint bg-surface p-5">
+              <p className="font-mono text-[11px] font-medium text-accent">
+                {dict.blogPage.askAiTitle}
+              </p>
+              <p className="text-[13px] leading-relaxed text-ink-secondary">
+                {dict.blogPage.askAiBody}
+              </p>
+              <AssistantTriggerButton
+                label={dict.blogPage.askAiCta}
+                testId="blog-rail-console-trigger"
+                initialInput={articlePrompt}
+                className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-elevated px-3 font-mono text-xs text-ink-primary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              />
+            </div>
+          </aside>
         </div>
 
         <EngagementBar type="blog" slug={frontmatter.slug} copy={dict.engagement} />
@@ -156,13 +196,13 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
         {previous || next ? (
           <nav
             aria-label={dict.blogPage.adjacentPostsAriaLabel}
-            className="mt-14 grid grid-cols-1 gap-6 border-t border-line-subtle pt-8 sm:grid-cols-2"
+            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2"
           >
             <div>
               {previous ? (
                 <Link
                   href={`/${locale}/blog/${previous.frontmatter.slug}`}
-                  className="group block space-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group flex h-full flex-col gap-1.5 rounded-[8px] border border-line-faint bg-surface p-6 transition-all duration-150 hover:-translate-y-0.5 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                 >
                   <p className="font-mono text-xs text-ink-tertiary">
                     {dict.blogPage.previousPostLabel}
@@ -178,7 +218,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
               {next ? (
                 <Link
                   href={`/${locale}/blog/${next.frontmatter.slug}`}
-                  className="group block space-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group flex h-full flex-col gap-1.5 rounded-[8px] border border-line-faint bg-surface p-6 transition-all duration-150 hover:-translate-y-0.5 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                 >
                   <p className="font-mono text-xs text-ink-tertiary">
                     {dict.blogPage.nextPostLabel}
@@ -191,6 +231,34 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
             </div>
           </nav>
         ) : null}
+
+        <section
+          data-testid="author-conversion-strip"
+          className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-[8px] border border-line-subtle bg-surface p-7"
+        >
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-ink-primary">
+              {dict.blogPage.authorBioHeading}
+            </h2>
+            <p className="max-w-[54ch] text-sm text-ink-secondary">{dict.blogPage.authorBioBody}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={resumeHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center rounded-[6px] border border-line-subtle bg-canvas px-4 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-line-strong hover:bg-elevated"
+            >
+              {dict.hero.ctaResume}
+            </a>
+            <Link
+              href={`/${locale}/contact`}
+              className="inline-flex h-10 items-center rounded-[6px] bg-accent px-4 text-xs font-semibold text-[#111317] transition-colors hover:bg-accent-strong"
+            >
+              {dict.blogPage.hireContactCta}
+            </Link>
+          </div>
+        </section>
       </Container>
     </article>
   );

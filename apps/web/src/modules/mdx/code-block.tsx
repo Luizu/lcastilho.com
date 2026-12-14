@@ -33,15 +33,15 @@ export async function CodeBlock({ code, lang = "ts", copyLabel, copiedLabel }: C
   }
 
   return (
-    <div className="my-6 overflow-hidden rounded-[4px] border border-line-subtle bg-surface">
-      <div className="flex items-center justify-between border-b border-line-subtle px-4 py-2">
-        <span className="font-mono text-xs uppercase tracking-wider text-ink-tertiary">
+    <div className="my-7 overflow-hidden rounded-[8px] border border-line-subtle bg-recessed">
+      <div className="flex items-center justify-between border-b border-line-faint bg-surface px-4 py-2.5">
+        <span className="font-mono text-[11.5px] uppercase tracking-wider text-ink-tertiary">
           {resolvedLang}
         </span>
         <CopyCodeButton code={trimmed} copyLabel={copyLabel} copiedLabel={copiedLabel} />
       </div>
       <div
-        className="shiki-container overflow-x-auto p-4 font-mono text-sm leading-relaxed"
+        className="shiki-container overflow-x-auto p-5 font-mono text-[13.5px] leading-[1.65]"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki static syntax-highlighted HTML from versioned MDX
         dangerouslySetInnerHTML={{ __html: html }}
       />
