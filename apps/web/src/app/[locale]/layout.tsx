@@ -71,6 +71,11 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
   const dict = getDictionary(locale);
   const cases = getCaseStudies(locale);
+  const caseLinks = cases.map((item) => ({
+    index: item.frontmatter.index,
+    title: item.frontmatter.title,
+    slug: item.frontmatter.slug,
+  }));
   const personJsonLd = buildPersonJsonLd(getSiteUrl());
 
   return (
@@ -80,7 +85,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <SiteHeader locale={locale} dict={dict} />
       <main className="flex-1">{children}</main>
       <SiteFooter locale={locale} dict={dict} cases={cases} />
-      <AssistantDrawer locale={locale} />
+      <AssistantDrawer locale={locale} caseLinks={caseLinks} />
     </LocaleAlternateProvider>
   );
 }

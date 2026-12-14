@@ -2,14 +2,20 @@
 
 import type { Locale } from "@portfolio/content/client";
 import type { AssistantCitation } from "@portfolio/platform/types";
-import { ArrowUpRight, CornerDownLeft, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, CornerDownLeft, Terminal, X } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { OPEN_ASSISTANT_EVENT } from "./events";
+import {
+  type ConsoleCaseLink,
+  executeConsoleCommand,
+  QUICK_CONSOLE_COMMANDS,
+} from "./console-commands";
+import { OPEN_ASSISTANT_EVENT, type OpenAssistantDetail } from "./events";
 
 export interface AssistantDrawerProps {
   readonly locale: Locale;
+  readonly caseLinks: readonly ConsoleCaseLink[];
 }
 
 type AssistantErrorCode =
@@ -43,6 +49,7 @@ interface AssistantCopy {
   readonly title: string;
   readonly subtitle: string;
   readonly closeAriaLabel: string;
+  readonly commandsHeading: string;
   readonly startersHeading: string;
   readonly starters: readonly string[];
   readonly inputLabel: string;
@@ -71,19 +78,20 @@ function getAssistantCopy(locale: Locale): AssistantCopy {
     case "en":
       return {
         dialogAriaLabel: "AI Career Assistant",
-        kicker: "VERIFIED CAREER CONTEXT",
-        title: "AI Career Assistant",
+        kicker: ">_ ENGINEERING CONSOLE + AI",
+        title: "Engineering Console & AI Assistant",
         subtitle:
-          "Ask about architecture trade-offs, production metrics, or career history. Every answer is grounded in published case studies and articles.",
+          "Run instant commands (whoami, metrics, cases, stack, cv) or ask open questions grounded in published case studies and articles.",
         closeAriaLabel: "Close AI Assistant",
-        startersHeading: "SUGGESTED QUESTIONS",
+        commandsHeading: "QUICK COMMANDS",
+        startersHeading: "ASK ABOUT PRODUCTION WORK",
         starters: [
           "How did you cut CI time by 66%?",
           "Explain the 155ms → 39ms POS optimization",
           "How do you control AI costs in production?",
         ],
-        inputLabel: "Ask a question about Luiz Castilho's work",
-        inputPlaceholder: "Ask about cases, architecture, or stack...",
+        inputLabel: "Ask a question about Luiz Castilho's work or run a command",
+        inputPlaceholder: "Type a command (whoami, cases) or ask AI...",
         sendLabel: "Send",
         streamingLabel: "Streaming grounded reply...",
         citationsHeading: "Verified sources",
@@ -103,24 +111,25 @@ function getAssistantCopy(locale: Locale): AssistantCopy {
             "Assistant streaming is temporarily unavailable. Explore these verified sources directly:",
           NETWORK_ERROR: "Unable to reach the assistant right now. Please try again shortly.",
         },
-        footnote: "Grounded via BM25 retrieval · Zero fabricated metrics · Esc to close",
+        footnote: "Local commands + BM25 AI retrieval · Zero fabricated metrics · Esc to close",
       };
     case "pt-br":
       return {
         dialogAriaLabel: "Assistente de Carreira com IA",
-        kicker: "CONTEXTO VERIFICADO",
-        title: "Assistente de Carreira com IA",
+        kicker: ">_ CONSOLE DE ENGENHARIA + IA",
+        title: "Console de Engenharia & Assistente IA",
         subtitle:
-          "Pergunte sobre decisões arquiteturais, métricas em produção ou trajetória. Toda resposta é baseada nos cases e artigos publicados.",
+          "Execute comandos instantâneos (whoami, metrics, cases, stack, cv) ou faça perguntas abertas baseadas nos cases e artigos publicados.",
         closeAriaLabel: "Fechar Assistente de IA",
-        startersHeading: "PERGUNTAS SUGERIDAS",
+        commandsHeading: "COMANDOS RÁPIDOS",
+        startersHeading: "PERGUNTAR SOBRE PRODUÇÃO",
         starters: [
           "Como você reduziu o tempo de CI em 66%?",
           "Explique a otimização do POS de 155ms para 39ms",
           "Como você controla custos de IA em produção?",
         ],
-        inputLabel: "Faça uma pergunta sobre o trabalho de Luiz Castilho",
-        inputPlaceholder: "Pergunte sobre cases, arquitetura ou stack...",
+        inputLabel: "Faça uma pergunta sobre o trabalho de Luiz Castilho ou rode um comando",
+        inputPlaceholder: "Digite um comando (whoami, cases) ou pergunte à IA...",
         sendLabel: "Enviar",
         streamingLabel: "Gerando resposta fundamentada...",
         citationsHeading: "Fontes verificadas",
@@ -142,7 +151,7 @@ function getAssistantCopy(locale: Locale): AssistantCopy {
           NETWORK_ERROR:
             "Não foi possível conectar ao assistente agora. Tente novamente em instantes.",
         },
-        footnote: "Baseado em busca BM25 · Sem métricas inventadas · Esc para fechar",
+        footnote: "Comandos locais + busca BM25 · Sem métricas inventadas · Esc para fechar",
       };
     default: {
       const exhaustive: never = locale;
@@ -220,7 +229,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
-export function AssistantDrawer({ locale }: AssistantDrawerProps) {
+export function AssistantDrawer({ locale, caseLinks }: AssistantDrawerProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [input, setInput] = useState("");
@@ -240,19 +249,25 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
     setMounted(true);
   }, []);
 
-  const openDrawer = useCallback(() => {
-    if (!open) {
-      const active = document.activeElement;
-      previousFocusRef.current =
-        active instanceof HTMLElement &&
-        active !== document.body &&
-        active !== document.documentElement
-          ? active
-          : null;
-    }
-    shouldRestoreFocusRef.current = false;
-    setOpen(true);
-  }, [open]);
+  const openDrawer = useCallback(
+    (initialInput?: string) => {
+      if (!open) {
+        const active = document.activeElement;
+        previousFocusRef.current =
+          active instanceof HTMLElement &&
+          active !== document.body &&
+          active !== document.documentElement
+            ? active
+            : null;
+      }
+      if (initialInput && initialInput.trim().length > 0) {
+        setInput(initialInput.trim());
+      }
+      shouldRestoreFocusRef.current = false;
+      setOpen(true);
+    },
+    [open],
+  );
 
   const closeDrawer = useCallback((restoreFocus = false) => {
     abortControllerRef.current?.abort();
@@ -264,8 +279,9 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
   }, []);
 
   useEffect(() => {
-    const handleOpenEvent = () => {
-      openDrawer();
+    const handleOpenEvent = (event: Event) => {
+      const detail = (event as CustomEvent<OpenAssistantDetail | undefined>).detail;
+      openDrawer(detail?.initialInput);
     };
     window.addEventListener(OPEN_ASSISTANT_EVENT, handleOpenEvent);
     return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, handleOpenEvent);
@@ -338,6 +354,39 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
       const question = rawQuestion.trim();
       if (!question || isStreaming) {
         return;
+      }
+
+      const commandResult = executeConsoleCommand(question, locale, caseLinks);
+      if (commandResult) {
+        setInput("");
+        switch (commandResult.kind) {
+          case "clear":
+            setEntries([]);
+            return;
+          case "reply": {
+            const now = Date.now();
+            setEntries((prev) => [
+              ...prev,
+              {
+                id: `user-${now}`,
+                role: "user",
+                content: question,
+                citations: [],
+              },
+              {
+                id: `assistant-${now}-cmd`,
+                role: "assistant",
+                content: commandResult.content,
+                citations: commandResult.citations,
+              },
+            ]);
+            return;
+          }
+          default: {
+            const exhaustive: never = commandResult;
+            throw new Error(`Unhandled ConsoleCommandResult: ${String(exhaustive)}`);
+          }
+        }
       }
 
       const userEntry: ChatEntry = {
@@ -481,7 +530,7 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
         setIsStreaming(false);
       }
     },
-    [entries, isStreaming, locale],
+    [caseLinks, entries, isStreaming, locale],
   );
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -496,7 +545,7 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
         tabIndex={-1}
         aria-label={copy.closeAriaLabel}
         onClick={() => closeDrawer(true)}
-        className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-black/65 backdrop-blur-[3px]"
       />
 
       <div
@@ -505,12 +554,12 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
         aria-modal="true"
         aria-label={copy.dialogAriaLabel}
         data-testid="assistant-drawer-dialog"
-        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-line-strong bg-surface text-ink-primary shadow-[var(--shadow-popover)]"
+        className="relative z-10 flex h-full w-full max-w-[500px] flex-col border-l border-line-subtle bg-surface text-ink-primary shadow-[var(--shadow-popover)]"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line-subtle px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-line-faint bg-recessed px-5 py-4">
           <div className="space-y-1">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium tracking-[0.08em] text-accent">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-accent">
+              <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
               {copy.kicker}
             </p>
             <h2 className="text-base font-semibold tracking-tight text-ink-primary">
@@ -523,7 +572,7 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
             type="button"
             onClick={() => closeDrawer(true)}
             aria-label={copy.closeAriaLabel}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] text-ink-tertiary transition-colors duration-150 hover:bg-elevated hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-line-subtle bg-surface text-ink-tertiary transition-colors duration-150 hover:border-line-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -531,7 +580,7 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
           {entries.length === 0 ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">
                 {copy.startersHeading}
               </p>
@@ -541,7 +590,7 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
                     key={prompt}
                     type="button"
                     onClick={() => void submitQuestion(prompt)}
-                    className="rounded-[4px] border border-line-subtle bg-elevated/60 px-3.5 py-2.5 text-left text-sm text-ink-primary transition-colors duration-150 hover:border-accent hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                    className="rounded-[6px] border border-line-faint bg-canvas px-3.5 py-2.5 text-left text-sm text-ink-primary transition-colors duration-150 hover:border-accent-ring hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                   >
                     {prompt}
                   </button>
@@ -554,14 +603,17 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
                 entry.role === "user" ? (
                   <div
                     key={entry.id}
-                    className="ml-8 rounded-[4px] border border-line-subtle bg-elevated px-3.5 py-2.5 text-sm text-ink-primary"
+                    className="ml-6 rounded-[6px] border border-line-subtle bg-elevated px-3.5 py-2.5 font-mono text-xs text-ink-primary"
                   >
+                    <span className="mr-2 text-accent" aria-hidden="true">
+                      $
+                    </span>
                     {entry.content}
                   </div>
                 ) : (
                   <div
                     key={entry.id}
-                    className="space-y-3 rounded-[4px] border border-line-subtle bg-canvas/50 p-4"
+                    className="space-y-3 rounded-[8px] border border-line-faint bg-canvas p-4"
                   >
                     {entry.errorCode ? (
                       <p role="alert" className="text-sm leading-relaxed text-ink-secondary">
@@ -576,7 +628,7 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
                     ) : null}
 
                     {entry.citations.length > 0 ? (
-                      <div className="space-y-2 border-t border-line-subtle pt-3">
+                      <div className="space-y-2 border-t border-line-faint pt-3">
                         <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">
                           {entry.errorCode ? copy.fallbackCitationsHeading : copy.citationsHeading}
                         </p>
@@ -586,7 +638,7 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
                               <a
                                 href={citation.url}
                                 onClick={() => closeDrawer(false)}
-                                className="group flex items-center justify-between gap-2 rounded-[4px] border border-line-subtle bg-surface px-3 py-2 text-xs transition-colors duration-150 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                                className="group flex items-center justify-between gap-2 rounded-[6px] border border-line-subtle bg-surface px-3 py-2 text-xs transition-colors duration-150 hover:border-accent-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                               >
                                 <span className="min-w-0">
                                   <span className="block truncate font-medium text-ink-primary group-hover:text-accent">
@@ -614,8 +666,39 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="border-t border-line-subtle bg-elevated/40 p-4">
+        <div
+          role="toolbar"
+          aria-label={copy.commandsHeading}
+          className="flex flex-wrap items-center gap-1.5 border-t border-line-faint bg-recessed px-4 py-2.5"
+        >
+          {QUICK_CONSOLE_COMMANDS.map((cmd) => (
+            <button
+              key={cmd}
+              type="button"
+              disabled={isStreaming}
+              onClick={() => void submitQuestion(cmd)}
+              className="rounded-full border border-line-subtle bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-secondary transition-colors duration-150 hover:border-accent-ring hover:bg-accent-tint hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 motion-reduce:transition-none"
+            >
+              {cmd}
+            </button>
+          ))}
+          {entries.length > 0 ? (
+            <button
+              type="button"
+              disabled={isStreaming}
+              onClick={() => void submitQuestion("clear")}
+              className="ml-auto rounded-full border border-line-faint px-2.5 py-0.5 font-mono text-[11px] text-ink-tertiary transition-colors hover:border-line-strong hover:text-ink-primary"
+            >
+              clear
+            </button>
+          ) : null}
+        </div>
+
+        <form onSubmit={handleSubmit} className="border-t border-line-faint bg-surface p-4">
           <div className="flex items-center gap-2">
+            <span className="font-mono text-sm font-semibold text-accent" aria-hidden="true">
+              $
+            </span>
             <input
               ref={inputRef}
               type="text"
@@ -625,12 +708,12 @@ export function AssistantDrawer({ locale }: AssistantDrawerProps) {
               aria-label={copy.inputLabel}
               maxLength={600}
               disabled={isStreaming}
-              className="h-10 w-full rounded-[4px] border border-line-strong bg-surface px-3 text-sm text-ink-primary placeholder:text-ink-tertiary focus:border-accent focus:outline-none disabled:opacity-60"
+              className="h-10 w-full rounded-[6px] border border-line-subtle bg-canvas px-3 font-mono text-xs text-ink-primary placeholder:text-ink-tertiary focus:border-accent focus:outline-none disabled:opacity-60 sm:text-sm"
             />
             <button
               type="submit"
               disabled={isStreaming || input.trim().length === 0}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[4px] bg-accent px-3.5 font-mono text-xs font-medium text-[#0E1013] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[6px] bg-accent px-3.5 font-mono text-xs font-semibold text-[#111317] transition-colors duration-150 hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
             >
               <span>{copy.sendLabel}</span>
               <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
