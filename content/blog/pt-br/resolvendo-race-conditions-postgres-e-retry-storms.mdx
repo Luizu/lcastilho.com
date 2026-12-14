@@ -18,8 +18,8 @@ Em um checkout de comércio unificado que atende tanto PDVs físicos quanto o e-
 
 Enfrentamos duas falhas que se retroalimentavam:
 
-1. **Cerca de 40 erros diários de race condition na confirmação de pedidos e pagamentos** — Requisições concorrentes liam a mesma perna de pagamento em `PENDING`, ambas passavam pela validação em memória e disputavam a escrita no banco.
-2. **Uma tempestade de ~500 requisições contra o gateway de gift cards ePay** — Quando uma chamada sofria timeout ou retornava recusa de negócio encapsulada como erro genérico, o worker retentava em loop sem classificar falhas terminais nem deduplicar execuções em andamento.
+1. **Cerca de 40 erros diários de race condition na confirmação de pedidos e pagamentos:** requisições concorrentes liam a mesma perna de pagamento em `PENDING`, ambas passavam pela validação em memória e disputavam a escrita no banco.
+2. **Uma tempestade de ~500 requisições contra o gateway de gift cards ePay:** quando uma chamada sofria timeout ou retornava recusa de negócio encapsulada como erro genérico, o worker retentava em loop sem classificar falhas terminais nem deduplicar execuções em andamento.
 
 Resolver os dois pontos exigiu separar transições de estado no banco de chamadas de rede externas e tratar idempotência como invariante do PostgreSQL, não como checagem otimista no Node.js.
 
@@ -29,9 +29,9 @@ Uma armadilha clássica ao introduzir `SELECT ... FOR UPDATE` é segurar a trans
 
 Em vez disso, quebramos cada perna de pagamento em três fases curtas e explícitas:
 
-1. **Reserva (transação curta)** — Insere ou reivindica a tentativa de forma idempotente em `IN_FLIGHT`. Se outro worker já reivindicou ou capturou a chave, a execução encerra imediatamente.
-2. **Chamada ao provedor (sem transação aberta)** — Executa o HTTP contra o gateway usando a mesma `idempotency_key` determinística e timeout estrito.
-3. **Finalização (transação curta)** — Faz lock da linha com `FOR UPDATE`, confirma que o estado ainda é `IN_FLIGHT` e transita para `CAPTURED` ou `FAILED`.
+1. **Reserva (transação curta):** insere ou reivindica a tentativa de forma idempotente em `IN_FLIGHT`. Se outro worker já reivindicou ou capturou a chave, a execução encerra imediatamente.
+2. **Chamada ao provedor (sem transação aberta):** executa o HTTP contra o gateway usando a mesma `idempotency_key` determinística e timeout estrito.
+3. **Finalização (transação curta):** faz lock da linha com `FOR UPDATE`, confirma que o estado ainda é `IN_FLIGHT` e transita para `CAPTURED` ou `FAILED`.
 
 ```sql
 -- Fase 1: Reivindicar atomicamente a tentativa antes de chamar o provedor
@@ -71,8 +71,8 @@ O retry storm acontecia porque qualquer resposta diferente de `2xx` era tratada 
 
 Colocamos duas proteções no cliente de pagamento:
 
-- **Classificação explícita de erro** — Apenas timeouts de rede, `429` e `5xx` entram em retry. Erros de validação e recusas de negócio (`400`, `402`, `404`, `409`, `422`) falham na primeira tentativa.
-- **Backoff exponencial limitado com jitter + lock seguro por token no Redis** — Impede workers concorrentes de baterem no mesmo cartão e garante que um worker lento nunca apague o lock de uma tentativa mais recente.
+- **Classificação explícita de erro:** apenas timeouts de rede, `429` e `5xx` entram em retry. Erros de validação e recusas de negócio (`400`, `402`, `404`, `409`, `422`) falham na primeira tentativa.
+- **Backoff exponencial limitado com jitter + lock seguro por token no Redis:** impede workers concorrentes de baterem no mesmo cartão e garante que um worker lento nunca apague o lock de uma tentativa mais recente.
 
 ```ts
 const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);

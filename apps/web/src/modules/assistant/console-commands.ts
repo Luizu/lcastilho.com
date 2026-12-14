@@ -71,8 +71,8 @@ export function executeConsoleCommand(
       return {
         kind: "reply",
         content: isPt
-          ? "Comandos locais instantâneos (zero cota de LLM):\n• whoami — perfil sênior e atuação atual\n• metrics — principais números em produção\n• cases — índice direto dos cases publicados\n• stack — tecnologias principais em produção\n• cv — currículos ATS em PDF (PT-BR e EN)\n• clear — limpa o console\n\nQualquer pergunta aberta roda no assistente IA com busca BM25 e citações."
-          : "Instant local commands (zero LLM quota):\n• whoami — senior profile & current role\n• metrics — headline production outcomes\n• cases — direct index of published case studies\n• stack — core production technologies\n• cv — ATS-friendly PDF resumes (EN & PT-BR)\n• clear — clears console output\n\nAny free-form question streams from the BM25-grounded AI assistant.",
+          ? "Comandos locais instantâneos (zero cota de LLM):\n• whoami: perfil sênior e atuação atual\n• metrics: principais números em produção\n• cases: índice direto dos cases publicados\n• stack: tecnologias principais em produção\n• cv: currículos ATS em PDF (PT-BR e EN)\n• clear: limpa o console\n\nQualquer pergunta aberta roda no assistente IA com busca BM25 e citações."
+          : "Instant local commands (zero LLM quota):\n• whoami: senior profile & current role\n• metrics: headline production outcomes\n• cases: direct index of published case studies\n• stack: core production technologies\n• cv: ATS-friendly PDF resumes (EN & PT-BR)\n• clear: clears console output\n\nAny free-form question streams from the BM25-grounded AI assistant.",
         citations: [],
       };
 
@@ -80,12 +80,12 @@ export function executeConsoleCommand(
       return {
         kind: "reply",
         content: isPt
-          ? "Luiz Castilho — Engenheiro Full Stack Sênior & IA (6+ anos em produção, remoto de Vila Velha, ES).\nAtualmente na Stefanini LATAM (NIU / Ri Happy) liderando comércio unificado, pagamentos multi-provedor, performance de PDV e busca com IA em TypeScript, Node.js, Next.js e PostgreSQL."
-          : "Luiz Castilho — Senior Full Stack & AI Engineer (6+ years in production, remote from Vila Velha, ES, Brazil).\nCurrently at Stefanini LATAM (NIU / Ri Happy) leading unified commerce, multi-provider payments, POS concurrency, and production AI discovery in TypeScript, Node.js, Next.js, and PostgreSQL.",
+          ? "Luiz Castilho, Engenheiro Full Stack Sênior & IA (6+ anos em produção, remoto de Vila Velha, ES).\nAtualmente na Stefanini LATAM (NIU / Ri Happy), atuando em comércio unificado, pagamentos multi-provedor, performance de PDV e busca com IA em TypeScript, Node.js, Next.js e PostgreSQL."
+          : "Luiz Castilho, Senior Full Stack & AI Engineer (6+ years in production, remote from Vila Velha, ES, Brazil).\nCurrently at Stefanini LATAM (NIU / Ri Happy), working on unified commerce, multi-provider payments, POS concurrency, and production AI discovery in TypeScript, Node.js, Next.js, and PostgreSQL.",
         citations: [
           {
             kind: "career",
-            title: isPt ? "Sobre — Trajetória e Stack Técnica" : "About — Career Timeline & Stack",
+            title: isPt ? "Sobre · Trajetória e Stack Técnica" : "About · Career Timeline & Stack",
             section: isPt ? "Perfil Profissional" : "Career Profile",
             url: `/${locale}/about`,
           },
