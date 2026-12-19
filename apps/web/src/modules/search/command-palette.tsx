@@ -245,7 +245,15 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
         }
       }
     },
-    [clearCloseTimer, closePalette, copy.emailCopied, locale, contextAlternateHref, pathname, router],
+    [
+      clearCloseTimer,
+      closePalette,
+      copy.emailCopied,
+      locale,
+      contextAlternateHref,
+      pathname,
+      router,
+    ],
   );
 
   const executeItem = useCallback(
