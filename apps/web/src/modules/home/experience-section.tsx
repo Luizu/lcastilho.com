@@ -1,7 +1,7 @@
 import type { Locale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import Link from "next/link";
-import { CareerChapters } from "@/modules/career/career-chapters";
+import { CareerExperience } from "@/modules/career/career-chapters";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 
@@ -47,7 +47,7 @@ export function ExperienceSection({
             ))}
           </div>
         </header>
-        <CareerChapters locale={locale} />
+        <CareerExperience locale={locale} />
         <Link
           href={`/${locale}/about`}
           className="inline-flex min-h-11 items-center font-mono text-xs font-medium text-accent hover:underline"
