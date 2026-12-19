@@ -26,7 +26,7 @@ export const ptBrDictionary: Dictionary = {
     roleHighlight: "Engenheiro Full Stack Sênior & IA.",
     roleContinuation:
       "Projetando sistemas distribuídos, pagamentos e comércio unificado em produção.",
-    bio: "Há mais de 6 anos entrego software ponta a ponta em TypeScript, Node.js, Next.js e PostgreSQL, indo da modelagem de dados e concorrência de backend até interfaces rápidas e IA com custo previsível. Hoje atuo em entregas críticas na Stefanini LATAM (NIU / Ri Happy).",
+    bio: "Há mais de seis anos construo sistemas para varejo, pagamentos e plataformas de eventos. Já liderei equipes e migrações sem deixar de escrever código.",
     ctaCases: "Explorar cases ↓",
     ctaResume: "Baixar Currículo (PDF) ↓",
     ctaAskAi: "Perguntar à IA",

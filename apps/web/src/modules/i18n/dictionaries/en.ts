@@ -205,7 +205,7 @@ export const enDictionary: Dictionary = {
     role: "Senior Full Stack & AI Engineer",
     roleHighlight: "Senior Full Stack & AI Engineer.",
     roleContinuation: "Building distributed systems, payments, and unified commerce in production.",
-    bio: "6+ years shipping end-to-end software in TypeScript, Node.js, Next.js, and PostgreSQL, from database concurrency and multi-provider payments to fast web interfaces and cost-capped production AI. Currently working on critical deliveries at Stefanini LATAM (NIU / Ri Happy).",
+    bio: "For over six years, I’ve built software for retail, payments, and events. I’ve led teams and migrations while staying hands-on with the code.",
     ctaCases: "Explore cases ↓",
     ctaResume: "Download Resume (PDF) ↓",
     ctaAskAi: "Ask AI",

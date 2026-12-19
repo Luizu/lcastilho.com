@@ -5,6 +5,7 @@ import { MetricReveal } from "@/modules/career/metric-reveal";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 
+import { DispatchExhibit } from "./dispatch-exhibit";
 import styles from "./home-hero.module.css";
 
 export interface HomeHeroProps {
@@ -18,80 +19,73 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
 
   return (
     <section className={styles.hero}>
-      <Container className={styles.canvas ?? ""}>
-        <h1 className={`mb-6 ${styles.name}`}>
-          {dict.hero.name}
-          <span className="text-accent">.</span>
-        </h1>
+      <Container>
+        <div className={styles.canvas}>
+          <div className={styles.identity}>
+            <h1 className={styles.name}>
+              {dict.hero.name}
+              <span className="text-accent">.</span>
+            </h1>
 
-        <p className="mb-5 max-w-[34ch] text-[clamp(1.25rem,2.4vw,1.8rem)] leading-[1.28] font-medium tracking-[-0.02em] text-ink-secondary">
-          <strong className="font-semibold text-ink-primary">{dict.hero.roleHighlight}</strong>{" "}
-          {dict.hero.roleContinuation}
-        </p>
+            <p className={styles.role}>{dict.hero.role}</p>
+            <p className={styles.intro}>{dict.hero.bio}</p>
 
-        <p className="mb-8 max-w-[62ch] text-base leading-[1.68] text-ink-secondary sm:text-[17px]">
-          {dict.hero.bio}
-        </p>
+            <div className={styles.actions}>
+              <a
+                href="#cases"
+                className="inline-flex h-[46px] items-center rounded-[6px] bg-accent px-5 text-sm font-semibold text-ink-inverse transition-all duration-150 hover:-translate-y-px hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                {dict.hero.ctaCases}
+              </a>
+              <a
+                href={primaryResumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="hero-resume-cta"
+                className="inline-flex h-[46px] items-center rounded-[6px] border border-line-subtle bg-surface px-4 text-sm font-medium text-ink-primary transition-all duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                {dict.hero.ctaResume}
+              </a>
+              <Link
+                href={`/${locale}/contact`}
+                className="inline-flex h-[46px] items-center rounded-[6px] px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-subtle hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+              >
+                {dict.hero.ctaContact}
+              </Link>
+            </div>
 
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <a
-            href="#cases"
-            className="inline-flex h-[46px] items-center rounded-[6px] bg-accent px-5 text-sm font-semibold text-ink-inverse transition-all duration-150 hover:-translate-y-px hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          >
-            {dict.hero.ctaCases}
-          </a>
-          <a
-            href={primaryResumeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="hero-resume-cta"
-            className="inline-flex h-[46px] items-center rounded-[6px] border border-line-subtle bg-surface px-4 text-sm font-medium text-ink-primary transition-all duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          >
-            {dict.hero.ctaResume}
-          </a>
-          <Link
-            href={`/${locale}/contact`}
-            className="inline-flex h-[46px] items-center rounded-[6px] px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-subtle hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-          >
-            {dict.hero.ctaContact}
-          </Link>
+            <div className={styles.social}>
+              <span>{dict.hero.locationLine}</span>
+              <a
+                href={alternateResumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-accent"
+              >
+                {dict.hero.alternateResumeLabel}
+              </a>
+              <a
+                href="https://github.com/Luizu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-accent"
+              >
+                GitHub ↗
+              </a>
+              <a
+                href="https://linkedin.com/in/luiz-castilho"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-accent"
+              >
+                LinkedIn ↗
+              </a>
+            </div>
+          </div>
+          <DispatchExhibit locale={locale} />
         </div>
 
-        <div className="mb-9 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-tertiary">
-          <span>{dict.hero.locationLine}</span>
-          <span aria-hidden="true">·</span>
-          <a
-            href={alternateResumeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-accent"
-          >
-            {dict.hero.alternateResumeLabel}
-          </a>
-          <span aria-hidden="true">·</span>
-          <a
-            href="https://github.com/Luizu"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-accent"
-          >
-            GitHub ↗
-          </a>
-          <span aria-hidden="true">·</span>
-          <a
-            href="https://linkedin.com/in/luiz-castilho"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-accent"
-          >
-            LinkedIn ↗
-          </a>
-        </div>
-
-        <div
-          data-testid="hero-kpi-band"
-          className="grid grid-cols-2 gap-7 border-t border-line-faint pt-8 lg:grid-cols-4"
-        >
+        <div data-testid="hero-kpi-band" className={styles.kpis}>
           {dict.hero.kpis.map((kpi) => (
             <div key={kpi.label} className="space-y-1.5">
               <p

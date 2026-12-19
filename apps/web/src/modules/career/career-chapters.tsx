@@ -1,4 +1,6 @@
 import type { Locale } from "@portfolio/content";
+import Link from "next/link";
+import { getBlogPosts } from "@/modules/content/repository";
 import { CareerArtwork } from "./career-artwork";
 import styles from "./career-chapters.module.css";
 import { CareerIndex } from "./career-index";
@@ -16,6 +18,7 @@ export function CareerExperience({
 }) {
   const entries = getExperienceTimeline(locale);
   const en = locale === "en";
+  const articles = getBlogPosts(locale);
   return (
     <div className={styles.studio} data-testid="career-studio">
       <CareerViewport
@@ -29,6 +32,9 @@ export function CareerExperience({
         {entries.map((entry, i) => {
           const project = getCareerWork(entry.company, locale);
           if (!project) return null;
+          const related = articles.filter((article) =>
+            project.relatedPosts.includes(article.frontmatter.translationKey),
+          );
           return (
             <article
               id={`career-${i + 1}`}
@@ -76,6 +82,26 @@ export function CareerExperience({
                   </div>
                 ))}
               </div>
+              {related.length > 0 && (
+                <aside className={styles.related} data-testid="experience-reading">
+                  <h4>{en ? "Related articles" : "Artigos relacionados"}</h4>
+                  <ul>
+                    {related.map(({ frontmatter }) => (
+                      <li key={frontmatter.translationKey}>
+                        <Link
+                          href={`/${locale}/blog/${frontmatter.slug}`}
+                          className={styles.relatedLink}
+                        >
+                          {frontmatter.title}{" "}
+                          <span className={styles.relatedArrow} aria-hidden="true">
+                            ↗
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              )}
               {detailed && (
                 <details className={styles.details}>
                   <summary>{en ? "Engineering details" : "Detalhes de engenharia"}</summary>

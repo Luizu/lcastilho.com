@@ -39,80 +39,82 @@ const card = (
 
 const studios = {
   "Stefanini LATAM": {
-    headline: ["From checkout to the store floor.", "Do checkout ao chão de loja."],
+    headline: ["Store and online commerce", "Comércio físico e online"],
+    // Blog frontmatter translation keys are stable across localized titles and slugs.
+    relatedPosts: ["postgres-race-conditions-retry-storms"],
     work: [
       card(
         "dispatch",
-        ["Dispatch & freight", "Despacho e frete"],
+        ["Freight and dispatch", "Frete e despacho"],
         ["3 → 1", "3 → 1"],
         [
-          "Turned three manual dispatch steps into one action that can be retried safely. Operations can update freight rules without a deploy.",
-          "Troquei três etapas manuais por uma ação que permite repetir o despacho sem duplicar o envio. A operação passou a mudar o frete sem deploy.",
+          "I made dispatch safe to retry without sending a second shipment. Operations could also update freight rules without waiting for a release.",
+          "Passei a permitir novas tentativas de despacho sem duplicar o envio. A operação também pôde mudar as regras de frete sem esperar um deploy.",
         ],
         ["Manual steps|Single dispatch", "Etapas manuais|Despacho único"],
       ),
       card(
         "receipt",
-        ["Receipt printing", "Impressão no PDV"],
+        ["Receipt printing", "Impressão de cupons"],
         ["155 → 39 ms", "155 → 39 ms"],
         [
-          "Cut the time to print a receipt at the point of sale from 155 to 39 milliseconds.",
-          "Reduzi o tempo de impressão do cupom no caixa de 155 para 39 milissegundos.",
+          "I cut the time the checkout system took to print a receipt for the customer.",
+          "Reduzi o tempo que o sistema do caixa levava para imprimir o cupom do cliente.",
         ],
         ["Before|After", "Antes|Depois"],
       ),
       card(
         "history",
-        ["Order history", "Histórico de pedidos"],
+        ["Purchase history", "Histórico de compras"],
         ["~349k", "~349 mil"],
         [
-          "Joined roughly 349,000 existing in-store orders with online purchase history across three services.",
-          "Unifiquei cerca de 349 mil pedidos já feitos em lojas físicas ao histórico online, cruzando três serviços.",
+          "I connected three services to show existing store purchases alongside online orders in one history.",
+          "Integrei três serviços para mostrar as compras que já tinham sido feitas em loja junto com os pedidos online.",
         ],
         ["In-store|Online|One history", "Loja física|Loja online|Histórico único"],
       ),
       card(
         "search",
-        ["Catalog search with AI", "Busca de catálogo com IA"],
-        ["Per tenant", "Por cliente"],
+        ["Product search", "Busca de produtos"],
+        ["Per retailer", "Por varejista"],
         [
-          "Built product search that turns a request into OpenSearch filters, with fallbacks and a spend cap for each tenant.",
-          "Construí uma busca que transforma o pedido do usuário em filtros do OpenSearch, com alternativas quando faltam resultados e teto de custo por cliente.",
+          "I used AI to turn shoppers’ requests into OpenSearch filters, with a spending cap per tenant and a fallback when no products matched.",
+          "Usei IA para transformar o que o cliente digitava em filtros do OpenSearch, com um teto de gasto por varejista e uma saída quando a busca não encontrava produtos.",
         ],
         ["Request|Catalog filters|Results", "Pedido|Filtros do catálogo|Resultados"],
       ),
       card(
         "pipeline",
-        ["Integration testing", "Testes de integração"],
+        ["CI tests", "Testes no CI"],
         ["−66%", "−66%"],
         [
-          "Cut CI from 1h 51m to 38m across 12,553 tests with SWC, parallel suites and isolated databases.",
-          "Cortei o tempo de CI de 1h51 para 38 min em 12.553 testes com SWC, suítes paralelas e bancos isolados.",
+          "I split 12,553 tests into parallel suites with separate databases and switched to SWC. CI went from 1h 51m to 38 minutes.",
+          "Dividi 12.553 testes em suítes paralelas com bancos separados e troquei o compilador pelo SWC. O CI caiu de 1h51 para 38 minutos.",
         ],
         ["111 min|38 min", "111 min|38 min"],
       ),
       card(
         "payments",
-        ["Gift-card processing", "Processamento de gift cards"],
+        ["Gift cards", "Gift cards"],
         ["One event", "Um evento"],
         [
-          "Deduplicated gift-card operations in the queue, so retries no longer flood the payment provider.",
-          "Eliminei operações duplicadas de gift card na fila, evitando que novas tentativas sobrecarregassem o provedor.",
+          "If a gift-card operation was already queued, I skipped the duplicate instead of contacting the payment provider again.",
+          "Se uma operação de gift card já estava na fila, descartei a repetição em vez de chamar o provedor de pagamento de novo.",
         ],
         ["Duplicate attempts|Queue|Provider", "Tentativas repetidas|Fila|Provedor"],
       ),
     ],
   },
   Pecege: {
-    headline: ["A new foundation, built with the team.", "Uma nova base, construída com o time."],
+    headline: ["Events platform", "Plataforma de eventos"],
     work: [
       card(
         "schema",
         ["API and database migration", "Migração de API e banco"],
         ["+40%", "+40%"],
         [
-          "Led the move from Firebase to NestJS and PostgreSQL and designed the relational model. Query performance improved by 40%.",
-          "Liderei a migração do Firebase para NestJS e PostgreSQL e modelei o banco relacional. O desempenho das consultas melhorou 40%.",
+          "I designed the database and led the move from Firebase to NestJS and PostgreSQL. Queries ran faster afterward.",
+          "Modelei o banco e liderei a migração do Firebase para NestJS e PostgreSQL. As consultas ficaram mais rápidas.",
         ],
         ["Firebase documents|PostgreSQL schema", "Documentos Firebase|Modelo PostgreSQL"],
       ),
@@ -121,43 +123,43 @@ const studios = {
         ["Technical leadership", "Liderança técnica"],
         ["3 months", "3 meses"],
         [
-          "Planned migration milestones, mentored developers and aligned priorities with product. The new API shipped in three months.",
-          "Organizei as entregas da migração, mentorei desenvolvedores e alinhei prioridades com produto. A nova API entrou no ar em três meses.",
+          "I mentored developers, agreed with product on what to ship first, and kept the new API rollout on schedule.",
+          "Mentorei desenvolvedores, combinei com produto o que entregar primeiro e coloquei a nova API no ar no prazo.",
         ],
         ["Priorities|Mentoring|Release", "Prioridades|Mentoria|Entrega"],
       ),
       card(
         "rollback",
-        ["Infrastructure", "Infraestrutura"],
+        ["Deploys and rollback", "Deploy e rollback"],
         ["AWS + Docker", "AWS + Docker"],
         [
-          "Configured the team's environments and rollback flows when there was no dedicated infrastructure team.",
-          "Configurei os ambientes e os fluxos de rollback quando não havia uma equipe de infraestrutura dedicada.",
+          "Without a dedicated infrastructure team, I set up the environments and gave developers a way to roll back a release.",
+          "Como não havia um time de infraestrutura, configurei os ambientes e deixei pronto o caminho para voltar à versão anterior.",
         ],
         ["Deployment|Rollback", "Publicação|Rollback"],
       ),
       card(
         "ticket",
-        ["Event platform", "Plataforma de eventos"],
+        ["Event organizer tools", "Ferramentas para eventos"],
         ["Dashboard + portal", "Painel + portal"],
         [
-          "Built the organizer dashboard and the public ticketing portal, with React/Vite and Next.js.",
-          "Construí o painel de organizadores em React/Vite e o portal de ingressos em Next.js.",
+          "I built the dashboard for event organizers in React/Vite and the public ticketing site in Next.js.",
+          "Construí o painel dos organizadores em React/Vite e o site de venda de ingressos em Next.js.",
         ],
         ["Organizer dashboard|Ticketing", "Painel do organizador|Ingressos"],
       ),
     ],
   },
   FunderPro: {
-    headline: ["Affiliate and trading systems.", "Sistemas de afiliados e trading."],
+    headline: ["Affiliates and trading platform", "Afiliados e plataforma de trading"],
     work: [
       card(
         "referral",
         ["Affiliate platform", "Plataforma de afiliados"],
         ["Attribution", "Atribuição"],
         [
-          "Built the affiliate attribution system from scratch with Node.js, TypeScript and MongoDB.",
-          "Construí do zero o sistema de atribuição de afiliados com Node.js, TypeScript e MongoDB.",
+          "I built the system for tracing referrals back to an affiliate, using Node.js, TypeScript, and MongoDB.",
+          "Construí o sistema que identifica de qual afiliado veio uma indicação, usando Node.js, TypeScript e MongoDB.",
         ],
         ["Referral|Attribution", "Indicação|Atribuição"],
       ),
@@ -166,8 +168,8 @@ const studios = {
         ["Legacy refactoring", "Refatoração de legado"],
         ["−15%", "−15%"],
         [
-          "Refactored legacy modules with stricter TypeScript contracts and regression tests, reducing bug reports by 15%.",
-          "Refatorei módulos legados com contratos TypeScript mais estritos e testes de regressão, reduzindo relatos de bugs em 15%.",
+          "I tightened the TypeScript contracts in older modules and added regression tests. Bug reports went down.",
+          "Reforcei os tipos dos módulos legados e adicionei testes de regressão. O time passou a receber menos relatos de bugs.",
         ],
         ["Legacy module|Regression checks", "Módulo legado|Testes de regressão"],
       ),
@@ -176,68 +178,71 @@ const studios = {
         ["Trading data", "Dados de trading"],
         ["REST APIs", "APIs REST"],
         [
-          "Built REST endpoints for cryptocurrency trade data.",
-          "Construí endpoints REST para consulta de dados de negociação de criptoativos.",
+          "I added endpoints for retrieving cryptocurrency trade data.",
+          "Criei endpoints para consultar dados de negociações de criptoativos.",
         ],
         ["Trade data|REST response", "Dados de negociação|Resposta REST"],
       ),
       card(
         "internal",
-        ["Trading platform", "Plataforma de trading"],
+        ["Internal services", "Serviços internos"],
         ["Integrations", "Integrações"],
         [
-          "Integrated internal services used by the trading platform.",
-          "Integrei serviços internos usados pela plataforma de trading.",
+          "I connected the internal services used by the trading platform.",
+          "Conectei os serviços internos que a plataforma de trading precisava usar.",
         ],
         ["Internal services|Trading platform", "Serviços internos|Plataforma de trading"],
       ),
     ],
   },
   "PRTE Tecnologia": {
-    headline: ["A loyalty platform beyond the monolith.", "Fidelidade além do monólito."],
+    headline: [
+      "Microservices for the loyalty platform",
+      "Microsserviços da plataforma de fidelidade",
+    ],
     work: [
       card(
         "services",
-        ["Modernizing the loyalty platform", "Modernização da plataforma de fidelidade"],
+        ["Moving off the monolith", "Migração do monólito"],
         ["Rails → Node.js", "Rails → Node.js"],
         [
-          "Helped migrate the legacy Ruby on Rails loyalty platform to Node.js microservices.",
-          "Ajudei a migrar a plataforma de fidelidade do legado em Ruby on Rails para microsserviços em Node.js.",
+          "I helped move the loyalty platform out of a Ruby on Rails monolith and into smaller services.",
+          "Ajudei a separar a plataforma de fidelidade, que rodava em um monólito Ruby on Rails, em serviços menores.",
         ],
         ["Rails monolith|Node.js services", "Monólito Rails|Serviços Node.js"],
       ),
       card(
         "stream",
-        ["Real-time synchronization", "Sincronização em tempo real"],
+        ["Real-time data sync", "Dados sincronizados em tempo real"],
         ["Debezium + Kafka", "Debezium + Kafka"],
         [
-          "Implemented real-time PostgreSQL to MongoDB synchronization with Debezium and Apache Kafka.",
-          "Implementei a sincronização em tempo real do PostgreSQL para o MongoDB com Debezium e Apache Kafka.",
+          "I used change events from PostgreSQL to keep MongoDB in sync in real time.",
+          "Passei a usar os eventos de alteração do PostgreSQL para manter o MongoDB sincronizado em tempo real.",
         ],
         ["PostgreSQL|Change feed|MongoDB", "PostgreSQL|Fluxo de mudanças|MongoDB"],
       ),
     ],
   },
   Tastefy: {
-    headline: ["Software for food delivery.", "Software para delivery."],
+    headline: ["Food delivery, from API to app", "Pedidos de delivery, da API ao app"],
     work: [
       card(
         "order",
-        ["Menu and order APIs", "APIs de cardápio e pedidos"],
+        ["Menus and orders", "Cardápios e pedidos"],
         ["50,000+", "50.000+"],
         [
-          "Built Node.js APIs for menus, orders and delivery updates on a platform with over 50,000 active users.",
-          "Desenvolvi APIs Node.js para cardápios, pedidos e acompanhamento de entregas em uma plataforma com mais de 50 mil usuários ativos.",
+          "I built Node.js APIs for menus, orders, and delivery tracking. The platform served more than 50,000 active users.",
+          "Desenvolvi APIs em Node.js para cardápios, pedidos e acompanhamento de entregas. A plataforma tinha mais de 50 mil usuários ativos.",
         ],
         ["Menu|Order|Delivery", "Cardápio|Pedido|Entrega"],
       ),
       card(
         "screens",
-        ["Applications", "Aplicações"],
+        ["Client applications", "Aplicações para clientes"],
         ["Web, mobile, desktop", "Web, mobile e desktop"],
         [
-          "Shipped features across a React web app, React Native mobile and Electron desktop.",
-          "Entreguei funcionalidades na web com React, no mobile com React Native e no desktop com Electron.",
+          "I shipped features in React on the web, React Native on mobile, and Electron on desktop.",
+          "Entreguei funcionalidades em React na web, React Native no celular e Electron no desktop.",
         ],
         ["Web|Mobile|Desktop", "Web|Mobile|Desktop"],
       ),
@@ -245,15 +250,21 @@ const studios = {
   },
 } as const satisfies Record<
   string,
-  { readonly headline: Localized; readonly work: readonly Delivery[] }
+  {
+    readonly headline: Localized;
+    readonly relatedPosts?: readonly string[];
+    readonly work: readonly Delivery[];
+  }
 >;
 
 export function getCareerWork(company: string, locale: Locale) {
   const item = studios[company as keyof typeof studios];
   if (!item) return undefined;
   const n = locale === "en" ? 0 : 1;
+  const relatedPosts: readonly string[] = "relatedPosts" in item ? item.relatedPosts : [];
   return {
     headline: item.headline[n],
+    relatedPosts,
     work: item.work.map(({ id, title, result, description, labels }) => ({
       id,
       title: title[n],
