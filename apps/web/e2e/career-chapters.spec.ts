@@ -4,45 +4,24 @@ for (const [locale, heading] of [
   ["en", "Commerce that works on the store floor."],
   ["pt-br", "Do checkout ao chão de loja."],
 ] as const) {
-  test(`${locale}: vertical scroll drives the desktop experience rail`, async ({ page }) => {
+  test(`${locale}: keyboard career index jumps to the next employer`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 844 });
-    await page.goto(`/${locale}`);
-    const story = page.getByTestId("experience-story").first();
-    await expect(story).toContainText(heading);
-    const runway = story.getByTestId("experience-runway");
-    const rail = story.getByTestId("experience-rail");
-    const card = story.getByTestId("experience-card").last();
-    const readAt = async (fraction: number) => {
-      await runway.evaluate((node, f) => {
-        const { top, height } = node.getBoundingClientRect();
-        window.scrollTo({
-          top: window.scrollY + top + (height - innerHeight) * f,
-          behavior: "instant",
-        });
-      }, fraction);
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      );
-      return rail.evaluate((r) => {
-        const transform = getComputedStyle(r).transform;
-        return {
-          x: transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41,
-          top: r.getBoundingClientRect().top,
-        };
-      });
-    };
-    const start = await readAt(0.03);
-    const middle = await readAt(0.5);
-    const end = await readAt(0.98);
-    expect(middle.x).toBeLessThan(start.x - 150);
-    expect(end.x).toBeLessThan(middle.x - 150);
-    expect(Math.abs(end.top - middle.top)).toBeLessThan(4);
-    await expect(card).toBeInViewport({ ratio: 0.85 });
+    await page.goto(`/${locale}#experience`);
+    const stories = page.getByTestId("experience-story");
+    await expect(stories.first()).toContainText(heading);
+    await expect(stories.first().getByTestId("experience-card")).toHaveCount(4);
+    const index = page.getByTestId("career-studio").getByRole("navigation");
+    const pecege = index.getByRole("link", { name: /Pecege/ });
+    await pecege.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#career-2$/);
+    await expect(stories.nth(1).getByRole("heading").first()).toBeInViewport();
+    await expect(stories.nth(1).getByText("+40%")).toBeVisible();
+    await expect(stories.first().locator("svg path").first()).toHaveCSS("animation-name", /etch/);
     await page.goto(`/${locale}/about`);
-    await expect(page.getByTestId("experience-story")).toHaveCount(2);
+    await expect(page.getByTestId("career-studio").getByRole("link")).toHaveCount(5);
     await expect(page.getByRole("heading", { name: "UniCesumar" })).toBeVisible();
   });
-
   test(`${locale}: mobile uses stacked cards and reduced motion remains readable`, async ({
     browser,
     baseURL,
@@ -61,7 +40,10 @@ for (const [locale, heading] of [
       await expect(cards).toHaveCount(4);
       await expect(cards.first()).toContainText("3 → 1");
       await expect(cards.nth(1)).toContainText("155 → 39 ms");
-      await expect(cards.first()).toHaveCSS("animation-name", reduced ? "none" : /settle/);
+      await expect(cards.first().locator("svg path").first()).toHaveCSS(
+        "animation-name",
+        reduced ? "none" : /etch/,
+      );
       await cards.last().scrollIntoViewIfNeeded();
       await expect(cards.last()).toBeInViewport({ ratio: 0.8 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
