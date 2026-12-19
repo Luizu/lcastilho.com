@@ -1,5 +1,6 @@
 import type { Locale } from "@portfolio/content";
 import styles from "./career-chapters.module.css";
+import { PortfolioDiagram } from "./portfolio-diagram";
 import { getExperienceTimeline } from "./timeline-data";
 
 const work = {
@@ -143,16 +144,6 @@ export function CareerExperience({
         if (!entry) return null;
         return (
           <article key={role.company} data-testid="experience-story" className={styles.story}>
-            <header className={styles.intro}>
-              <p className={styles.introPeriod}>{entry.period}</p>
-              <h3>
-                {entry.company}
-                {entry.client && <small>{entry.client}</small>}
-              </h3>
-              <p>
-                {entry.role} · {entry.location}
-              </p>
-            </header>
             <div className={styles.runway} data-testid="experience-runway">
               <div className={styles.stage}>
                 <div className={styles.stageHeading}>
@@ -161,10 +152,19 @@ export function CareerExperience({
                   </span>
                   <span className={styles.cue}>{text.cue} ↓</span>
                 </div>
-                <p className={styles.headline}>{role.headline}</p>
                 <div className={styles.aperture}>
                   <div className={styles.rail} data-testid="experience-rail">
-                    {role.cards.map(([title, metric, description, flow], i) => (
+                    <header className={styles.intro}>
+                      <p className={styles.introPeriod}>{entry.period}</p>
+                      <h3 className={styles.headline}>{role.headline}</h3>
+                      <p className={styles.introRole}>
+                        <strong>{entry.company}</strong>
+                        {entry.client && ` · ${entry.client}`}
+                        <br />
+                        {entry.role}
+                      </p>
+                    </header>
+                    {role.cards.map(([title, metric, description], i) => (
                       <div
                         key={title}
                         className={`${styles.card} ${(i + roleIndex) % 2 === 0 ? styles.paper : styles.ink}`}
@@ -173,20 +173,16 @@ export function CareerExperience({
                         <p className={styles.index}>
                           0{i + 1} / {title}
                         </p>
+                        <PortfolioDiagram
+                          className={styles.art}
+                          name={
+                            (roleIndex === 0
+                              ? (["freight", "latency", "history", "search"] as const)
+                              : (["migration", "mentorship", "deploy"] as const))[i] ?? "deploy"
+                          }
+                        />
                         <h4>{metric}</h4>
                         <p className={styles.description}>{description}</p>
-                        {roleIndex === 0 && i === 1 ? (
-                          <div className={styles.bars} aria-hidden="true">
-                            <span />
-                            <span />
-                          </div>
-                        ) : (
-                          <div className={styles.flow} aria-hidden="true">
-                            {flow.split("|").map((step) => (
-                              <span key={step}>{step}</span>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     ))}
                   </div>
