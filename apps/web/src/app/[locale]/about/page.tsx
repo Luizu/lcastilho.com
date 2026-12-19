@@ -3,12 +3,8 @@ import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
-import { CareerGitTimeline } from "@/modules/career/career-git-timeline";
-import {
-  getEducation,
-  getExperienceTimeline,
-  getSkillGroups,
-} from "@/modules/career/timeline-data";
+import { CareerChapters } from "@/modules/career/career-chapters";
+import { getEducation, getSkillGroups } from "@/modules/career/timeline-data";
 import { getDictionary } from "@/modules/i18n";
 import { buildPageMetadata } from "@/modules/seo/metadata";
 
@@ -39,7 +35,6 @@ export default async function AboutPage({ params }: AboutPageProps) {
   }
 
   const dict = getDictionary(locale);
-  const timeline = getExperienceTimeline(locale);
   const skills = getSkillGroups(locale);
   const education = getEducation(locale);
 
@@ -92,14 +87,20 @@ export default async function AboutPage({ params }: AboutPageProps) {
           </div>
         </header>
 
-        <section className="space-y-6">
+        <section
+          id="experience"
+          aria-labelledby="experience-heading"
+          className="scroll-mt-24 space-y-6"
+        >
           <div className="space-y-1.5">
-            <h2 className="text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+            <h2
+              id="experience-heading"
+              className="text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl"
+            >
               {dict.aboutPage.experienceHeading}
             </h2>
-            <p className="font-mono text-xs text-ink-tertiary">{dict.home.gitLogCommand}</p>
           </div>
-          <CareerGitTimeline entries={timeline} variant="full" />
+          <CareerChapters locale={locale} detailed />
         </section>
 
         <section className="space-y-8 border-t border-line-faint pt-14">
