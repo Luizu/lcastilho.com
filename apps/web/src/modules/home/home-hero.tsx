@@ -1,7 +1,6 @@
 import type { Locale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import Link from "next/link";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { MetricReveal } from "@/modules/career/metric-reveal";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
@@ -50,11 +49,6 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
           >
             {dict.hero.ctaResume}
           </a>
-          <AssistantTriggerButton
-            label={`>_ ${dict.hero.ctaAskAi}`}
-            testId="hero-console-trigger"
-            className="inline-flex h-[46px] items-center gap-2 rounded-[6px] border border-line-subtle bg-surface px-4 font-mono text-[13px] font-medium text-ink-primary transition-all duration-150 hover:-translate-y-px hover:border-accent-ring hover:bg-elevated hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          />
           <Link
             href={`/${locale}/contact`}
             className="inline-flex h-[46px] items-center rounded-[6px] px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-subtle hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"

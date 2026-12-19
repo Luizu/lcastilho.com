@@ -55,9 +55,9 @@ export const ptBrDictionary: Dictionary = {
   },
   home: {
     selectedWorkIndex: "01 / CASES DE PRODUÇÃO",
-    selectedWorkTitle: "Sistemas entregues sob restrições reais",
+    selectedWorkTitle: "Cases de engenharia",
     selectedWorkSubtitle:
-      "Problemas de negócio, trade-offs arquiteturais e resultados mensurados em produção.",
+      "Como construí sistemas de logística, pagamentos, busca e migração de dados, e o que mudou em produção.",
     filterAll: "Todos",
     filterCommerce: "Comércio & Logística",
     filterPayments: "Pagamentos & PDV",

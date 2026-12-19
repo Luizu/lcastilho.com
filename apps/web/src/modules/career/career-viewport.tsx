@@ -39,33 +39,70 @@ export function CareerViewport({
     const media = matchMedia(
       "(min-width: 960px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)",
     );
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const clip = body.parentElement;
+    const pending = new Set(body.querySelectorAll<HTMLElement>("[data-career-card]"));
     let next = 0;
     let travel = 0;
     let pinned = false;
+    let initialTimer = 0;
+    let stopped = false;
+    let interrupted = false;
+    const initialHash = location.hash;
+    const stopInitialAlign = () => {
+      interrupted = true;
+    };
+    const alignInitialHash = () => {
+      if (stopped || interrupted || location.hash !== initialHash) return;
+      followHash();
+    };
+    const alignAfterLayout = () => {
+      if (stopped || interrupted) return;
+      window.clearTimeout(initialTimer);
+      initialTimer = window.setTimeout(alignInitialHash, 100);
+    };
     const render = () => {
       next = 0;
-      if (!pinned) return;
-      const displacement = Math.max(
-        0,
-        Math.min(travel, pinTop - outer.getBoundingClientRect().top),
-      );
-      body.style.transform = `translateY(${-displacement}px)`;
+      if (pinned) {
+        const displacement = Math.max(
+          0,
+          Math.min(travel, pinTop - outer.getBoundingClientRect().top),
+        );
+        body.style.transform = `translateY(${-displacement}px)`;
+      }
+      if (!motion.matches || pending.size === 0) return;
+      const bounds = pinned ? clip?.getBoundingClientRect() : undefined;
+      const top = Math.max(0, bounds?.top ?? 0);
+      const bottom = Math.min(window.innerHeight, bounds?.bottom ?? window.innerHeight);
+      if (top >= bottom) return;
+      const entering = [...pending].filter((card) => {
+        const box = card.getBoundingClientRect();
+        const visible = Math.min(box.bottom, bottom) - Math.max(box.top, top);
+        return visible >= Math.min(110, box.height * 0.45);
+      });
+      for (const card of entering) {
+        pending.delete(card);
+        card.dataset.revealed = "";
+        card.dispatchEvent(new Event("career-card-enter"));
+      }
     };
     const schedule = () => {
       if (!next) next = requestAnimationFrame(render);
     };
     const followHash = () => {
-      if (!pinned || !/^#career-\d+$/.test(location.hash)) return;
+      if (!/^#career-\d+$/.test(location.hash)) return;
       const target = document.getElementById(location.hash.slice(1));
       if (target) scrollToCareerTarget(target, "instant");
     };
     const measure = () => {
+      outer.toggleAttribute("data-motion", motion.matches);
       if (!media.matches) {
         pinned = false;
         delete outer.dataset.pinned;
         delete outer.dataset.travel;
         outer.style.height = "";
         body.style.transform = "";
+        render();
         return;
       }
       const shouldFollow = !pinned;
@@ -88,16 +125,31 @@ export function CareerViewport({
     const observer = new ResizeObserver(measure);
     observer.observe(body);
     media.addEventListener("change", measure);
+    motion.addEventListener("change", measure);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
     window.addEventListener("hashchange", followHash);
     window.addEventListener("popstate", followHash);
     body.addEventListener("focusin", onFocus);
+    if (/^#career-\d+$/.test(initialHash)) {
+      window.addEventListener("load", alignAfterLayout, { once: true });
+      window.addEventListener("wheel", stopInitialAlign, { once: true, passive: true });
+      window.addEventListener("pointerdown", stopInitialAlign, { once: true, passive: true });
+      window.addEventListener("keydown", stopInitialAlign, { once: true });
+      void document.fonts.ready.then(alignAfterLayout);
+    }
     measure();
     return () => {
+      stopped = true;
+      window.clearTimeout(initialTimer);
+      window.removeEventListener("load", alignAfterLayout);
+      window.removeEventListener("wheel", stopInitialAlign);
+      window.removeEventListener("pointerdown", stopInitialAlign);
+      window.removeEventListener("keydown", stopInitialAlign);
       observer.disconnect();
       cancelAnimationFrame(next);
       media.removeEventListener("change", measure);
+      motion.removeEventListener("change", measure);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measure);
       window.removeEventListener("hashchange", followHash);

@@ -67,7 +67,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Jul 2022 – Oct 2025",
           location: "Remote · Brazil",
           summary:
-            "Led a 4-engineer squad modernizing core academic and student-portal backends from Firebase to NestJS and PostgreSQL.",
+            "Led an engineering team modernizing core academic and student-portal backends from Firebase to NestJS and PostgreSQL.",
           highlights: [
             "Improved query performance by 40% via normalized relational modeling and targeted composite indexes.",
             "Executed incremental zero-downtime strangler migration with dual-read verification.",
@@ -84,7 +84,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           summary:
             "Built and maintained high-reliability acquisition, affiliate attribution, and trading platform web services.",
           highlights: [
-            "Shipped an affiliate attribution and payout system driving +20% customer acquisition.",
+            "Built an affiliate attribution system from scratch using Node.js, TypeScript, and MongoDB.",
             "Reduced production defects by 15% through stricter TypeScript contracts and automated regression tests.",
           ],
           stack: ["TypeScript", "Node.js", "Next.js", "PostgreSQL", "Redis"],
@@ -145,7 +145,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Jul 2022 – Out 2025",
           location: "Remoto · Brasil",
           summary:
-            "Liderei um squad de 4 engenheiros na modernização dos backends acadêmicos de Firebase para NestJS e PostgreSQL.",
+            "Liderei uma equipe de engenharia na modernização dos backends acadêmicos de Firebase para NestJS e PostgreSQL.",
           highlights: [
             "Ganho de 40% na performance de queries com modelagem relacional normalizada e índices compostos.",
             "Migração incremental sem downtime no padrão strangler com scripts de validação em leitura dupla.",
@@ -162,7 +162,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           summary:
             "Desenvolvimento de sistemas web de alta confiabilidade para aquisição, atribuição de afiliados e plataforma de trading.",
           highlights: [
-            "Entreguei sistema de afiliados que impulsionou +20% na aquisição de clientes.",
+            "Construí um sistema de atribuição de afiliados do zero com Node.js, TypeScript e MongoDB.",
             "Reduzi bugs em produção em 15% com contratos TypeScript mais rígidos e testes automatizados de regressão.",
           ],
           stack: ["TypeScript", "Node.js", "Next.js", "PostgreSQL", "Redis"],

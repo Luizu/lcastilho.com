@@ -234,9 +234,9 @@ export const enDictionary: Dictionary = {
   },
   home: {
     selectedWorkIndex: "01 / PRODUCTION CASE STUDIES",
-    selectedWorkTitle: "Systems delivered under real constraints",
+    selectedWorkTitle: "Engineering case studies",
     selectedWorkSubtitle:
-      "Business constraints, architectural trade-offs, and verified outcomes shipped to production.",
+      "How I built logistics, payment, search, and data migration systems, and what changed in production.",
     filterAll: "All",
     filterCommerce: "Commerce & Logistics",
     filterPayments: "Payments & POS",

@@ -17,9 +17,6 @@ export function SelectedWorkSection({ locale, dict, cases }: SelectedWorkSection
       <Container className="space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
-              {dict.home.selectedWorkIndex}
-            </p>
             <h2 className={styles.title}>{dict.home.selectedWorkTitle}</h2>
             <p className="max-w-[56ch] text-base text-ink-secondary">
               {dict.home.selectedWorkSubtitle}
