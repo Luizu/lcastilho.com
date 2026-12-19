@@ -4,15 +4,15 @@ translationKey: omnichannel-logistics
 locale: en
 index: "01"
 title: Omnichannel Logistics & Unified Commerce
-summary: The operations team could update shipping rates without a deploy and dispatch orders in one step. I also brought 349,000 in-store purchases into the online order history.
-company: Stefanini LATAM · NIU / Ri Happy
+summary: I built the logistics module end to end. At checkout, it split orders across stores based on polygon-defined delivery areas. In the back office, I cut dispatch from three manual steps to one.
+company: Stefanini LATAM · NIU
 role: Senior Software Engineer
 period: Nov 2025 – Present
 featured: true
 publishedAt: "2026-12-01"
 metrics:
   - value: "349,000"
-    label: Unified orders
+    label: In-store orders added to online history
   - value: "-66%"
     label: CI across 12,553 tests
   - value: "3 → 1"
@@ -30,6 +30,8 @@ stack:
 ---
 
 ## Problem & Constraints
+
+As part of Stefanini’s NIU team, I built the logistics module for a white-label e-commerce platform. Ri Happy was one of its customers. At checkout, I implemented order splitting across stores based on polygon-defined delivery areas that determined which stores could fulfill a delivery.
 
 E-commerce, store fulfillment, and the point-of-sale archive ran across three services and six repositories. To update a shipping table, delivery zone, or pickup rule, the operations team had to file a ticket and wait for a release.
 

@@ -4,7 +4,7 @@ translationKey: backend-migrations-cdc
 locale: pt-br
 index: "04"
 title: Migrações de Backend e CDC em Tempo Real
-summary: Liderei a migração da Pecege de Firebase para NestJS e PostgreSQL. Na PRTE, ajudei a separar serviços de um monólito Rails e a sincronizar dados entre dois bancos.
+summary: Liderei a migração do Pecege de Firebase para NestJS e PostgreSQL. Na PRTE, ajudei a separar serviços de um monólito Rails e a sincronizar dados entre dois bancos.
 company: Pecege & PRTE Tecnologia (Leroy Merlin)
 role: Engenheiro de Software e Tech Lead
 period: Fev 2022 – Out 2025
@@ -31,13 +31,13 @@ stack:
 
 ## Problema e Restrições
 
-Na Pecege, relatórios e regras de permissão da plataforma de eventos se apoiavam em dados no Firebase. Consultar informações entre entidades tinha ficado lento e difícil de manter. Na PRTE, a plataforma de fidelidade da Leroy Merlin precisava migrar serviços de Rails para Node.js sem perder a sincronia entre PostgreSQL e MongoDB.
+No Pecege, relatórios e regras de permissão da plataforma de eventos se apoiavam em dados no Firebase. Consultar informações entre entidades tinha ficado lento e difícil de manter. Na PRTE, a plataforma de fidelidade da Leroy Merlin precisava migrar serviços de Rails para Node.js sem perder a sincronia entre PostgreSQL e MongoDB.
 
 ## Arquitetura e Trade-offs
 
 ### Pecege: Migração Incremental de Firebase para NestJS e PostgreSQL
 
-Liderei a migração da Pecege em etapas. Modelei as tabelas no PostgreSQL e trabalhamos com índices para as consultas mais lentas. Antes de trocar a origem das leituras, comparamos o que vinha do Firebase com o resultado no novo banco. A API em NestJS entrou no ar em três meses, e o desempenho das consultas melhorou **40%**.
+Liderei a migração do Pecege em etapas. Modelei as tabelas no PostgreSQL e trabalhamos com índices para as consultas mais lentas. Antes de trocar a origem das leituras, comparamos o que vinha do Firebase com o resultado no novo banco. A API em NestJS entrou no ar em três meses, e o desempenho das consultas melhorou **40%**.
 
 ### Leroy Merlin: Rails para Microsserviços Node.js + CDC com Kafka e Debezium
 
@@ -107,5 +107,5 @@ No exemplo, a atualização busca o registro por `_id` e compara a data do event
 ## Resultados
 
 - **+40%** no desempenho das consultas depois da migração para NestJS e PostgreSQL.
-- A nova API da Pecege entrou no ar em **três meses**. Além de modelar o banco, conduzi revisões de código e mentorei desenvolvedores durante a migração.
+- A nova API do Pecege entrou no ar em **três meses**. Além de modelar o banco, conduzi revisões de código e mentorei desenvolvedores durante a migração.
 - As alterações do **PostgreSQL** passaram a chegar em tempo real ao **MongoDB** pelo **Kafka e Debezium**.

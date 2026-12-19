@@ -4,15 +4,15 @@ translationKey: omnichannel-logistics
 locale: pt-br
 index: "01"
 title: Logística Omnicanal e Comércio Unificado
-summary: O time de operações passou a atualizar fretes sem deploy e a despachar pedidos em uma etapa. Também levei 349 mil compras de loja para o histórico online.
-company: Stefanini LATAM · NIU / Ri Happy
+summary: Construí o módulo logístico de ponta a ponta. No checkout, os pedidos eram divididos entre lojas conforme áreas de atendimento definidas por polígonos. No back-office, reduzi o despacho de três etapas manuais para uma.
+company: Stefanini LATAM · NIU
 role: Engenheiro de Software Sênior
 period: Nov 2025 – Atual
 featured: true
 publishedAt: "2026-12-01"
 metrics:
   - value: "349.000"
-    label: Pedidos unificados
+    label: Pedidos de lojas físicas no histórico online
   - value: "-66%"
     label: CI em 12.553 testes
   - value: "3 → 1"
@@ -30,6 +30,8 @@ stack:
 ---
 
 ## Problema e Restrições
+
+No time da NIU, na Stefanini, construí o módulo logístico de uma plataforma de e-commerce white-label. A Ri Happy era um dos clientes. No checkout, implementei a divisão de pedidos entre lojas, usando áreas de atendimento definidas por polígonos para determinar quais lojas podiam atender uma entrega.
 
 O e-commerce, a expedição das lojas e o histórico do PDV rodavam em três serviços, distribuídos em seis repositórios. Para mudar uma tabela de frete, uma zona de entrega ou uma regra de retirada, a operação precisava abrir um chamado e esperar um deploy.
 
