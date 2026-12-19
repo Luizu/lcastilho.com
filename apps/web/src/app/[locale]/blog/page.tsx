@@ -58,7 +58,9 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
             <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
               {dict.blogPage.indexLabel}
             </p>
-            <h1 className={styles.mastTitle}>{dict.blogPage.title}</h1>
+            <h1 className={styles.mastTitle}>
+              {locale === "en" ? "Engineering notes" : "Notas de engenharia"}
+            </h1>
             <p className="max-w-[60ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
               {dict.blogPage.subtitle}
             </p>
