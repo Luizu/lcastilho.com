@@ -156,6 +156,7 @@ export function CareerExperience({
           return (
             <article
               id={`career-${entries.indexOf(entry) + 1}`}
+              tabIndex={-1}
               key={role.company}
               data-testid="experience-story"
               className={styles.story}
@@ -224,6 +225,7 @@ export function CareerExperience({
               <li
                 key={entry.company}
                 id={`career-${entries.indexOf(entry) + 1}`}
+                tabIndex={-1}
                 className="grid scroll-mt-24 gap-x-6 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-x-12"
               >
                 <div>
