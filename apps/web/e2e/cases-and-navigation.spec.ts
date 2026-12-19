@@ -1,19 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-test("renders Editorial Horizon Hero & KPIs above fold, filters Cases by domain, navigates Cases 01 & 02 with bilingual slug parity, renders About git-log, and serves ATS PDFs", async ({
+test("introduces the portfolio before the KPI band, filters Cases by domain, navigates Cases 01 & 02 with bilingual slug parity, renders About git-log, and serves ATS PDFs", async ({
   page,
   request,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/en");
 
-  // Personal Hero + 4-KPI proof band visible above the fold on desktop (y < 800)
+  // The opening gives the name the first screen; the evidence follows the story.
   const kpiBand = page.getByTestId("hero-kpi-band");
   await expect(kpiBand).toBeVisible();
   const kpiBox = await kpiBand.boundingBox();
   expect(kpiBox).not.toBeNull();
   if (kpiBox) {
-    expect(kpiBox.y).toBeLessThan(800);
+    expect(kpiBox.y).toBeGreaterThan(800);
   }
   await expect(kpiBand).toContainText("349k+");
   await expect(kpiBand).toContainText("155 → 39ms");

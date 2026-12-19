@@ -1,25 +1,46 @@
 import { expect, test } from "@playwright/test";
 
-test("dispatch exhibit animates relevant art, not the headline, and links to the localized case", async ({
+test("the centered name precedes the narrative and the two lines reveal in scroll order", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  const viewport = { width: 1440, height: 900 };
+  await page.setViewportSize(viewport);
   await page.goto("/pt-br");
-  const exhibit = page.getByTestId("hero-dispatch");
-  await expect(page.getByRole("heading", { level: 1, name: "Luiz Castilho." })).toBeVisible();
-  await expect(exhibit.getByText("Etapas para despachar um pedido")).toBeVisible();
-  expect(
-    await exhibit.evaluate((node) =>
-      node
-        .getAnimations({ subtree: true })
-        .some((a) => a instanceof CSSAnimation && a.animationName.includes("dispatch-draw")),
-    ),
-  ).toBe(true);
-  await exhibit.getByRole("link", { name: "Veja como o despacho mudou" }).click();
-  await expect(page).toHaveURL(/\/pt-br\/cases\/logistica-omnicanal-comercio-unificado$/);
+  const stage = page.getByTestId("hero-name-stage");
+  const name = stage.getByRole("heading", { name: "Luiz Castilho." });
+  await expect(name).toBeInViewport();
+  const box = await name.boundingBox();
+  if (!box) throw new Error("Missing opening name");
+  expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(3);
+  expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(95);
+  await expect(page.getByTestId("hero-narrative")).not.toBeInViewport();
+  await expect(page.getByTestId("hero-kpi-band")).not.toBeInViewport();
+  await expect(page.getByTestId("hero-dispatch")).toHaveCount(0);
+
+  const title = page.getByTestId("hero-narrative").getByRole("heading", { level: 2 });
+  const move = async (ratio: number) =>
+    title.evaluate(async (el, ratio) => {
+      window.scrollTo({
+        top: window.scrollY + el.getBoundingClientRect().top - innerHeight * ratio,
+        behavior: "instant",
+      });
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return Array.from(el.querySelectorAll("span"), (node) =>
+        Number(getComputedStyle(node).opacity),
+      );
+    }, ratio);
+  const [leading, following] = await move(0.69);
+  expect(leading).toBeGreaterThan(following ?? 1);
+  const settled = await move(0.12);
+  expect(settled).toEqual([1, 1]);
+  await page.getByRole("link", { name: "Explorar cases ↓" }).click();
+  await expect(page).toHaveURL(/#cases$/);
 });
 
-test("hero stays readable at 390px without JavaScript or motion", async ({ browser, baseURL }) => {
+test("at 390px the first screen is the centered name and the story is readable without motion or JS", async ({
+  browser,
+  baseURL,
+}) => {
   if (!baseURL) throw new Error("Missing base URL");
   const page = await browser.newPage({
     baseURL,
@@ -28,13 +49,22 @@ test("hero stays readable at 390px without JavaScript or motion", async ({ brows
     reducedMotion: "reduce",
   });
   await page.goto("/en");
-  const exhibit = page.getByTestId("hero-dispatch");
-  await expect(exhibit.getByText("Steps to dispatch an order")).toBeVisible();
-  await expect(exhibit.getByRole("link")).toHaveAttribute(
-    "href",
-    "/en/cases/omnichannel-logistics-unified-commerce",
-  );
-  expect(await exhibit.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+  const stage = page.getByTestId("hero-name-stage");
+  const name = stage.getByRole("heading", { name: "Luiz Castilho." });
+  const box = await name.boundingBox();
+  if (!box) throw new Error("Missing opening name");
+  expect(Math.abs(box.x + box.width / 2 - 195)).toBeLessThan(3);
+  expect(Math.abs(box.y + box.height / 2 - 422)).toBeLessThan(83);
+  await expect(page.getByTestId("hero-narrative")).not.toBeInViewport();
+  await expect(page.getByTestId("hero-kpi-band")).not.toBeInViewport();
+  await stage.getByRole("link", { name: "A little about my work" }).click();
+  await expect(page).toHaveURL(/#intro$/);
+  const title = page
+    .getByTestId("hero-narrative")
+    .getByRole("heading", { name: "From payment to dispatch." });
+  await expect(title).toBeVisible();
+  expect(await title.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+  await expect(page.getByTestId("hero-resume-cta")).toHaveAttribute("href", /\.pdf$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.close();
 });
