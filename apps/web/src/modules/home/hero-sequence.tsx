@@ -34,45 +34,75 @@ export function HeroSequence({
     let anchorRaf = 0;
     let last = -1;
     let enhanced = false;
+    let needsMeasurement = false;
+    let target = 0;
+    let displayed = 0;
+    let previousFrame = 0;
 
-    const draw = () => {
-      raf = 0;
-      if (!enhanced) return;
+    const readScroll = () => {
       const start = Number.parseFloat(getComputedStyle(stage).top) || 0;
       const travel = Math.max(1, outer.offsetHeight - stage.offsetHeight);
-      const current = Math.round(
-        clamp((start - outer.getBoundingClientRect().top) / travel) * 10_000,
-      );
-      if (current === last) return;
-      last = current;
-      const progress = current / 10_000;
-      outer.style.setProperty("--syntax-away", String(phase(progress, 0.035, 0.3)));
-      // Give the plain name a beat of its own without holding a completely static frame.
-      outer.style.setProperty("--name-settle", String(phase(progress, 0.25, 0.43)));
-      outer.style.setProperty("--name-away", String(phase(progress, 0.37, 0.66)));
-      outer.style.setProperty("--role-in", String(phase(progress, 0.49, 0.91)));
+      return clamp((start - outer.getBoundingClientRect().top) / travel);
+    };
+
+    const paint = (progress: number) => {
+      const sample = Math.round(progress * 10_000);
+      if (sample === last) return;
+      last = sample;
+      outer.style.setProperty("--syntax-away", String(phase(progress, 0.025, 0.235)));
+      // Allow two ordinary wheel steps on the plain name while it gently settles.
+      outer.style.setProperty("--name-settle", String(phase(progress, 0.2, 0.51)));
+      outer.style.setProperty("--name-away", String(phase(progress, 0.495, 0.665)));
+      outer.style.setProperty("--role-in", String(phase(progress, 0.545, 0.91)));
       outer.dataset.scene =
         progress < 0.12
           ? "component"
-          : progress < 0.4
+          : progress < 0.495
             ? "name"
             : progress < 0.91
               ? "handoff"
               : "role";
     };
 
+    const draw = (now: number) => {
+      raf = 0;
+      if (!enhanced) return;
+      if (needsMeasurement) {
+        target = readScroll();
+        needsMeasurement = false;
+      }
+      const elapsed = previousFrame ? Math.min(50, Math.max(1, now - previousFrame)) : 16;
+      // Ease only the painted title, not the scroll position. Cap the lag and snap after leaving
+      // the sequence so stopping, jumping to a fragment, or scrolling back never traps the frame.
+      const gap = Math.max(-0.15, Math.min(0.15, displayed - target));
+      const next = target + gap * Math.exp(-elapsed / 46);
+      const settled = target === 0 || target === 1 || Math.abs(target - next) < 0.003;
+      displayed = settled ? target : next;
+      paint(displayed);
+      outer.toggleAttribute("data-settling", !settled);
+      previousFrame = settled ? 0 : now;
+      if (!settled) raf = requestAnimationFrame(draw);
+    };
+
     const schedule = () => {
-      if (enhanced && !raf) raf = requestAnimationFrame(draw);
+      if (!enhanced) return;
+      needsMeasurement = true;
+      if (!raf) raf = requestAnimationFrame(draw);
     };
 
     const configure = () => {
       cancelAnimationFrame(raf);
       raf = 0;
       last = -1;
+      previousFrame = 0;
+      needsMeasurement = false;
       enhanced = motion.matches;
       outer.toggleAttribute("data-enhanced", enhanced);
+      outer.removeAttribute("data-settling");
       if (enhanced) {
-        draw();
+        target = readScroll();
+        displayed = target;
+        paint(displayed);
         return;
       }
       delete outer.dataset.scene;

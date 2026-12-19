@@ -39,7 +39,12 @@ test("the component name becomes plain text, then hands off to the role during n
           progress * (outer.getBoundingClientRect().height - frame.offsetHeight),
         behavior: "instant",
       });
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const frameReady = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      await frameReady();
+      await frameReady();
+      const deadline = performance.now() + 400;
+      while (outer.hasAttribute("data-settling") && performance.now() < deadline)
+        await frameReady();
       return {
         bracket: Number(getComputedStyle(bracket).opacity),
         gap: gap.getBoundingClientRect().width,
@@ -79,28 +84,47 @@ test("the component name becomes plain text, then hands off to the role during n
     .toBeLessThan(35);
 });
 
-test("the scroll runway is longer on desktop and moderately longer on mobile", async ({ page }) => {
+test("desktop has enough scroll distance for real wheel steps without making mobile as long", async ({
+  page,
+}) => {
   for (const [width, height, min, max] of [
-    [1440, 900, 1.45, 1.65],
-    [390, 844, 1.25, 1.4],
+    [1440, 900, 1400, 1550],
+    [390, 844, 950, 1100],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/pt-br");
     const sequence = page.getByTestId("hero-sequence");
     await expect(sequence).toHaveAttribute("data-enhanced", "");
-    const ratio = await sequence.evaluate((outer) => {
+    const runway = await sequence.evaluate((outer) => {
       const stage = outer.querySelector('[data-testid="hero-stage"]');
       if (!stage) throw new Error("Opening stage not found");
-      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const previousRunway = Math.max(19 * rem, Math.min(0.71 * innerHeight, 39 * rem));
-      return (
-        (outer.getBoundingClientRect().height - stage.getBoundingClientRect().height) /
-        previousRunway
-      );
+      return outer.getBoundingClientRect().height - stage.getBoundingClientRect().height;
     });
-    expect(ratio).toBeGreaterThanOrEqual(min);
-    expect(ratio).toBeLessThanOrEqual(max);
+    expect(runway).toBeGreaterThanOrEqual(min);
+    expect(runway).toBeLessThanOrEqual(max);
   }
+});
+
+test("three brisk 180px wheel steps leave the clean name on screen and keep native scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en");
+  const sequence = page.getByTestId("hero-sequence");
+  await expect(sequence).toHaveAttribute("data-enhanced", "");
+  await page.mouse.move(720, 450);
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.wheel(0, 180);
+  }
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(520);
+  await expect(sequence).not.toHaveAttribute("data-settling", "");
+  await expect(page.getByTestId("hero-bracket").first()).toHaveCSS("opacity", "0");
+  await expect(page.getByTestId("hero-name-stage")).toHaveCSS("opacity", "1");
+  await expect(page.getByTestId("hero-role-stage")).toHaveCSS("opacity", "0");
+  await expect(sequence).toHaveAttribute("data-scene", "name");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(sequence).not.toHaveAttribute("data-enhanced", "");
+  await expect(sequence).not.toHaveAttribute("data-settling", "");
 });
 
 test("role and name stay in sequence at 390px without motion or JavaScript", async ({
