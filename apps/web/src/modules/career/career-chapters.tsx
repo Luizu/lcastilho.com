@@ -138,109 +138,118 @@ export function CareerExperience({
   const text = work[locale];
   const entries = getExperienceTimeline(locale);
   return (
-    <>
-      {text.roles.map((role, roleIndex) => {
-        const entry = entries.find((item) => item.company === role.company);
-        if (!entry) return null;
-        return (
-          <article key={role.company} data-testid="experience-story" className={styles.story}>
-            <div className={styles.runway} data-testid="experience-runway">
-              <div className={styles.stage}>
-                <div className={styles.stageHeading}>
-                  <span>
-                    {entry.company} <span className={styles.stagePeriod}>· {entry.period}</span>
-                  </span>
-                  <span className={styles.cue}>{text.cue} ↓</span>
-                </div>
-                <div className={styles.aperture}>
-                  <div className={styles.rail} data-testid="experience-rail">
-                    <header className={styles.intro}>
-                      <p className={styles.introPeriod}>{entry.period}</p>
-                      <h3 className={styles.headline}>{role.headline}</h3>
-                      <p className={styles.introRole}>
-                        <strong>{entry.company}</strong>
-                        {entry.client && ` · ${entry.client}`}
-                        <br />
-                        {entry.role}
-                      </p>
-                    </header>
-                    {role.cards.map(([title, metric, description], i) => (
-                      <div
-                        key={title}
-                        className={`${styles.card} ${(i + roleIndex) % 2 === 0 ? styles.paper : styles.ink}`}
-                        data-testid="experience-card"
-                      >
-                        <p className={styles.index}>
-                          0{i + 1} / {title}
-                        </p>
-                        <PortfolioDiagram
-                          className={styles.art}
-                          name={
-                            (roleIndex === 0
-                              ? (["freight", "latency", "history", "search"] as const)
-                              : (["migration", "mentorship", "deploy"] as const))[i] ?? "deploy"
-                          }
-                        />
-                        <h4>{metric}</h4>
-                        <p className={styles.description}>{description}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            {detailed && (
-              <details className="mb-9 text-sm text-ink-secondary">
-                <summary className="cursor-pointer py-2 font-medium text-ink-primary">
-                  {text.details}
-                </summary>
-                <p className="mt-1 font-mono text-xs">{entry.stack.join(" · ")}</p>
-                <ul className="mt-3 list-disc space-y-2 pl-5">
-                  {entry.highlights
-                    .filter((_, i) => roleIndex !== 0 || i !== 1)
-                    .map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                </ul>
-              </details>
-            )}
-          </article>
-        );
-      })}
-      <h3 className="border-t border-line-subtle pt-8 text-xl font-medium text-ink-primary">
-        {text.others}
-      </h3>
-      <ul className="my-5 divide-y divide-line-faint">
-        {entries
-          .filter((entry) => !text.roles.some((role) => role.company === entry.company))
-          .map((entry) => (
-            <li
-              key={entry.company}
-              className="grid gap-x-6 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-x-12"
-            >
-              <div>
-                <h4 className="font-semibold text-ink-primary">
-                  {entry.company}
-                  {entry.client && ` · ${entry.client}`}
-                </h4>
-                <p className="font-mono text-xs text-ink-secondary">
-                  {entry.period} · {entry.location}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-ink-primary">{entry.role}</p>
-                <p className="mt-1 max-w-[64ch] text-sm leading-relaxed text-ink-secondary">
-                  {entry.summary}
-                </p>
-                {detailed && (
-                  <p className="mt-2 font-mono text-xs text-ink-secondary">
-                    {entry.stack.join(" · ")}
-                  </p>
-                )}
-              </div>
-            </li>
+    <div className={styles.studio} data-testid="career-studio">
+      <aside className={styles.indexBar}>
+        <nav aria-label={locale === "en" ? "Career index" : "Índice da trajetória"}>
+          {entries.map((entry, i) => (
+            <a key={entry.company} href={`#career-${i + 1}`}>
+              {entry.company}
+              <span>{entry.period}</span>
+            </a>
           ))}
-      </ul>
-    </>
+        </nav>
+      </aside>
+      <div className="min-w-0">
+        {text.roles.map((role, roleIndex) => {
+          const entry = entries.find((item) => item.company === role.company);
+          if (!entry) return null;
+          return (
+            <article
+              id={`career-${entries.indexOf(entry) + 1}`}
+              key={role.company}
+              data-testid="experience-story"
+              className={styles.story}
+            >
+              <header className={styles.intro}>
+                <p className={styles.kicker}>
+                  {entry.company} · {entry.period}
+                </p>
+                <h3 className={styles.headline}>{role.headline}</h3>
+                <p className={styles.role}>
+                  {entry.role}
+                  {entry.client && ` · ${entry.client}`}
+                </p>
+              </header>
+              <div className={styles.bento} data-count={role.cards.length}>
+                {role.cards.map(([title, metric, description], i) => (
+                  <div
+                    key={title}
+                    className={`${styles.card} ${i === 0 ? styles.major : ""}`}
+                    data-testid="experience-card"
+                    data-tone={
+                      (roleIndex === 0
+                        ? ["light", "coal", "stone", "warm"]
+                        : ["coal", "light", "warm"])[i]
+                    }
+                  >
+                    <h4 className={styles.cardTitle}>{title}</h4>
+                    <PortfolioDiagram
+                      className={styles.art}
+                      name={
+                        (roleIndex === 0
+                          ? (["freight", "latency", "history", "search"] as const)
+                          : (["migration", "mentorship", "deploy"] as const))[i] ?? "deploy"
+                      }
+                    />
+                    <p className={styles.metric}>{metric}</p>
+                    <p className={styles.desc}>{description}</p>
+                  </div>
+                ))}
+              </div>
+              {detailed && (
+                <details className={`text-sm text-ink-secondary ${styles.details}`}>
+                  <summary className="cursor-pointer py-2 font-medium text-ink-primary">
+                    {text.details}
+                  </summary>
+                  <p className="mt-1 font-mono text-xs">{entry.stack.join(" · ")}</p>
+                  <ul className="mt-3 list-disc space-y-2 pl-5">
+                    {entry.highlights
+                      .filter((_, i) => roleIndex !== 0 || i !== 1)
+                      .map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                  </ul>
+                </details>
+              )}
+            </article>
+          );
+        })}
+        <h3 className="border-t border-line-subtle pt-8 text-xl font-medium text-ink-primary">
+          {text.others}
+        </h3>
+        <ul className="my-5 divide-y divide-line-faint">
+          {entries
+            .filter((entry) => !text.roles.some((role) => role.company === entry.company))
+            .map((entry) => (
+              <li
+                key={entry.company}
+                id={`career-${entries.indexOf(entry) + 1}`}
+                className="grid scroll-mt-24 gap-x-6 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-x-12"
+              >
+                <div>
+                  <h4 className="font-semibold text-ink-primary">
+                    {entry.company}
+                    {entry.client && ` · ${entry.client}`}
+                  </h4>
+                  <p className="font-mono text-xs text-ink-secondary">
+                    {entry.period} · {entry.location}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-ink-primary">{entry.role}</p>
+                  <p className="mt-1 max-w-[64ch] text-sm leading-relaxed text-ink-secondary">
+                    {entry.summary}
+                  </p>
+                  {detailed && (
+                    <p className="mt-2 font-mono text-xs text-ink-secondary">
+                      {entry.stack.join(" · ")}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+        </ul>
+      </div>
+    </div>
   );
 }
