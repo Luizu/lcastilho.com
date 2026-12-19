@@ -122,3 +122,22 @@ test("journal artwork follows the story from index to article", async ({ page })
     );
   }
 });
+
+test("the two technical covers use distinct animated subject matter", async ({ page }) => {
+  await page.goto("/pt-br/blog");
+  const art = page.getByTestId("journal-artwork");
+  await expect(art).toHaveCount(2);
+  await expect(art.first().locator('[data-cover-motion="seal"]')).toHaveCSS(
+    "animation-name",
+    /seal/,
+  );
+  await expect(art.last().locator('[data-cover-motion="layer-top"]')).toHaveCSS(
+    "animation-name",
+    /lift-top/,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(art.first().locator('[data-cover-motion="seal"]')).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+});

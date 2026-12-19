@@ -2,6 +2,7 @@ import type { Locale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import Link from "next/link";
 import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
+import { MetricReveal } from "@/modules/career/metric-reveal";
 import { PortfolioDiagram } from "@/modules/career/portfolio-diagram";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
@@ -106,7 +107,7 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
                   kpi.accent ? "text-accent" : "text-ink-primary"
                 }`}
               >
-                {kpi.value}
+                <MetricReveal value={kpi.value} />
               </p>
               <p className="text-[13px] leading-snug text-ink-tertiary">{kpi.label}</p>
             </div>

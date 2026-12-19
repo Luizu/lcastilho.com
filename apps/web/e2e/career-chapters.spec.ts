@@ -16,6 +16,8 @@ for (const [locale, heading] of [
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#career-2$/);
     await expect(stories.nth(1).getByRole("heading").first()).toBeInViewport();
+    await expect(stories.nth(1)).toBeFocused();
+    await expect(pecege).toHaveAttribute("aria-current", "location");
     await expect(stories.nth(1).getByText("+40%")).toBeVisible();
     await expect(stories.first().locator("svg path").first()).toHaveCSS("animation-name", /etch/);
     await page.goto(`/${locale}/about`);
@@ -69,4 +71,48 @@ test("the shared header docks without losing site controls", async ({ page }) =>
   await expect(header.getByTestId("locale-switcher")).toBeVisible();
   await expect(header.getByTestId("theme-toggle")).toBeVisible();
   await expect(header.getByRole("link", { name: /CV|resume/i })).toBeVisible();
+});
+
+test("career panels are compact and the active rail follows vertical scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/en#career-1");
+  const cards = page.getByTestId("experience-story").first().getByTestId("experience-card");
+  const dimensions = await cards.evaluateAll((elements) =>
+    elements.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { top: r.top, height: r.height, bottom: r.bottom };
+    }),
+  );
+  expect(dimensions[0]?.height).toBeLessThan(500);
+  expect(dimensions[2]?.top).toBeGreaterThanOrEqual(dimensions[0]?.bottom ?? 0);
+  await expect(cards.nth(1).locator('[data-ink="bar"]').first()).toHaveCSS(
+    "animation-name",
+    /extend/,
+  );
+  await expect(cards.nth(1).locator('[data-beat="to"]')).toHaveCSS("animation-name", /register/);
+  await page.locator("#career-2").evaluate((node) => node.scrollIntoView({ behavior: "instant" }));
+  await expect(
+    page.getByTestId("career-index").getByRole("link", { name: /Pecege/ }),
+  ).toHaveAttribute("aria-current", "location");
+});
+
+test("header underline follows route changes and page entrance respects motion preference", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/en");
+  const indicator = page.getByTestId("active-nav-indicator");
+  await expect
+    .poll(() => indicator.evaluate((element) => element.getBoundingClientRect().width))
+    .toBeGreaterThan(1);
+  const initial = await indicator.evaluate((element) => element.getBoundingClientRect().x);
+  await page.locator("header").getByRole("link", { name: "Blog", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/blog$/);
+  await expect
+    .poll(() => indicator.evaluate((element) => element.getBoundingClientRect().x))
+    .toBeGreaterThan(initial + 40);
+  await expect(indicator).toHaveCSS("transition-property", /transform/);
+  await expect(page.locator(".route-arrival")).toHaveCSS("animation-name", "route-in");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".route-arrival")).toHaveCSS("animation-name", "none");
 });

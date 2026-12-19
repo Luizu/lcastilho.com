@@ -42,41 +42,66 @@ export function PortfolioDiagram({
       )}
       {name === "latency" && (
         <>
-          <path opacity=".28" d="M29 32v110h419M29 70h419M29 104h419M29 137h419" />
-          <path
-            opacity=".45"
-            d="M31 116h33l13-29h34l14 19h56l17-46h54l26 53h43l23-32h37l31 35h36"
+          <path opacity=".4" d="M111 69h308m-308 52h308" />
+          <path d="M38 25h55v116l-9-8-9 8-9-8-9 8-9-8-10 8zM49 48h32M49 59h23m-23 19h30m-30 13h28" />
+          <rect
+            x="112"
+            y="59"
+            width="292"
+            height="20"
+            rx="2"
+            fill="currentColor"
+            opacity=".47"
+            data-ink="bar"
           />
-          <path strokeWidth="2" d="M31 128h24l11-12h12l12 12h36l16-103h8l16 103h281" />
-          <path strokeWidth="2" d="M143 25v111m-7-102 7-9 7 9" strokeDasharray="2 5" />
-          <circle cx="143" cy="25" r="5" fill="currentColor" />
+          <rect x="112" y="111" width="73" height="20" rx="2" fill="currentColor" data-ink="bar" />
+          <path opacity=".38" d="M209 51v31m48-31v31m48-31v31m48-31v31m48-31v31" />
         </>
       )}
       {name === "history" && (
         <>
-          <path d="M24 24h57v44H24zm0 82h57v44H24zm328-72h90v100h-90z" />
           <path
-            opacity=".5"
-            d="M35 36h34M35 47h30M35 58h19M35 118h33M35 129h27M35 140h15M369 53h55m-55 15h48m-48 15h51m-51 15h43m-43 15h55"
+            opacity=".45"
+            d="M38 35h108v105H38zm296 0h108v105H334zM151 87h178m-11-8 11 8-11 8"
           />
-          <path d="M81 46h86c52 0 43 41 98 41h87M81 128h86c52 0 43-41 98-41" />
-          <circle cx="260" cy="87" r="7" fill="currentColor" />
-          <circle cx="142" cy="46" r="4" />
-          <circle cx="142" cy="128" r="4" />
+          {[49, 78, 107, 345, 374, 403].flatMap((x) =>
+            [46, 68, 90, 112].map((y) => (
+              <rect
+                data-ink="tile"
+                key={`${x}-${y}`}
+                x={x}
+                y={y}
+                width="23"
+                height="16"
+                rx="2"
+                fill={(x + y) % 3 === 0 ? "currentColor" : "none"}
+                opacity={(x + y) % 3 === 0 ? ".5" : ".9"}
+              />
+            )),
+          )}
+          <path
+            d="M191 55h96v65h-96zM205 76h68m-68 11h54m-54 11h60"
+            fill="var(--figure-bg)"
+            data-ink="counterpart"
+          />
         </>
       )}
       {name === "search" && (
         <>
-          <circle cx="68" cy="75" r="28" />
-          <path d="m88 97 28 28m4-38h77m55 0h139m-194-42 13 84m11-84 10 84m12-84 10 84" />
-          <path opacity=".45" d="M140 57h302M140 115h302m-97-58 26 58m22-58 26 58" />
-          <path d="m392 61 20 12v26l-20 12-20-12V73z" />
-          <path d="m383 86 7 7 9-14" />
+          <path d="M43 37h394l-74 44H117z" fill="currentColor" opacity=".14" />
+          <path d="M66 56h348l-80 44H146zM112 96h256l-69 41H181z" data-ink="counterpart" />
+          <path d="m199 138 41 25 41-25m-41-77v47m-8-8 8 8 8-8" />
+          <circle cx="131" cy="37" r="6" fill="currentColor" />
+          <circle cx="240" cy="37" r="6" fill="currentColor" />
+          <circle cx="349" cy="37" r="6" fill="currentColor" />
         </>
       )}
       {name === "migration" && (
         <>
-          <path d="M32 48c0-25 89-25 89 0s-89 25-89 0v65c0 25 89 25 89 0V48M32 81c0 25 89 25 89 0" />
+          <path
+            data-ink="counterpart"
+            d="M32 48c0-25 89-25 89 0s-89 25-89 0v65c0 25 89 25 89 0V48M32 81c0 25 89 25 89 0"
+          />
           <path d="M121 82h130m-14-9 14 9-14 9m24-48h76v78h-76zm114 0h76v78h-76zm-38 19h38m-38 30h38" />
           <path opacity=".55" d="M262 58h74m-74 17h74m-74 17h74m40-34h74m-74 17h74m-74 17h74" />
           <circle cx="186" cy="82" r="5" fill="currentColor" />

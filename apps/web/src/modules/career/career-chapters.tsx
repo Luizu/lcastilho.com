@@ -1,5 +1,7 @@
 import type { Locale } from "@portfolio/content";
 import styles from "./career-chapters.module.css";
+import { CareerIndex } from "./career-index";
+import { MetricReveal } from "./metric-reveal";
 import { PortfolioDiagram } from "./portfolio-diagram";
 import { getExperienceTimeline } from "./timeline-data";
 
@@ -139,16 +141,10 @@ export function CareerExperience({
   const entries = getExperienceTimeline(locale);
   return (
     <div className={styles.studio} data-testid="career-studio">
-      <aside className={styles.indexBar}>
-        <nav aria-label={locale === "en" ? "Career index" : "Índice da trajetória"}>
-          {entries.map((entry, i) => (
-            <a key={entry.company} href={`#career-${i + 1}`}>
-              {entry.company}
-              <span>{entry.period}</span>
-            </a>
-          ))}
-        </nav>
-      </aside>
+      <CareerIndex
+        entries={entries}
+        label={locale === "en" ? "Career index" : "Índice da trajetória"}
+      />
       <div className="min-w-0">
         {text.roles.map((role, roleIndex) => {
           const entry = entries.find((item) => item.company === role.company);
@@ -192,11 +188,25 @@ export function CareerExperience({
                           : (["migration", "mentorship", "deploy"] as const))[i] ?? "deploy"
                       }
                     />
-                    <p className={styles.metric}>{metric}</p>
+                    <p className={styles.metric}>
+                      <MetricReveal value={metric} />
+                    </p>
                     <p className={styles.desc}>{description}</p>
                   </div>
                 ))}
               </div>
+              {roleIndex === 0 && (
+                <div className={styles.signals}>
+                  <b>
+                    <MetricReveal value="−66%" />
+                  </b>
+                  <span className={styles.signalNote}>
+                    {locale === "en"
+                      ? "CI runtime across 12,553 tests. I switched transpilation to SWC and ran integration suites in parallel on isolated databases."
+                      : "No tempo de CI de 12.553 testes. Troquei a transpilação por SWC e paralelizei as suítes de integração com bancos isolados."}
+                  </span>
+                </div>
+              )}
               {detailed && (
                 <details className={`text-sm text-ink-secondary ${styles.details}`}>
                   <summary className="cursor-pointer py-2 font-medium text-ink-primary">

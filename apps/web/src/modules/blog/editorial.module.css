@@ -139,3 +139,105 @@
     min-height: 19rem;
   }
 }
+
+.thumb {
+  display: none;
+}
+@media (min-width: 780px) {
+  .row {
+    grid-template-columns: auto minmax(7rem, 0.55fr) minmax(0, 2fr);
+    align-items: center;
+  }
+  .thumb {
+    display: block;
+  }
+  .thumb .cover {
+    min-height: 0;
+    height: clamp(6.75rem, 12vw, 10rem);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cover {
+      view-timeline-name: --journal-art;
+    }
+    .cover [data-cover-motion] {
+      animation-timeline: --journal-art;
+      animation-range: entry 0% cover 40%;
+    }
+    .cover [data-cover-motion="receipt"] {
+      animation-name: feed;
+      animation-duration: 1ms;
+      animation-fill-mode: both;
+    }
+    .cover [data-cover-motion="seal"] {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation-name: seal;
+      animation-duration: 1ms;
+      animation-fill-mode: both;
+    }
+    .cover [data-cover-motion="trace"] {
+      animation-name: feed;
+      animation-duration: 1ms;
+      animation-fill-mode: both;
+    }
+    .cover [data-cover-motion^="layer"] {
+      animation-duration: 1ms;
+      animation-fill-mode: both;
+    }
+    .cover [data-cover-motion="layer-top"] {
+      animation-name: lift-top;
+    }
+    .cover [data-cover-motion="layer-mid"] {
+      animation-name: lift-mid;
+    }
+    .cover [data-cover-motion="layer-low"] {
+      animation-name: lift-low;
+    }
+  }
+}
+@keyframes feed {
+  from {
+    opacity: 0.35;
+    transform: translateX(-0.7rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes seal {
+  from {
+    opacity: 0.45;
+    transform: scale(0.78) rotate(-13deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lift-top {
+  from {
+    transform: translateY(2.7rem);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lift-mid {
+  from {
+    transform: translateY(1.5rem);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lift-low {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
