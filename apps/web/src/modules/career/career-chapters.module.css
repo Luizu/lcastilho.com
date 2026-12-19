@@ -1,46 +1,190 @@
-/* Both states are always visible. Only the decorative ink responds to scroll. */
-.bars,
-.steps {
-  margin-top: 0.65rem;
-  width: min(100%, 11rem);
-  display: grid;
-  gap: 0.25rem;
+.story {
+  border-top: 1px solid var(--color-border-subtle);
 }
-.bars i,
-.steps i {
+.intro {
+  padding: clamp(2rem, 6vw, 5.25rem) 0 1.75rem;
+  color: var(--color-text-secondary);
+}
+.intro .introPeriod {
+  color: var(--color-accent-primary);
+  font: 500 clamp(1.7rem, 5vw, 4.25rem) / 1.05 var(--font-sans);
+  letter-spacing: -0.045em;
+  margin-bottom: 0.7rem;
+}
+.intro h3 {
+  color: var(--color-text-primary);
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.intro small {
+  margin-left: 0.65rem;
+  font-size: 0.75em;
+  color: var(--color-text-secondary);
+}
+.stage {
+  padding-bottom: 2.5rem;
+}
+.stageHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-block: 1px solid var(--color-border-subtle);
+  font: 500 0.72rem / 1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-text-secondary);
+}
+.cue {
+  display: none;
+  color: var(--color-accent-primary);
+  text-align: right;
+}
+.headline {
+  color: var(--color-text-primary);
+  font-size: clamp(1.75rem, 4vw, 3.65rem);
+  line-height: 1.05;
+  font-weight: 540;
+  letter-spacing: -0.045em;
+  margin: 1.25rem 0;
+}
+.rail {
+  display: grid;
+  gap: clamp(0.8rem, 2vw, 1.35rem);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 15rem;
+  padding: clamp(1.2rem, 3vw, 2.2rem);
+  border: 1px solid var(--card-line);
+  border-radius: 3px;
+}
+.paper {
+  color: #16171a;
+  background: #efede7;
+  --card-accent: #864817;
+  --card-line: #c4b9a8;
+}
+.ink {
+  color: #f3efe9;
+  background: #191b20;
+  --card-accent: #eda963;
+  --card-line: #76716d;
+}
+.index {
+  color: var(--card-accent);
+  font: 600 0.75rem / 1.4 var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.card h4 {
+  font-size: clamp(2rem, 4.15vw, 4.25rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  margin-bottom: 0.75rem;
+}
+.description {
+  font-size: clamp(0.9rem, 1.3vw, 1rem);
+  line-height: 1.45;
+  max-width: 39ch;
+  margin-bottom: 1rem;
+}
+.flow,
+.bars {
+  margin-top: auto;
+  width: 100%;
+}
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+.flow span {
+  padding: 0.27em 0.42em;
+  border: 1px solid var(--card-line);
+  font: 500 0.66rem / 1.3 var(--font-mono);
+}
+.flow span:last-child {
+  color: var(--card-accent);
+  border-color: currentColor;
+}
+.bars span {
   display: block;
   height: 0.35rem;
-  background: var(--color-border-strong);
+  background: var(--card-line);
+  margin-top: 0.3rem;
 }
-.bars .receipt,
-.steps .finalStep {
-  background: var(--color-accent-primary);
-  transform-origin: left;
-}
-.bars .receipt {
+.bars span:last-child {
   width: 25.16%;
+  background: var(--card-accent);
 }
-.steps {
-  grid-template-columns: repeat(3, 1fr);
-}
-.steps .finalStep {
-  grid-column: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .bars .receipt,
-    .steps .finalStep {
-      animation: measure linear both;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+    .card {
+      animation: settle linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 20%;
+      animation-range: entry 0% cover 28%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 680px) {
+    .runway {
+      min-height: 177svh;
+      view-timeline-name: --career;
+    }
+    .story:first-of-type .runway {
+      min-height: 213svh;
+    }
+    .stage {
+      position: sticky;
+      top: 4.75rem;
+      padding: 0 0 1.75rem;
+    }
+    .cue {
+      display: inline;
+    }
+    .aperture {
+      container-type: inline-size;
+      overflow: clip;
+    }
+    .rail {
+      display: flex;
+      width: max-content;
+      animation: travel linear both;
+      animation-timeline: --career;
+      animation-range: contain 0% contain 100%;
+    }
+    .card {
+      flex: 0 0 clamp(20rem, 49cqi, 36rem);
+      min-height: clamp(15rem, 35svh, 20rem);
+    }
+    .card:nth-child(even) {
+      flex-basis: clamp(19rem, 44cqi, 33rem);
     }
   }
 }
-@keyframes measure {
+@keyframes travel {
   from {
-    transform: scaleX(0.65);
+    transform: translateX(0);
   }
   to {
-    transform: scaleX(1);
+    transform: translateX(min(0px, calc(100cqi - 100%)));
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0.82;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
