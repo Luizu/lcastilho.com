@@ -1,0 +1,46 @@
+/* Both states are always visible. Only the decorative ink responds to scroll. */
+.bars,
+.steps {
+  margin-top: 0.65rem;
+  width: min(100%, 11rem);
+  display: grid;
+  gap: 0.25rem;
+}
+.bars i,
+.steps i {
+  display: block;
+  height: 0.35rem;
+  background: var(--color-border-strong);
+}
+.bars .receipt,
+.steps .finalStep {
+  background: var(--color-accent-primary);
+  transform-origin: left;
+}
+.bars .receipt {
+  width: 25.16%;
+}
+.steps {
+  grid-template-columns: repeat(3, 1fr);
+}
+.steps .finalStep {
+  grid-column: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .bars .receipt,
+    .steps .finalStep {
+      animation: measure linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+  }
+}
+@keyframes measure {
+  from {
+    transform: scaleX(0.65);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
