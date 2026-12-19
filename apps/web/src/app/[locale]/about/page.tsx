@@ -3,7 +3,7 @@ import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
-import { CareerChapters } from "@/modules/career/career-chapters";
+import { CareerExperience } from "@/modules/career/career-chapters";
 import { getEducation, getSkillGroups } from "@/modules/career/timeline-data";
 import { getDictionary } from "@/modules/i18n";
 import { buildPageMetadata } from "@/modules/seo/metadata";
@@ -100,7 +100,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
               {dict.aboutPage.experienceHeading}
             </h2>
           </div>
-          <CareerChapters locale={locale} detailed />
+          <CareerExperience locale={locale} detailed />
         </section>
 
         <section className="space-y-8 border-t border-line-faint pt-14">
