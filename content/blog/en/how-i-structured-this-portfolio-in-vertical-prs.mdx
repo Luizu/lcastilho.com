@@ -3,7 +3,7 @@ slug: how-i-structured-this-portfolio-in-vertical-prs
 translationKey: portfolio-vertical-prs
 locale: en
 title: How I Structured This Portfolio in Vertical PRs
-summary: Why I split a personal engineering site into thin, shippable vertical PRs with a Turborepo monorepo, validated bilingual MDX content, and zero-config local DX.
+summary: How I built this site one pull request at a time, checked both languages at build time, and kept the pages easy to run locally.
 tags:
   - Architecture
   - Next.js
@@ -14,23 +14,23 @@ draft: false
 
 ## Why Vertical PRs Instead of One Big Rewrite
 
-Personal sites usually stall for the same reason side projects do: you open one branch, try to design the tokens, build the CMS, wire up the database, and polish copy all at once. Two weekends later the branch has 90 changed files and nothing is deployed.
+I wanted to be able to publish this site while I was still working on it. If I changed the layout, the content model, and the blog in one pull request, I'd have to review all three before I could ship any of them.
 
-When I started this repository, I treated it like a small production product. Every pull request had to leave `main` deployable, pass lint, typecheck, unit tests, and Playwright E2E checks, and own one thin vertical slice:
+I gave each pull request one job. The lint, type, unit, and browser checks still had to pass, and `main` had to be ready to deploy after each merge. Here's the order I used:
 
 1. **Monorepo & CI foundation:** Turborepo, pnpm workspaces, Biome, TypeScript strict config, and Playwright wired up before any page existed.
-2. **Design tokens & editorial shell:** Obsidian Dark default, Mineral Paper light theme, and `EN` / `PT-BR` routing with cookie persistence.
-3. **Content engine:** Typed Zod schemas for MDX frontmatter, bilingual parity validation, and build-time search/knowledge chunk generation.
-4. **Cases & career timeline:** Real production outcomes upfront instead of generic skill bars.
-5. **Technical blog:** This section, with URL-based tag filtering, `68ch` reading measure, sticky Table of Contents, and Shiki syntax highlighting.
+2. **Layout and languages:** the light and dark themes, plus routes for `EN` and `PT-BR` with the language preference saved in a cookie.
+3. **Content:** Zod schemas to check the fields at the top of each MDX file, a check for missing translations, and indexes generated at build time.
+4. **Case studies and work history:** what I did on each project and what changed once it shipped.
+5. **Blog:** links that keep the selected tag in the URL, a table of contents that stays visible on desktop, and code highlighting with Shiki.
 
-Keeping each PR scoped to one deliverable made code review and visual regression checks straightforward. If a layout tweak broke mobile overflow at `375px`, Playwright caught it in the same PR before merge.
+Keeping the changes separate also made test failures easier to trace. A Playwright check at `375px`, for example, can flag a layout change that introduces horizontal scrolling before it goes live.
 
 ## Separating Content Validation from Rendering
 
-One rule I wanted from day one was that broken content should fail at build time, not in production. All MDX files live under `content/cases/{en,pt-br}` and `content/blog/{en,pt-br}`, and `@portfolio/content` validates every file against strict Zod schemas before Next.js builds.
+I wanted a typo in an article's metadata to stop the build rather than break a published page. The MDX files live in `content/cases/{en,pt-br}` and `content/blog/{en,pt-br}`. Before Next.js builds the site, `@portfolio/content` checks each file against its Zod schema.
 
-Every document carries a `translationKey`. During indexing, the loader verifies that every English document has a matching Portuguese sibling (unless explicitly opted out with `singleLocale: true`). That same key powers the locale switcher on detail pages so switching from `EN` to `PT-BR` lands on the translated slug instead of a 404.
+An article can have a different URL in each language, but both versions share a `translationKey`. The build checks for the other version unless `singleLocale: true` is set. The language switcher uses the same key to open the corresponding page in the other language. Here's a simplified example:
 
 ```ts
 import type { BlogPostDocument, Locale } from "@portfolio/content";
@@ -48,16 +48,16 @@ export function findTranslatedPostHref(
 }
 ```
 
-Because `apps/web` consumes `@portfolio/content` through a thin repository module, the UI never touches `fs` directly or duplicates frontmatter parsing.
+`apps/web` reads the parsed content through a repository module. That gives pages one place to get an article without having to open its source file or parse its metadata again.
 
 ## Zero-Config Local Setup with Explicit Boundaries
 
-A public portfolio repo should boot cleanly with `pnpm install && pnpm dev` without requiring someone to provision PostgreSQL, Redis, or an LLM API key just to render pages.
+I wanted someone to be able to clone the repo and run `pnpm install && pnpm dev` to see the pages. Reading a case study shouldn't require setting up PostgreSQL or Redis.
 
-For static and editorial features (Home, Cases, About, and Blog), everything compiles from versioned TypeScript and MDX files in the repository. When dynamic features like metrics or AI search are added in later PRs, they sit behind explicit port interfaces with deterministic in-memory adapters when external environment variables are absent.
+The home page, case studies, About page, and blog read from TypeScript and MDX files in the repository. Features that need an external service, such as article engagement metrics, have an in-memory option for local development.
 
 ## Trade-offs Worth Calling Out
 
-- **URL query filtering (`?tag=`) over client-side state:** filtering the blog index via `searchParams` keeps links shareable, works without client hydration, and avoids shipping extra state management for a list of articles.
-- **No heavy UI component library:** a small `@portfolio/design-system` package with CSS custom properties gives tighter control over typography, `1px` hairline dividers, and dark-mode parity than overriding a large third-party theme.
-- **Build-time Shiki highlighting:** code blocks are highlighted on the server during RSC rendering, shipping zero syntax-highlighting JavaScript to the browser while preserving both light and dark themes.
+- **Tags in the URL:** `?tag=` lets me share a filtered list of articles. The server reads it through `searchParams`, so the first render already shows the right posts.
+- **A small set of shared components:** `@portfolio/design-system` keeps the typography, dividers, and theme colors in one place.
+- **Code highlighting on the server:** Shiki prepares the code blocks for both themes. The browser doesn't have to run the highlighter.

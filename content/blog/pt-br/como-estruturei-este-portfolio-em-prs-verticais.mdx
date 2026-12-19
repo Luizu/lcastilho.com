@@ -3,7 +3,7 @@ slug: como-estruturei-este-portfolio-em-prs-verticais
 translationKey: portfolio-vertical-prs
 locale: pt-br
 title: Como Estruturei Este Portfólio em PRs Verticais
-summary: Por que dividi um site pessoal de engenharia em PRs verticais pequenos e entregáveis com monorepo Turborepo, MDX bilíngue validado e setup local sem configuração.
+summary: Como construí este site um PR de cada vez, validei os textos nos dois idiomas durante o build e deixei as páginas fáceis de rodar localmente.
 tags:
   - Arquitetura
   - Next.js
@@ -14,23 +14,23 @@ draft: false
 
 ## Por Que PRs Verticais em Vez de um Grande Rewrite
 
-Sites pessoais costumam travar pelo mesmo motivo que projetos paralelos: você abre uma branch, tenta definir tokens visuais, montar o CMS, conectar banco de dados e escrever todo o texto de uma vez. Dois fins de semana depois a branch tem 90 arquivos alterados e nada está em produção.
+Eu queria poder publicar o site enquanto ainda trabalhava nele. Se mudasse o layout, o formato do conteúdo e o blog no mesmo PR, teria que revisar tudo antes de colocar qualquer parte no ar.
 
-Quando comecei este repositório, tratei o projeto como um produto pequeno em produção. Cada pull request precisava deixar a `main` publicável, passar por lint, typecheck, testes unitários e Playwright E2E, e entregar uma única fatia vertical:
+Separei uma entrega por PR. As verificações de lint, tipos e testes (unitários e no navegador) precisavam passar, e a `main` tinha que continuar pronta para publicar depois de cada merge. Segui esta ordem:
 
 1. **Base de monorepo e CI:** Turborepo, workspaces com pnpm, Biome, TypeScript estrito e Playwright configurados antes da primeira página.
-2. **Tokens de design e shell editorial:** Tema escuro Obsidian Dark como padrão, tema claro Mineral Paper e roteamento `EN` / `PT-BR` com persistência em cookie.
-3. **Motor de conteúdo:** Schemas Zod tipados para frontmatter de MDX, validação de paridade bilíngue e geração de índices em tempo de build.
-4. **Cases e trajetória:** Resultados reais de produção em destaque em vez de barras genéricas de habilidades.
-5. **Blog técnico:** Esta seção, com filtro por tag na URL, coluna de leitura em `68ch`, sumário fixo no desktop e blocos de código com Shiki.
+2. **Layout e idiomas:** temas claro e escuro, rotas para `EN` e `PT-BR` e preferência de idioma salva em cookie.
+3. **Conteúdo:** schemas Zod para conferir os campos no início de cada MDX, checagem de traduções faltantes e geração dos índices durante o build.
+4. **Cases e experiências:** o que fiz em cada projeto e o que mudou depois da entrega.
+5. **Blog:** links que guardam a tag selecionada, sumário fixo no desktop e destaque de sintaxe com Shiki.
 
-Manter cada PR focado em uma entrega tornou revisão e regressão visual muito mais simples. Se um ajuste de layout causasse overflow horizontal em `375px`, o Playwright pegava na hora, antes do merge.
+Com as mudanças separadas, ficou mais fácil descobrir o que quebrou um teste. Uma verificação do Playwright em `375px`, por exemplo, pode detectar antes do merge se uma mudança de layout gerou rolagem horizontal.
 
 ## Separando Validação de Conteúdo da Renderização
 
-Uma regra que defini desde o início era que conteúdo inválido precisa quebrar no build, não em produção. Todos os arquivos MDX ficam em `content/cases/{en,pt-br}` e `content/blog/{en,pt-br}`, e o pacote `@portfolio/content` valida cada arquivo com Zod antes do build do Next.js.
+Eu queria que um erro nos metadados de um artigo interrompesse o build antes de chegar ao site. Os MDX ficam em `content/cases/{en,pt-br}` e `content/blog/{en,pt-br}`. Antes do build do Next.js, o pacote `@portfolio/content` confere cada arquivo com Zod.
 
-Todo documento carrega uma `translationKey`. Durante a indexação, o loader garante que cada documento em inglês tenha seu equivalente em português (salvo opt-out explícito com `singleLocale: true`). Essa mesma chave alimenta o seletor de idioma nas páginas de detalhe para que alternar entre `EN` e `PT-BR` leve ao slug traduzido em vez de um 404.
+Um artigo pode ter uma URL diferente em cada idioma, mas as duas versões compartilham uma `translationKey`. O build confere se a outra versão existe, a menos que o arquivo tenha `singleLocale: true`. O seletor de idioma usa essa chave para abrir a página correspondente. Aqui vai um exemplo simplificado:
 
 ```ts
 import type { BlogPostDocument, Locale } from "@portfolio/content";
@@ -48,16 +48,16 @@ export function findTranslatedPostHref(
 }
 ```
 
-Como o `apps/web` consome `@portfolio/content` por meio de um módulo fino de repositório, a camada de UI nunca lê o sistema de arquivos diretamente nem duplica lógica de parsing.
+O `apps/web` recebe o conteúdo já processado por um módulo de repositório. Assim, as páginas pegam o artigo em um só lugar, sem abrir o arquivo nem interpretar os metadados de novo.
 
 ## Setup Local Sem Configuração e Fronteiras Explícitas
 
-Um repositório público de portfólio deve subir com `pnpm install && pnpm dev` sem exigir que ninguém suba PostgreSQL, Redis ou chave de LLM apenas para renderizar páginas.
+Queria que qualquer pessoa pudesse clonar o repositório e ver as páginas com `pnpm install && pnpm dev`. Para ler um case, não devia ser preciso subir PostgreSQL ou Redis.
 
-Para a camada estática e editorial (Início, Cases, Sobre e Blog), tudo compila a partir de arquivos TypeScript e MDX versionados no próprio repositório. Quando recursos dinâmicos como métricas ou busca com IA entram em PRs seguintes, eles ficam atrás de portas explícitas com adaptadores em memória determinísticos quando variáveis externas não estão configuradas.
+A home, os cases, a página Sobre e o blog leem arquivos TypeScript e MDX do próprio repositório. Recursos que dependem de serviço externo, como as métricas dos artigos, têm uma opção em memória para desenvolvimento local.
 
 ## Trade-offs Que Valem Registro
 
-- **Filtro por query string (`?tag=`) em vez de estado local:** filtrar o índice do blog via `searchParams` mantém links compartilháveis, funciona sem hidratação no cliente e evita carregar estado desnecessário para uma lista de artigos.
-- **Sem biblioteca pesada de componentes:** um pacote enxuto `@portfolio/design-system` com variáveis CSS dá mais controle sobre tipografia, divisores de `1px` e consistência no modo escuro do que sobrescrever um tema de terceiros.
-- **Syntax highlighting com Shiki no servidor:** os blocos de código são processados em tempo de renderização RSC, sem enviar JavaScript de highlighter para o navegador e mantendo suporte nativo aos temas claro e escuro.
+- **Tags na URL:** com `?tag=`, posso compartilhar uma lista de artigos já filtrada. O servidor lê a tag em `searchParams` e já mostra os artigos certos na primeira renderização.
+- **Poucos componentes compartilhados:** o `@portfolio/design-system` deixa a tipografia, os divisores e as cores dos temas no mesmo lugar.
+- **Destaque de sintaxe no servidor:** o Shiki prepara os blocos de código para os dois temas. O navegador não precisa rodar o realce de sintaxe.

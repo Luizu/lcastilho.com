@@ -104,7 +104,7 @@ export function CareerExperience({
               )}
               {detailed && (
                 <details className={styles.details}>
-                  <summary>{en ? "Engineering details" : "Detalhes de engenharia"}</summary>
+                  <summary>{en ? "Technologies used" : "Tecnologias usadas"}</summary>
                   <p>{entry.stack.join(" · ")}</p>
                 </details>
               )}

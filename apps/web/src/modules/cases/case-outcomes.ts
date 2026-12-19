@@ -3,20 +3,20 @@ import type { Locale } from "@portfolio/content/client";
 const labels = {
   en: {
     logistics:
-      "Store teams can change freight policy without waiting for engineering to release, dispatch in one action, and see in-store orders alongside online purchases.",
-    freight: "Self-serve",
-    freightLabel: "Freight policy changes, without releases",
+      "Store staff used to take three steps to dispatch an order. Now they can do it in one, and retry without sending a second shipment. They can also update shipping rules themselves.",
+    freight: "Store staff",
+    freightLabel: "Who can change shipping rules",
     dispatch: "Manual dispatch steps",
     history: "Existing in-store orders added to online history",
     outcomes: "What changed",
   },
   "pt-br": {
     logistics:
-      "A operação passou a mudar regras de frete sem esperar um deploy, despachar em uma ação e consultar pedidos de lojas físicas junto às compras online.",
-    freight: "Sem deploy",
-    freightLabel: "Mudanças nas regras de frete pela operação",
+      "Antes, a equipe da loja precisava de três etapas para despachar um pedido. Agora basta uma, e dá para tentar de novo sem duplicar o envio. A própria equipe também pode alterar o frete.",
+    freight: "Equipe da loja",
+    freightLabel: "Quem pode alterar as regras de frete",
     dispatch: "Etapas manuais de despacho",
-    history: "Pedidos físicos adicionados ao histórico online",
+    history: "Pedidos de lojas físicas incluídos no histórico online",
     outcomes: "O que mudou",
   },
 } as const;

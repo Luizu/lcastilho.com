@@ -9,7 +9,7 @@ test("renders Recent Posts on Home, navigates to /en/blog, filters by tag, opens
   // 1. Recent Posts section visible on /en
   const recentPosts = page.getByTestId("recent-posts-section");
   await expect(recentPosts).toBeVisible();
-  await expect(recentPosts).toContainText("04 / RECENT POSTS");
+  await expect(recentPosts).toContainText("Recent articles");
   await expect(
     recentPosts.getByRole("link", {
       name: "Fixing PostgreSQL Race Conditions and Payment Retry Storms",

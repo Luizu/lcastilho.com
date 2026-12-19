@@ -3,7 +3,7 @@ slug: fixing-postgres-race-conditions-and-retry-storms
 translationKey: postgres-race-conditions-retry-storms
 locale: en
 title: Fixing PostgreSQL Race Conditions and Payment Retry Storms
-summary: How we eliminated ~40 daily checkout race errors and stopped a ~500-request gift-card retry storm by moving external HTTP calls outside locks and enforcing strict idempotency.
+summary: Two checkout bugs to fix. Concurrent requests could change the same payment, and the gift-card worker kept retrying requests it should have stopped. Here's how we fixed both.
 tags:
   - PostgreSQL
   - Redis
@@ -14,24 +14,24 @@ draft: false
 
 ## How Two Small Bugs Compounded Under Peak Traffic
 
-In a unified commerce checkout serving both physical POS terminals and web shoppers, concurrency bugs rarely show up in staging. They appear during weekend retail peaks when cashiers double-tap submit, mobile networks drop responses, and payment webhooks arrive out of order.
+Our checkout served both store registers and the online shop. Under load, the same payment could come through twice: a cashier might tap again when the register appeared stuck, or a webhook might arrive while the original request was still being processed.
 
-We ran into two failures that fed into each other:
+We found two separate problems:
 
-1. **Roughly 40 daily race-condition errors on order and payment confirmation:** concurrent requests read the same `PENDING` payment leg, both passed application-level balance checks, and raced to mutate the row.
-2. **A ~500-request retry storm against an ePay gift-card gateway:** when a single request timed out or returned a business decline wrapped in a generic error, the worker retried aggressively without classifying terminal failures or deduplicating in-flight attempts.
+1. **Roughly 40 race-condition errors a day when confirming orders and payments.** Two requests could see the same part of a payment as `PENDING`, both pass the balance check, and then try to update the same row.
+2. **Around 500 repeated requests to the gift-card provider.** The worker retried both timeouts and payment declines, even when another attempt for the same operation was already in progress.
 
-Fixing both required separating database state transitions from external network I/O and treating idempotency as a database invariant rather than a best-effort check in Node.js.
+We changed where we checked for duplicates. PostgreSQL would decide which request could change the payment, and the gift-card worker would check whether the operation was already queued before calling the provider again.
 
 ## Keeping Row Locks Short and External Calls Outside Transactions
 
-A common trap when adding `SELECT ... FOR UPDATE` is holding the PostgreSQL transaction open while calling an external payment provider. If the gateway stalls for 15 seconds, you exhaust the connection pool and block unrelated updates.
+A row lock can prevent two writers from updating the same payment at once. The risk is keeping that lock and a connection open while the payment provider answers: if enough requests are waiting, even unrelated work can run out of connections.
 
-Instead, we split each payment leg into three short, explicit phases:
+We split payment processing into three steps. This example shows where each transaction begins and ends:
 
-1. **Claim phase (short DB transaction):** insert or claim an idempotent reservation row transitioning `PENDING → IN_FLIGHT`. If another worker already claimed or captured the key, exit immediately.
-2. **Provider phase (no DB transaction held):** call the external gateway with the deterministic `idempotency_key` and a strict timeout.
-3. **Finalize phase (short DB transaction):** lock the row with `FOR UPDATE`, verify it is still `IN_FLIGHT`, and transition to `CAPTURED` or `FAILED`.
+1. **Reserve the attempt in PostgreSQL.** Mark it `IN_FLIGHT`. If another worker already holds that key, don't start a second attempt.
+2. **Call the provider outside the transaction.** Use the same `idempotency_key` for attempts at the same operation and set a timeout.
+3. **Save the outcome in a new transaction.** Lock the row with `FOR UPDATE` and finish the attempt only if it is still `IN_FLIGHT`.
 
 ```sql
 -- Phase 1: Atomically claim a payment leg before calling the provider
@@ -63,16 +63,16 @@ RETURNING id, status;
 COMMIT;
 ```
 
-With the `UNIQUE (idempotency_key)` constraint enforcing single ownership at the database layer, duplicate POS taps and concurrent webhook deliveries stopped producing partial captures or race errors.
+With `UNIQUE (idempotency_key)`, two requests for the same operation couldn't both create a payment attempt.
 
 ## Stopping the ~500-Request Retry Storm
 
-The retry storm happened because every non-`2xx` response was treated as transient. A gift card with insufficient balance or an already-redeemed code was retried over and over until the queue dead-lettered it, burning through provider rate limits for every other store.
+A timeout might clear on the next attempt. A gift card with insufficient balance won't. The worker had been treating both as temporary failures, spending part of the provider's shared request limit on retries that couldn't help.
 
 We added two guards in the payment client:
 
-- **Explicit error classification:** only network timeouts, `429`, and `5xx` responses are retryable. Validation and business declines (`400`, `402`, `404`, `409`, `422`) fail fast on attempt 1.
-- **Bounded exponential backoff with jitter + token-safe Redis lock:** prevents concurrent workers from hammering the same card while ensuring a slow worker cannot accidentally delete a lock owned by a newer attempt.
+- **Retry only errors that might clear.** The rule depends on the provider's response contract. In this simplified example, timeouts, rate limits, and some server errors can be retried; validation errors and payment declines stop there.
+- **Space retries out and skip duplicates.** We capped the delay and added a little randomness so workers wouldn't retry together. A short-lived Redis lock limited simultaneous attempts for the same operation.
 
 ```ts
 const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
@@ -101,10 +101,10 @@ export function computeBackoffMs(attempt: number, baseMs = 200, maxMs = 4_000): 
 }
 ```
 
-When releasing a short-TTL Redis in-flight lock, we compare the unique lock token inside a Lua script before deleting the key, so an expired lock from a stalled worker never clobbers a fresh lock.
+When releasing the Redis lock, we used a Lua script to check that its token still belonged to the attempt releasing it. Otherwise, a slow worker could delete a newer worker’s lock.
 
 ## Measured Results in Production
 
-- **~40 → 0** daily concurrency and race-condition errors on order and payment capture.
-- **~500 → 1** ePay gift-card requests per transaction, removing gateway rate-limit incidents.
-- **Zero connection-pool saturation** during provider slowdowns because no PostgreSQL transaction waits on external HTTP I/O.
+- **~40 → 0** daily race-condition errors when capturing orders and payments.
+- **~500 → 1** gift-card requests to the provider per transaction.
+- **No connection-pool saturation during the provider slowdowns we observed** after moving the external calls out of PostgreSQL transactions.
