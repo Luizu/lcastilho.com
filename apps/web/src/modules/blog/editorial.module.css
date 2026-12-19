@@ -1,12 +1,12 @@
 .masthead {
-  padding-block: clamp(1rem, 5vw, 4rem) 2.3rem;
+  padding-block: clamp(0.35rem, 2vw, 1.75rem) 1.5rem;
 }
 .mastTitle {
   font:
-    400 clamp(3.1rem, 8vw, 7.7rem) / 0.87 Georgia,
+    400 clamp(2.8rem, 6.4vw, 6.1rem) / 0.87 Georgia,
     serif;
   letter-spacing: -0.071em;
-  max-width: 13ch;
+  max-width: 19ch;
   color: var(--color-text-primary);
 }
 .archive {
