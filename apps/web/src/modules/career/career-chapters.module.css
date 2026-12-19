@@ -7,7 +7,7 @@
   background: var(--scene);
   color: var(--scene-ink);
   padding-inline: clamp(1.1rem, 4vw, 3rem);
-  margin-inline: clamp(-3rem, -4vw, -1.1rem);
+  margin-inline: clamp(-3rem, -3vw, -0.6rem);
 }
 .story:first-of-type {
   border-radius: 1.5rem 1.5rem 0 0;
