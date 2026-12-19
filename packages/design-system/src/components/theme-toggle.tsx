@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import {
   applyTheme,
   DEFAULT_THEME,
@@ -50,10 +50,51 @@ export function ThemeToggle({
     return () => window.removeEventListener(THEME_CHANGE_EVENT, handleThemeChange);
   }, []);
 
-  const handleToggle = () => {
-    const next = resolveNextTheme(theme);
-    applyTheme(next);
-    setTheme(next);
+  const handleToggle = (event: MouseEvent<HTMLButtonElement>) => {
+    const root = document.documentElement;
+    // Repeated clicks during the reveal must not initiate competing snapshots.
+    if (root.dataset.themeMotion === "iris") return;
+    const next = resolveNextTheme(readCurrentTheme());
+    const commit = () => {
+      applyTheme(next);
+      setTheme(next);
+    };
+    if (
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+      document.querySelector(".route-curtain[data-phase]")
+    ) {
+      commit();
+      return;
+    }
+    if (typeof document.startViewTransition !== "function") {
+      root.dataset.themeMotion = "fade";
+      commit();
+      window.setTimeout(() => {
+        if (root.dataset.themeMotion === "fade") delete root.dataset.themeMotion;
+      }, 180);
+      return;
+    }
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+    root.style.setProperty("--theme-origin", `${x}px ${y}px`);
+    root.style.setProperty("--theme-radius", `${radius}px`);
+    root.dataset.themeMotion = "iris";
+    const clear = () => {
+      delete root.dataset.themeMotion;
+      root.style.removeProperty("--theme-origin");
+      root.style.removeProperty("--theme-radius");
+    };
+    try {
+      const transition = document.startViewTransition(commit);
+      // The update callback still runs when the browser skips a snapshot.
+      void transition.ready.catch(() => {});
+      void transition.finished.then(clear, clear);
+    } catch {
+      clear();
+      commit();
+    }
   };
 
   const label = theme === "dark" ? lightLabel : darkLabel;
