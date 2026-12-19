@@ -19,7 +19,7 @@ test("renders Recent Posts on Home, navigates to /en/blog, filters by tag, opens
   // 2. Navigate to /en/blog via header Blog link
   await page.locator("header").getByRole("link", { name: "Blog", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/blog$/);
-  await expect(page.locator("h1")).toContainText("Engineering Notes & Deep Dives");
+  await expect(page.locator("h1")).toContainText("Engineering notes");
 
   // 3. Filter by PostgreSQL tag
   const tagFilters = page.getByTestId("blog-tag-filters");
@@ -106,4 +106,19 @@ test("renders /en/blog and article detail without horizontal overflow on mobile 
   await blogLink.click();
   await expect(page).toHaveURL(/\/en\/blog$/);
   await expect(page.getByTestId("mobile-nav-panel")).toHaveCount(0);
+});
+
+test("journal artwork follows the story from index to article", async ({ page }) => {
+  for (const locale of ["en", "pt-br"]) {
+    await page.goto(`/${locale}/blog`);
+    const lead = page.getByTestId("journal-lead");
+    await expect(lead.getByTestId("journal-artwork")).toBeVisible();
+    await expect(page.getByTestId("journal-entry")).toHaveCount(1);
+    const variant = await lead.getByTestId("journal-artwork").getAttribute("data-variant");
+    await lead.getByRole("heading").getByRole("link").click();
+    await expect(page.getByTestId("article-cover").getByTestId("journal-artwork")).toHaveAttribute(
+      "data-variant",
+      variant ?? "",
+    );
+  }
 });
