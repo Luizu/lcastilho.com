@@ -15,22 +15,6 @@
   letter-spacing: -0.075em;
   max-width: 100%;
 }
-.eyebrow {
-  display: flex;
-  gap: 0.65rem;
-  align-items: center;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-text-secondary);
-  font: 500 0.72rem / 1.4 var(--font-mono);
-  margin-bottom: 1.3rem;
-}
-.eyebrow::before {
-  content: "";
-  width: 1.8rem;
-  height: 1px;
-  background: var(--color-accent-primary);
-}
 .signature {
   position: absolute;
   z-index: -1;
