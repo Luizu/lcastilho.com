@@ -5,6 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getAdjacentPosts } from "@/modules/blog/blog-helpers";
+import styles from "@/modules/blog/editorial.module.css";
+import { JournalArtwork } from "@/modules/blog/journal-index";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import {
@@ -119,47 +121,48 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
           ) : null}
         </div>
 
-        <header className="space-y-5 border-b border-line-faint pb-10">
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-tertiary tabular-nums">
-            <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
-            <span aria-hidden="true">·</span>
-            <span>
-              {readingTimeMinutes} {dict.blogPage.minReadSuffix}
-            </span>
-            <span aria-hidden="true">·</span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {frontmatter.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`}
-                  className="inline-flex items-center rounded-full border border-line-subtle bg-surface px-2.5 py-0.5 text-[11px] text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
-                >
-                  {tag}
-                </Link>
-              ))}
+        <header className={styles.articleHead} data-testid="article-cover">
+          <div className="min-w-0 space-y-5">
+            <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-tertiary tabular-nums">
+              <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
+              <span aria-hidden="true">·</span>
+              <span>
+                {readingTimeMinutes} {dict.blogPage.minReadSuffix}
+              </span>
+              <span aria-hidden="true">·</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {frontmatter.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`}
+                    className="inline-flex items-center rounded-full border border-line-subtle bg-surface px-2.5 py-0.5 text-[11px] text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
+                  >
+                    {tag}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <h1 className={styles.articleTitle}>{frontmatter.title}</h1>
+
+            <p className="max-w-[64ch] text-lg leading-relaxed text-ink-secondary sm:text-[19px]">
+              {frontmatter.summary}
+            </p>
+
+            <div className="flex items-center gap-3 pt-2">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-line-subtle bg-surface font-mono text-xs font-semibold text-accent"
+              >
+                LC
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-ink-primary">Luiz Castilho</p>
+                <p className="text-xs text-ink-tertiary">{dict.blogPage.authorRole}</p>
+              </div>
             </div>
           </div>
-
-          <h1 className="max-w-[24ch] text-3xl font-bold tracking-[-0.035em] text-ink-primary sm:text-5xl">
-            {frontmatter.title}
-          </h1>
-
-          <p className="max-w-[64ch] text-lg leading-relaxed text-ink-secondary sm:text-[19px]">
-            {frontmatter.summary}
-          </p>
-
-          <div className="flex items-center gap-3 pt-2">
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-line-subtle bg-surface font-mono text-xs font-semibold text-accent"
-            >
-              LC
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-ink-primary">Luiz Castilho</p>
-              <p className="text-xs text-ink-tertiary">{dict.blogPage.authorRole}</p>
-            </div>
-          </div>
+          <JournalArtwork slug={frontmatter.slug} />
         </header>
 
         <div className="grid grid-cols-1 items-start gap-12 pt-12 lg:grid-cols-[minmax(0,68ch)_256px] lg:justify-between">
