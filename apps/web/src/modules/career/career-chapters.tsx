@@ -156,7 +156,9 @@ export function CareerExperience({
             <div className={styles.runway} data-testid="experience-runway">
               <div className={styles.stage}>
                 <div className={styles.stageHeading}>
-                  <span>{entry.company}</span>
+                  <span>
+                    {entry.company} <span className={styles.stagePeriod}>· {entry.period}</span>
+                  </span>
                   <span className={styles.cue}>{text.cue} ↓</span>
                 </div>
                 <p className={styles.headline}>{role.headline}</p>
