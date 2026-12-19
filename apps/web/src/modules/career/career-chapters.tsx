@@ -1,8 +1,8 @@
 import type { Locale } from "@portfolio/content";
 import styles from "./career-chapters.module.css";
 import { CareerIndex } from "./career-index";
+import { CareerViewport } from "./career-viewport";
 import { MetricReveal } from "./metric-reveal";
-import { PortfolioDiagram } from "./portfolio-diagram";
 import { getExperienceTimeline } from "./timeline-data";
 
 const work = {
@@ -141,11 +141,17 @@ export function CareerExperience({
   const entries = getExperienceTimeline(locale);
   return (
     <div className={styles.studio} data-testid="career-studio">
-      <CareerIndex
-        entries={entries}
-        label={locale === "en" ? "Career index" : "Índice da trajetória"}
-      />
-      <div className="min-w-0">
+      <CareerViewport
+        index={
+          <div>
+            <p className={styles.fixedHeading}>{locale === "en" ? "Career" : "Trajetória"}</p>
+            <CareerIndex
+              entries={entries}
+              label={locale === "en" ? "Career index" : "Índice da trajetória"}
+            />
+          </div>
+        }
+      >
         {text.roles.map((role, roleIndex) => {
           const entry = entries.find((item) => item.company === role.company);
           if (!entry) return null;
@@ -180,16 +186,14 @@ export function CareerExperience({
                     }
                   >
                     <h4 className={styles.cardTitle}>{title}</h4>
-                    <PortfolioDiagram
-                      className={styles.art}
-                      name={
-                        (roleIndex === 0
-                          ? (["freight", "latency", "history", "search"] as const)
-                          : (["migration", "mentorship", "deploy"] as const))[i] ?? "deploy"
-                      }
-                    />
+                    {roleIndex === 0 && i === 1 && (
+                      <div className={styles.measuredBars} aria-hidden="true">
+                        <i />
+                        <i />
+                      </div>
+                    )}
                     <p className={styles.metric}>
-                      <MetricReveal value={metric} />
+                      <MetricReveal value={metric} locale={locale} />
                     </p>
                     <p className={styles.desc}>{description}</p>
                   </div>
@@ -261,7 +265,7 @@ export function CareerExperience({
               </li>
             ))}
         </ul>
-      </div>
+      </CareerViewport>
     </div>
   );
 }

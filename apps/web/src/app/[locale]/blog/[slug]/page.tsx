@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getAdjacentPosts } from "@/modules/blog/blog-helpers";
 import styles from "@/modules/blog/editorial.module.css";
-import { JournalArtwork } from "@/modules/blog/journal-index";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import {
@@ -162,7 +161,6 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
               </div>
             </div>
           </div>
-          <JournalArtwork slug={frontmatter.slug} />
         </header>
 
         <div className="grid grid-cols-1 items-start gap-12 pt-12 lg:grid-cols-[minmax(0,68ch)_256px] lg:justify-between">

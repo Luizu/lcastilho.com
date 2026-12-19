@@ -3,9 +3,11 @@
 import type { CaseStudyDocument, Locale } from "@portfolio/content/client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { MetricReveal } from "@/modules/career/metric-reveal";
 import type { Dictionary } from "@/modules/i18n";
+import styles from "./case-editorial.module.css";
 import { CASE_DOMAIN_FILTERS, type CaseDomainFilter, filterCasesByDomain } from "./case-filter";
-import { CaseVignette } from "./case-vignette";
+import { logisticsOutcomes } from "./case-outcomes";
 
 export interface CaseFilterGridProps {
   readonly locale: Locale;
@@ -67,64 +69,54 @@ export function CaseFilterGrid({ locale, dict, cases }: CaseFilterGridProps) {
         })}
       </fieldset>
 
-      <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
-        {visibleCases.map((item) => {
-          const { frontmatter } = item;
+      <div className={styles.directory} data-testid="case-editorial-index">
+        {visibleCases.map(({ frontmatter }, position) => {
           const href = `/${locale}/cases/${frontmatter.slug}`;
-          const keyMetrics = frontmatter.metrics
-            .slice(0, 2)
-            .map((metric) => metric.value)
-            .join(" · ");
-
-          return (
-            <article
-              key={frontmatter.slug}
-              className="group flex flex-col overflow-hidden rounded-[8px] border border-line-faint bg-surface transition-all duration-200 hover:-translate-y-[3px] hover:border-line-strong hover:shadow-[var(--shadow-popover)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            >
-              <CaseVignette doc={item} locale={locale} variant="card" />
-
-              <div className="flex flex-1 flex-col gap-3.5 p-6 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11.5px] text-ink-tertiary">
-                  <span>{frontmatter.company}</span>
-                  <span>{frontmatter.period}</span>
-                </div>
-
-                <h3 className="text-xl font-semibold tracking-[-0.02em] text-ink-primary">
-                  <Link
-                    href={href}
-                    className="transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    {frontmatter.title}
-                  </Link>
-                </h3>
-
-                <p className="flex-1 text-[15px] leading-relaxed text-ink-secondary">
-                  {frontmatter.summary}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {frontmatter.stack.slice(0, 4).map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-line-faint bg-canvas px-2.5 py-0.5 font-mono text-[11.5px] text-ink-tertiary"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line-faint pt-4">
-                  <span className="font-mono text-xs text-ink-tertiary tabular-nums">
-                    {keyMetrics}
+          const local = frontmatter.index === "01" ? logisticsOutcomes(locale) : null;
+          const metrics = local?.metrics ?? frontmatter.metrics.slice(0, 2);
+          if (position === 0)
+            return (
+              <article key={frontmatter.slug} className={styles.lead} data-testid="case-lead">
+                <div>
+                  <span className="font-mono text-xs text-accent">
+                    CASE {frontmatter.index} / {frontmatter.company}
                   </span>
-                  <Link
-                    href={href}
-                    className="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    {dict.home.readCaseLabel}
-                  </Link>
+                  <h3>
+                    <Link href={href}>{frontmatter.title}</Link>
+                  </h3>
+                  <p>{local?.summary ?? frontmatter.summary}</p>
+                </div>
+                <div className={styles.score}>
+                  <span className={styles.scoreMeta}>
+                    {locale === "en" ? "At a glance" : "Em números"}
+                  </span>
+                  <dl>
+                    {metrics.slice(0, 2).map((item) => (
+                      <div key={item.label}>
+                        <dt className={styles.scoreValue}>
+                          <MetricReveal value={item.value} locale={locale} />
+                        </dt>
+                        <dd>{item.label}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </article>
+            );
+          return (
+            <article key={frontmatter.slug} className={styles.entry}>
+              <span aria-hidden="true" className={styles.entryNum}>
+                {frontmatter.index}
+              </span>
+              <div>
+                <h3>
+                  <Link href={href}>{frontmatter.title}</Link>
+                </h3>
+                <div className={styles.entryMeta}>
+                  {frontmatter.company} · {frontmatter.period}
                 </div>
               </div>
+              <p className="col-start-2 md:col-auto">{metrics[0]?.label}</p>
             </article>
           );
         })}

@@ -3,6 +3,7 @@
 import type { MouseEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./career-chapters.module.css";
+import { scrollToCareerTarget } from "./career-viewport";
 
 export function CareerIndex({
   entries,
@@ -63,7 +64,7 @@ export function CareerIndex({
     setActive(index);
     if (location.hash !== hash) history.pushState(null, "", hash);
     node.focus({ preventScroll: true });
-    node.scrollIntoView({ block: "start", behavior: reduce ? "instant" : "smooth" });
+    scrollToCareerTarget(node, reduce ? "instant" : "smooth");
   };
   return (
     <aside className={styles.indexBar}>

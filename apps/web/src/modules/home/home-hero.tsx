@@ -3,7 +3,6 @@ import { Container } from "@portfolio/design-system";
 import Link from "next/link";
 import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { MetricReveal } from "@/modules/career/metric-reveal";
-import { PortfolioDiagram } from "@/modules/career/portfolio-diagram";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 
@@ -21,7 +20,6 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
   return (
     <section className={styles.hero}>
       <Container className={styles.canvas ?? ""}>
-        <PortfolioDiagram className={styles.signature} name="history" />
         <h1 className={`mb-6 ${styles.name}`}>
           {dict.hero.name}
           <span className="text-accent">.</span>
@@ -107,7 +105,7 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
                   kpi.accent ? "text-accent" : "text-ink-primary"
                 }`}
               >
-                <MetricReveal value={kpi.value} />
+                <MetricReveal value={kpi.value} locale={locale} />
               </p>
               <p className="text-[13px] leading-snug text-ink-tertiary">{kpi.label}</p>
             </div>

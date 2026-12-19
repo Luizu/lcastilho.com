@@ -314,3 +314,84 @@
     opacity: 1;
   }
 }
+
+.viewportFrame {
+  display: grid;
+  gap: 1.4rem;
+}
+.viewportClip {
+  min-width: 0;
+}
+.fixedHeading {
+  font: 500 0.73rem / 1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-accent-primary);
+  margin-bottom: 0.7rem;
+}
+.measuredBars {
+  width: min(100%, 21rem);
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.9rem;
+}
+.measuredBars i {
+  display: block;
+  height: 0.55rem;
+  background: var(--detail);
+  border-radius: 99px;
+  transform-origin: left;
+}
+.measuredBars i:first-child {
+  opacity: 0.56;
+}
+.measuredBars i:last-child {
+  width: 25.16%;
+}
+.cardTitle {
+  margin-bottom: 0.55rem;
+}
+.card .metric {
+  font-size: clamp(2.15rem, 4.6vw, 4.7rem);
+}
+.major .metric,
+.major .desc {
+  order: initial;
+}
+@media (min-width: 960px) {
+  .studio {
+    display: block;
+  }
+  .viewportFrame {
+    grid-template-columns: minmax(9rem, 0.8fr) minmax(0, 4.4fr);
+    gap: clamp(1.3rem, 3vw, 3rem);
+  }
+  .viewportStage[data-pinned] .viewportFrame {
+    position: sticky;
+    top: 90px;
+    height: calc(100svh - 104px);
+    overflow: hidden;
+  }
+  .viewportStage[data-pinned] .viewportClip {
+    overflow: clip;
+  }
+  .viewportStage[data-pinned] .indexBar {
+    position: static;
+  }
+  .viewportStage[data-pinned] [data-career-content] {
+    padding-bottom: 1rem;
+    will-change: transform;
+  }
+}
+@media (max-width: 959px) {
+  .studio {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .measuredBars i {
+    animation: extend 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 36%;
+  }
+}

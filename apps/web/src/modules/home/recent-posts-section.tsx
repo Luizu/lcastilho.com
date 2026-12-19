@@ -28,7 +28,7 @@ export function RecentPostsSection({ locale, dict, posts }: RecentPostsSectionPr
             <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
               {dict.home.recentPostsIndex}
             </p>
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-[36px]">
+            <h2 className="font-[Georgia,serif] text-[clamp(2.8rem,6vw,5.4rem)] leading-[.96] tracking-[-.06em] text-ink-primary">
               {dict.home.recentPostsTitle}
             </h2>
           </div>

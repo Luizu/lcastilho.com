@@ -7,6 +7,7 @@ import { getCaseStudies } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
 import { LocaleAlternateProvider } from "@/modules/i18n/locale-alternate-context";
 import { LocaleLangSync } from "@/modules/i18n/locale-lang-sync";
+import { RouteScene } from "@/modules/navigation/route-scene";
 import { SiteFooter } from "@/modules/navigation/site-footer";
 import { SiteHeader } from "@/modules/navigation/site-header";
 import { buildPersonJsonLd } from "@/modules/seo/json-ld";
@@ -83,7 +84,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <JsonLd data={personJsonLd} />
       <LocaleLangSync locale={locale} />
       <SiteHeader locale={locale} dict={dict} />
-      <main className="flex-1">{children}</main>
+      <RouteScene>{children}</RouteScene>
       <SiteFooter locale={locale} dict={dict} cases={cases} />
       <AssistantDrawer locale={locale} caseLinks={caseLinks} />
     </LocaleAlternateProvider>

@@ -83,3 +83,25 @@ body {
     opacity: 1;
   }
 }
+
+.route-curtain {
+  position: fixed;
+  z-index: 30;
+  inset: 76px 0 0;
+  background: var(--color-bg-canvas);
+  opacity: 0;
+  pointer-events: none;
+}
+.metric-digits {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+.metric-digits > span {
+  grid-area: 1 / 1;
+}
+.metric-reserve {
+  visibility: hidden;
+}
+.metric-visual {
+  justify-self: end;
+}

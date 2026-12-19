@@ -108,36 +108,14 @@ test("renders /en/blog and article detail without horizontal overflow on mobile 
   await expect(page.getByTestId("mobile-nav-panel")).toHaveCount(0);
 });
 
-test("journal artwork follows the story from index to article", async ({ page }) => {
+test("editorial article index and reading page have no decorative icon grid", async ({ page }) => {
   for (const locale of ["en", "pt-br"]) {
     await page.goto(`/${locale}/blog`);
     const lead = page.getByTestId("journal-lead");
-    await expect(lead.getByTestId("journal-artwork")).toBeVisible();
+    await expect(lead.getByRole("heading")).toBeVisible();
     await expect(page.getByTestId("journal-entry")).toHaveCount(1);
-    const variant = await lead.getByTestId("journal-artwork").getAttribute("data-variant");
-    await lead.getByRole("heading").getByRole("link").click();
-    await expect(page.getByTestId("article-cover").getByTestId("journal-artwork")).toHaveAttribute(
-      "data-variant",
-      variant ?? "",
-    );
+    await expect(page.getByTestId("journal-artwork")).toHaveCount(0);
+    await lead.getByRole("link").click();
+    await expect(page.getByTestId("article-cover").getByRole("heading")).toBeVisible();
   }
-});
-
-test("the two technical covers use distinct animated subject matter", async ({ page }) => {
-  await page.goto("/pt-br/blog");
-  const art = page.getByTestId("journal-artwork");
-  await expect(art).toHaveCount(2);
-  await expect(art.first().locator('[data-cover-motion="seal"]')).toHaveCSS(
-    "animation-name",
-    /seal/,
-  );
-  await expect(art.last().locator('[data-cover-motion="layer-top"]')).toHaveCSS(
-    "animation-name",
-    /lift-top/,
-  );
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(art.first().locator('[data-cover-motion="seal"]')).toHaveCSS(
-    "animation-name",
-    "none",
-  );
 });

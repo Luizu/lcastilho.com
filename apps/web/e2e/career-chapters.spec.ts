@@ -1,118 +1,131 @@
 import { expect, test } from "@playwright/test";
 
-for (const [locale, heading] of [
-  ["en", "Commerce that works on the store floor."],
-  ["pt-br", "Do checkout ao chão de loja."],
+for (const [locale, heading, logistics] of [
+  ["en", "Commerce that works on the store floor.", "omnichannel-logistics-unified-commerce"],
+  ["pt-br", "Do checkout ao chão de loja.", "logistica-omnicanal-comercio-unificado"],
 ] as const) {
-  test(`${locale}: keyboard career index jumps to the next employer`, async ({ page }) => {
+  test(`${locale}: desktop pins the career frame while the content box moves vertically`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 844 });
-    await page.goto(`/${locale}#experience`);
-    const stories = page.getByTestId("experience-story");
-    await expect(stories.first()).toContainText(heading);
-    await expect(stories.first().getByTestId("experience-card")).toHaveCount(4);
-    const index = page.getByTestId("career-studio").getByRole("navigation");
-    const pecege = index.getByRole("link", { name: /Pecege/ });
+    await page.goto(`/${locale}#career-1`);
+    const frame = page.getByTestId("career-frame");
+    const stage = page.getByTestId("career-stage");
+    const box = page.getByTestId("career-movement");
+    await expect(stage).toHaveAttribute("data-pinned", "");
+    await expect(page.getByTestId("experience-story").first()).toContainText(heading);
+    const read = async (distance: number) => {
+      await stage.evaluate(
+        (node, distance) =>
+          window.scrollTo({
+            top: scrollY + node.getBoundingClientRect().top - 90 + distance,
+            behavior: "instant",
+          }),
+        distance,
+      );
+      await page.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      );
+      return {
+        top: (await frame.boundingBox())?.y ?? 0,
+        transform: await box.evaluate(
+          (node) => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42,
+        ),
+      };
+    };
+    const first = await read(30),
+      next = await read(230);
+    expect(Math.abs(first.top - next.top)).toBeLessThan(4);
+    expect(next.transform).toBeLessThan(first.transform - 140);
+    const pecege = page.getByTestId("career-index").getByRole("link", { name: /Pecege/ });
     await pecege.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#career-2$/);
-    await expect(stories.nth(1).getByRole("heading").first()).toBeInViewport();
-    await expect(stories.nth(1)).toBeFocused();
+    await expect(page.locator("#career-2")).toBeFocused();
     await expect(pecege).toHaveAttribute("aria-current", "location");
-    await expect(stories.nth(1).getByText("+40%")).toBeVisible();
-    await expect(stories.first().locator("svg path").first()).toHaveCSS("animation-name", /etch/);
-    await page.goto(`/${locale}/about`);
-    await expect(page.getByTestId("career-studio").getByRole("link")).toHaveCount(5);
-    await expect(page.getByRole("heading", { name: "UniCesumar" })).toBeVisible();
-  });
-  test(`${locale}: mobile uses stacked cards and reduced motion remains readable`, async ({
-    browser,
-    baseURL,
-  }) => {
-    if (!baseURL) throw new Error("Playwright base URL is required");
-    for (const reduced of [false, true]) {
-      const page = await browser.newPage({
-        baseURL,
-        viewport: { width: 390, height: 844 },
-        javaScriptEnabled: !reduced,
-        reducedMotion: reduced ? "reduce" : "no-preference",
-      });
-      await page.goto(`/${locale}#experience`);
-      const section = page.locator("#experience");
-      const cards = page.getByTestId("experience-story").first().getByTestId("experience-card");
-      await expect(cards).toHaveCount(4);
-      await expect(cards.first()).toContainText("3 → 1");
-      await expect(cards.nth(1)).toContainText("155 → 39 ms");
-      await expect(cards.first().locator("svg path").first()).toHaveCSS(
-        "animation-name",
-        reduced ? "none" : /etch/,
-      );
-      await cards.last().scrollIntoViewIfNeeded();
-      await expect(cards.last()).toBeInViewport({ ratio: 0.8 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        390,
-      );
-      await expect(section.locator('a[href$=".pdf"]')).toHaveCount(2);
-      await page.close();
-    }
+    await expect
+      .poll(() => page.locator("#career-2").evaluate((node) => node.getBoundingClientRect().top))
+      .toBeLessThan(160);
+    await page.goto(`/${locale}/about#career-2`);
+    await expect(page.getByTestId("career-stage")).toHaveAttribute("data-pinned", "");
+    await expect
+      .poll(() =>
+        page
+          .locator("#career-2")
+          .evaluate((node) => Math.abs(node.getBoundingClientRect().top - 90)),
+      )
+      .toBeLessThan(32);
+
+    await page.goto(`/${locale}/cases/${logistics}`);
+    const mast = page.getByTestId("case-mast");
+    await expect(mast).toContainText("3 → 1");
+    await expect(mast).toContainText(/349/);
+    await expect(mast).not.toContainText("−66%");
+    await expect(page.getByTestId("table-of-contents")).toBeVisible();
   });
 }
-
-test("the shared header docks without losing site controls", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 844 });
-  await page.goto("/en");
-  const header = page.getByTestId("site-header");
-  const initial = await header.evaluate((element) => getComputedStyle(element).borderBottomColor);
-  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
-  await expect
-    .poll(() => header.evaluate((element) => getComputedStyle(element).borderBottomColor))
-    .not.toBe(initial);
-  await expect(header).toBeInViewport();
-  await expect(header.getByTestId("brand-home-link")).toBeVisible();
-  await expect(header.getByTestId("locale-switcher")).toBeVisible();
-  await expect(header.getByTestId("theme-toggle")).toBeVisible();
-  await expect(header.getByRole("link", { name: /CV|resume/i })).toBeVisible();
+test("mobile and reduced motion keep normal vertical flow and accessible static values", async ({
+  browser,
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error("Missing base URL");
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 844 },
+  ]) {
+    const page = await browser.newPage({
+      baseURL,
+      viewport,
+      reducedMotion: "reduce",
+      javaScriptEnabled: viewport.width > 400,
+    });
+    await page.goto("/pt-br#experience");
+    await expect(page.getByTestId("career-stage")).not.toHaveAttribute("data-pinned", "");
+    await expect(page.getByTestId("career-movement")).toHaveCSS("transform", "none");
+    const first = page.getByTestId("experience-card").first();
+    await expect(first.getByTestId("metric-visual")).toHaveText("1");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      viewport.width,
+    );
+    await page.close();
+  }
 });
-
-test("career panels are compact and the active rail follows vertical scroll", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 844 });
-  await page.goto("/en#career-1");
-  const cards = page.getByTestId("experience-story").first().getByTestId("experience-card");
-  const dimensions = await cards.evaluateAll((elements) =>
-    elements.map((el) => {
-      const r = el.getBoundingClientRect();
-      return { top: r.top, height: r.height, bottom: r.bottom };
-    }),
-  );
-  expect(dimensions[0]?.height).toBeLessThan(500);
-  expect(dimensions[2]?.top).toBeGreaterThanOrEqual(dimensions[0]?.bottom ?? 0);
-  await expect(cards.nth(1).locator('[data-ink="bar"]').first()).toHaveCSS(
-    "animation-name",
-    /extend/,
-  );
-  await expect(cards.nth(1).locator('[data-beat="to"]')).toHaveCSS("animation-name", /register/);
-  await page.locator("#career-2").evaluate((node) => node.scrollIntoView({ behavior: "instant" }));
-  await expect(
-    page.getByTestId("career-index").getByRole("link", { name: /Pecege/ }),
-  ).toHaveAttribute("aria-current", "location");
-});
-
-test("header underline follows route changes and page entrance respects motion preference", async ({
+test("numbers count from a measured starting value and settle on their real outcome", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.goto("/en");
-  const indicator = page.getByTestId("active-nav-indicator");
-  await expect
-    .poll(() => indicator.evaluate((element) => element.getBoundingClientRect().width))
-    .toBeGreaterThan(1);
-  const initial = await indicator.evaluate((element) => element.getBoundingClientRect().x);
+  const observed = page.getByTestId("hero-kpi-band").getByTestId("metric-visual").first();
+  await observed.scrollIntoViewIfNeeded();
+  await expect(observed).toHaveAttribute("data-counting", "");
+  await expect(observed).toHaveText("349");
+  await expect(observed).not.toHaveAttribute("data-counting", "");
+});
+test("route curtain runs on navigation and back, never under reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/en");
+  const curtain = page.getByTestId("route-curtain");
+  await curtain.evaluate((node) => {
+    const event = new MutationObserver(() => {
+      const phase = node.getAttribute("data-phase");
+      if (phase)
+        node.setAttribute(
+          "data-observed",
+          (node.getAttribute("data-observed") ?? "") + " " + phase,
+        );
+    });
+    event.observe(node, { attributes: true, attributeFilter: ["data-phase"] });
+  });
   await page.locator("header").getByRole("link", { name: "Blog", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/blog$/);
-  await expect
-    .poll(() => indicator.evaluate((element) => element.getBoundingClientRect().x))
-    .toBeGreaterThan(initial + 40);
-  await expect(indicator).toHaveCSS("transition-property", /transform/);
-  await expect(page.locator(".route-arrival")).toHaveCSS("animation-name", "route-in");
+  await expect(curtain).toHaveAttribute("data-observed", /leaving.*arriving/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(curtain).toHaveAttribute("data-observed", /arriving.*arriving/);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".route-arrival")).toHaveCSS("animation-name", "none");
+  await expect(curtain).not.toHaveAttribute("data-phase", /./);
+  const last = await curtain.getAttribute("data-observed");
+  await page.locator("header").getByRole("link", { name: "Cases", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/cases$/);
+  await expect(curtain).toHaveAttribute("data-observed", last ?? "");
 });
