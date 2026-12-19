@@ -72,3 +72,19 @@ for (const [locale, heading] of [
     }
   });
 }
+
+test("the shared header docks without losing site controls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/en");
+  const header = page.getByTestId("site-header");
+  const initial = await header.evaluate((element) => getComputedStyle(element).borderBottomColor);
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+  await expect
+    .poll(() => header.evaluate((element) => getComputedStyle(element).borderBottomColor))
+    .not.toBe(initial);
+  await expect(header).toBeInViewport();
+  await expect(header.getByTestId("brand-home-link")).toBeVisible();
+  await expect(header.getByTestId("locale-switcher")).toBeVisible();
+  await expect(header.getByTestId("theme-toggle")).toBeVisible();
+  await expect(header.getByRole("link", { name: /CV|resume/i })).toBeVisible();
+});
