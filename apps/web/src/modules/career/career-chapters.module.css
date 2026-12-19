@@ -1,3 +1,6 @@
+:global(html):has(.studio :target) {
+  scroll-behavior: auto;
+}
 .studio {
   display: grid;
   gap: 1.65rem;
@@ -104,6 +107,19 @@
   height: clamp(8rem, 21vw, 13.5rem);
   margin-block: 0.45rem 0.7rem;
 }
+.major .cardTitle {
+  order: -2;
+  margin-bottom: 1rem;
+}
+.major .metric {
+  order: -1;
+}
+.major .art {
+  order: 1;
+}
+.major .desc {
+  order: 2;
+}
 .metric {
   font:
     400 clamp(2.5rem, 4.6vw, 5.3rem) / 0.96 Georgia,
@@ -154,7 +170,7 @@
   }
   .major {
     grid-row: span 2;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
   .bento[data-count="4"] .card:last-child {
     grid-column: 1 / -1;
@@ -183,6 +199,8 @@
     .studio {
       view-timeline-name: --career-progress;
     }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 880px) {
     .indexBar nav::before {
       content: "";
       position: absolute;
