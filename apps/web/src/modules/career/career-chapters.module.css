@@ -37,6 +37,9 @@
   letter-spacing: 0.07em;
   color: var(--color-text-secondary);
 }
+.stagePeriod {
+  margin-inline-start: 0.4rem;
+}
 .cue {
   display: none;
   color: var(--color-accent-primary);
@@ -112,10 +115,6 @@
   border: 1px solid var(--card-line);
   font: 500 0.66rem / 1.3 var(--font-mono);
 }
-.flow span:last-child {
-  color: var(--card-accent);
-  border-color: currentColor;
-}
 .bars span {
   display: block;
   height: 0.35rem;
@@ -125,6 +124,10 @@
 .bars span:last-child {
   width: 25.16%;
   background: var(--card-accent);
+}
+.flow span:last-child {
+  color: var(--card-accent);
+  border-color: currentColor;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
@@ -145,7 +148,8 @@
     .stage {
       position: sticky;
       top: 4.75rem;
-      padding: 0 0 1.75rem;
+      padding-top: clamp(0rem, calc(100svh - 47rem), 3rem);
+      padding-bottom: 1.75rem;
     }
     .cue {
       display: inline;
@@ -163,7 +167,7 @@
     }
     .card {
       flex: 0 0 clamp(20rem, 49cqi, 36rem);
-      min-height: clamp(15rem, 35svh, 20rem);
+      min-height: clamp(18rem, 49svh, 27rem);
     }
     .card:nth-child(even) {
       flex-basis: clamp(19rem, 44cqi, 33rem);
