@@ -33,3 +33,30 @@
     var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco,
     Consolas, monospace;
 }
+
+/* Only affect snapshots started by an explicit theme switch, never page navigation. */
+@keyframes lc-theme-iris {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
+}
+
+html[data-theme-motion="iris"]::view-transition-group(root) {
+  animation: none;
+}
+html[data-theme-motion="iris"]::view-transition-old(root),
+html[data-theme-motion="iris"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+html[data-theme-motion="iris"]::view-transition-new(root) {
+  animation: lc-theme-iris 480ms cubic-bezier(.22,.7,.22,1) both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme-motion="fade"],
+  html[data-theme-motion="fade"] :where(body, header, main, article, section, aside, footer, nav, button, h1, h2, h3, p, a) {
+    transition: background-color 155ms ease-out, color 155ms ease-out, border-color 155ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-motion="iris"]::view-transition-new(root) { animation: none; }
+}
