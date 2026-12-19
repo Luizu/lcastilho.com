@@ -10,6 +10,8 @@ import { CommandPalette } from "@/modules/search/command-palette";
 import { DesktopNavLinks } from "./desktop-nav-links";
 import { MobileNavMenu } from "./mobile-nav-menu";
 
+import styles from "./site-header.module.css";
+
 const SEARCH_RECORDS = rawSearchIndex as readonly SearchRecord[];
 
 export interface SiteHeaderProps {
@@ -22,8 +24,8 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
   const localeRecords = SEARCH_RECORDS.filter((record) => record.locale === locale);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line-faint bg-canvas/88 text-ink-primary backdrop-blur-md">
-      <Container className="flex h-[76px] items-center justify-between gap-2 sm:gap-4">
+    <header className={styles.header} data-testid="site-header">
+      <Container className={`flex items-center justify-between gap-2 sm:gap-4 ${styles.navFrame}`}>
         <Link
           href={`/${locale}`}
           aria-label={`Luiz Castilho ${dict.nav.home}`}
