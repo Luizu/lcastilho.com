@@ -21,11 +21,6 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
     <section className={styles.hero}>
       <Container className={styles.canvas ?? ""}>
         <PortfolioDiagram className={styles.signature} name="history" />
-        <p className={styles.eyebrow}>
-          {locale === "en"
-            ? "Selected work · Software engineering"
-            : "Trabalhos selecionados · Engenharia de software"}
-        </p>
         <h1 className={`mb-6 ${styles.name}`}>
           {dict.hero.name}
           <span className="text-accent">.</span>
