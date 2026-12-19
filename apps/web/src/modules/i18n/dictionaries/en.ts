@@ -205,7 +205,7 @@ export const enDictionary: Dictionary = {
     role: "Senior Full Stack & AI Engineer",
     roleHighlight: "Senior Full Stack & AI Engineer.",
     roleContinuation: "Building distributed systems, payments, and unified commerce in production.",
-    bio: "Explore Luiz Castilho’s work on Pecege’s events platform and Ri Happy’s online store, including technical decisions and the results.",
+    bio: "Explore Luiz Castilho’s work on Pecege’s events platform and on white-label e-commerce with Stefanini’s NIU team.",
     ctaCases: "Explore cases ↓",
     ctaResume: "Download my CV (PDF) ↓",
     ctaAskAi: "Ask AI",

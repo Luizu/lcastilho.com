@@ -39,17 +39,17 @@ const card = (
 
 const studios = {
   "Stefanini LATAM": {
-    headline: ["Store and online commerce", "Comércio físico e online"],
+    headline: ["White-label e-commerce", "E-commerce white-label"],
     // Blog frontmatter translation keys are stable across localized titles and slugs.
     relatedPosts: ["postgres-race-conditions-retry-storms"],
     work: [
       card(
         "dispatch",
-        ["Freight and dispatch", "Frete e despacho"],
+        ["Logistics, from checkout to dispatch", "Logística do checkout ao despacho"],
         ["3 → 1", "3 → 1"],
         [
-          "If a dispatch attempt fails, the store can try again without sending the order twice. I also built a screen so operations can update freight rules without a code release.",
-          "Se o despacho falhar, a loja pode tentar de novo sem enviar o pedido duas vezes. Também fiz uma tela para a operação alterar as regras de frete sem depender de um deploy.",
+          "I built the logistics module from checkout to back office. Checkout split orders across stores based on polygon-defined service areas. Dispatch became a single action that staff could retry without a duplicate shipment.",
+          "Construí o módulo logístico do checkout ao back-office. Os pedidos eram divididos entre lojas conforme as áreas de atendimento, definidas por polígonos. O despacho passou a ser uma ação só, que a loja podia repetir sem duplicar o envio.",
         ],
         ["Manual steps|Single dispatch", "Etapas manuais|Despacho único"],
       ),

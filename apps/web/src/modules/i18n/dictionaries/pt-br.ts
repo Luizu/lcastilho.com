@@ -26,7 +26,7 @@ export const ptBrDictionary: Dictionary = {
     roleHighlight: "Engenheiro Full Stack Sênior & IA.",
     roleContinuation:
       "Projetando sistemas distribuídos, pagamentos e comércio unificado em produção.",
-    bio: "Conheça o trabalho de Luiz Castilho na plataforma de eventos da Pecege e no e-commerce da Ri Happy, com as decisões que tomou e os resultados.",
+    bio: "Conheça o trabalho de Luiz Castilho na plataforma de eventos do Pecege e no e-commerce white-label que desenvolveu no time da NIU, na Stefanini.",
     ctaCases: "Explorar cases ↓",
     ctaResume: "Baixar currículo (PDF) ↓",
     ctaAskAi: "Perguntar à IA",

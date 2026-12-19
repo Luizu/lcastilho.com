@@ -3,7 +3,7 @@ import type { Locale } from "@portfolio/content/client";
 const labels = {
   en: {
     logistics:
-      "Store staff used to take three steps to dispatch an order. Now they can do it in one, and retry without sending a second shipment. They can also update shipping rules themselves.",
+      "I built the logistics module for a white-label e-commerce platform. Checkout split orders across stores based on polygon-defined service areas. Store staff could dispatch in one step and update shipping rules without a release.",
     freight: "Store staff",
     freightLabel: "Who can change shipping rules",
     dispatch: "Manual dispatch steps",
@@ -12,7 +12,7 @@ const labels = {
   },
   "pt-br": {
     logistics:
-      "Antes, a equipe da loja precisava de três etapas para despachar um pedido. Agora basta uma, e dá para tentar de novo sem duplicar o envio. A própria equipe também pode alterar o frete.",
+      "Construí o módulo logístico de um e-commerce white-label. No checkout, os pedidos eram divididos entre lojas com base em áreas de atendimento definidas por polígonos. A operação passou a despachar em uma etapa e a atualizar regras de frete sem deploy.",
     freight: "Equipe da loja",
     freightLabel: "Quem pode alterar as regras de frete",
     dispatch: "Etapas manuais de despacho",

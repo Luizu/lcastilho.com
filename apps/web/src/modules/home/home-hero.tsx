@@ -16,16 +16,16 @@ const opening = {
   en: {
     cue: "A little about my work",
     title: ["Senior Full Stack", "& AI Engineer"],
-    work: "I’ve been writing software for over six years. At Ri Happy, I built the API that calculates shipping costs and the screen store staff use to send out orders.",
+    work: "I’ve worked in software for over six years. On Stefanini’s NIU team, I built the logistics module for a white-label e-commerce platform, from checkout to back office. Checkout split orders across stores based on their polygon-defined service areas.",
     leadership:
       "At Pecege, I led the team behind an events platform. When we moved off Firebase, I designed the PostgreSQL database and helped the team get the new API into production.",
   },
   "pt-br": {
     cue: "Um pouco do meu trabalho",
     title: ["Engenheiro Full Stack", "Sênior & IA"],
-    work: "Trabalho com software há mais de seis anos. Na Ri Happy, fiz a API que calcula o frete e a tela que a equipe da loja usa para despachar pedidos.",
+    work: "Trabalho com software há mais de seis anos. Na Stefanini, no time da NIU, construí o módulo logístico de um e-commerce white-label, do checkout ao back-office. O checkout dividia pedidos entre lojas com base em áreas de atendimento definidas por polígonos.",
     leadership:
-      "Na Pecege, liderei o time da plataforma de eventos. Quando saímos do Firebase, modelei o banco em PostgreSQL e acompanhei a equipe até a nova API entrar no ar.",
+      "No Pecege, liderei o time da plataforma de eventos. Quando saímos do Firebase, modelei o banco em PostgreSQL e acompanhei a equipe até a nova API entrar no ar.",
   },
 } as const;
 
