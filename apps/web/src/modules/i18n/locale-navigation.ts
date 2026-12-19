@@ -8,7 +8,7 @@ export function getLocaleSwitchHref(
 ): string {
   if (alternateHref) return alternateHref;
   const [, currentLocale, ...segments] = pathname.split("/");
-  if (!isLocale(currentLocale)) return `/${targetLocale}`;
+  if (!currentLocale || !isLocale(currentLocale)) return `/${targetLocale}`;
   // A translated detail uses a different slug. If it has no counterpart, show its index.
   const section = segments[0];
   if (segments.length > 1 && (section === "cases" || section === "blog")) {
