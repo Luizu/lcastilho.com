@@ -1,52 +1,74 @@
 import { expect, test } from "@playwright/test";
 
-for (const [locale, title] of [
-  ["en", "From checkout to the store floor"],
-  ["pt-br", "Do checkout à operação da loja"],
+for (const [locale, heading] of [
+  ["en", "Commerce that works on the store floor."],
+  ["pt-br", "Do checkout ao chão de loja."],
 ] as const) {
-  for (const width of [390, 1280]) {
-    test(`career chapters: ${locale}, ${width}px, static and readable`, async ({
-      browser,
-      baseURL,
-    }) => {
-      if (!baseURL) throw new Error("The Playwright project requires baseURL");
+  test(`${locale}: vertical scroll drives the desktop experience rail`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await page.goto(`/${locale}`);
+    const story = page.getByTestId("experience-story").first();
+    await expect(story).toContainText(heading);
+    const runway = story.getByTestId("experience-runway");
+    const rail = story.getByTestId("experience-rail");
+    const card = story.getByTestId("experience-card").last();
+    const readAt = async (fraction: number) => {
+      await runway.evaluate((node, f) => {
+        const { top, height } = node.getBoundingClientRect();
+        window.scrollTo({
+          top: window.scrollY + top + (height - innerHeight) * f,
+          behavior: "instant",
+        });
+      }, fraction);
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      );
+      return rail.evaluate((r) => {
+        const transform = getComputedStyle(r).transform;
+        return {
+          x: transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41,
+          top: r.getBoundingClientRect().top,
+        };
+      });
+    };
+    const start = await readAt(0.03);
+    const middle = await readAt(0.5);
+    const end = await readAt(0.98);
+    expect(middle.x).toBeLessThan(start.x - 150);
+    expect(end.x).toBeLessThan(middle.x - 150);
+    expect(Math.abs(end.top - middle.top)).toBeLessThan(4);
+    await expect(card).toBeInViewport({ ratio: 0.85 });
+    await page.goto(`/${locale}/about`);
+    await expect(page.getByTestId("experience-story")).toHaveCount(2);
+    await expect(page.getByRole("heading", { name: "UniCesumar" })).toBeVisible();
+  });
+
+  test(`${locale}: mobile uses stacked cards and reduced motion remains readable`, async ({
+    browser,
+    baseURL,
+  }) => {
+    if (!baseURL) throw new Error("Playwright base URL is required");
+    for (const reduced of [false, true]) {
       const page = await browser.newPage({
         baseURL,
-        viewport: { width, height: 844 },
-        javaScriptEnabled: false,
-        reducedMotion: "reduce",
+        viewport: { width: 390, height: 844 },
+        javaScriptEnabled: !reduced,
+        reducedMotion: reduced ? "reduce" : "no-preference",
       });
       await page.goto(`/${locale}#experience`);
       const section = page.locator("#experience");
-      const chapters = section.getByRole("article");
-      await expect(chapters).toHaveCount(2);
-      await expect(chapters.first().getByRole("heading", { name: title })).toBeVisible();
-      await expect(chapters.first()).toContainText("155 ms");
-      await expect(chapters.first()).toContainText("39 ms");
-      await expect(chapters.nth(1)).toContainText("+40%");
-      await expect(section.getByRole("listitem")).toHaveCount(3);
+      const cards = page.getByTestId("experience-story").first().getByTestId("experience-card");
+      await expect(cards).toHaveCount(4);
+      await expect(cards.first()).toContainText("3 → 1");
+      await expect(cards.nth(1)).toContainText("155 → 39 ms");
+      await expect(cards.first()).toHaveCSS("animation-name", reduced ? "none" : /settle/);
+      await cards.last().scrollIntoViewIfNeeded();
+      await expect(cards.last()).toBeInViewport({ ratio: 0.8 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        390,
+      );
       await expect(section.locator('a[href$=".pdf"]')).toHaveCount(2);
-      await expect(section.locator(`a[href="/${locale}/about"]`)).toHaveCount(1);
-      // Sample both boxes in the same frame: a native anchor may still be scrolling.
-      const geometry = await chapters.first().evaluate((article) => {
-        const meta = article.querySelector("header")?.getBoundingClientRect();
-        const story = article.querySelector("h4")?.getBoundingClientRect();
-        if (!meta || !story) throw new Error("Missing chapter layout");
-        return { horizontalGap: story.left - meta.right, verticalGap: story.top - meta.bottom };
-      });
-      if (width < 768) expect(geometry.verticalGap).toBeGreaterThanOrEqual(0);
-      else expect(geometry.horizontalGap).toBeGreaterThanOrEqual(0);
-      const box = await section.boundingBox();
-      expect(box?.width).toBeLessThanOrEqual(width);
-      const ink = section.locator("figure i").last();
-      await expect(ink).toHaveCSS("animation-name", "none");
-      await page.goto(`/${locale}/about#experience`);
-      await expect(section.getByRole("article")).toHaveCount(2);
-      await expect(section.getByRole("heading", { name: title })).toBeVisible();
-      await section.locator("summary").first().click();
-      await expect(section.locator("details[open]").first()).toContainText("TypeScript");
-      await expect(page.getByRole("heading", { name: "UniCesumar" })).toBeVisible();
       await page.close();
-    });
-  }
+    }
+  });
 }
