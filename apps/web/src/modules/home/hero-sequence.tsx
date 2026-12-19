@@ -5,8 +5,8 @@ import styles from "./home-hero.module.css";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
-const ease = (n: number) => {
-  const x = clamp(n);
+const phase = (progress: number, start: number, end: number) => {
+  const x = clamp((progress - start) / (end - start));
   return x * x * (3 - 2 * x);
 };
 
@@ -41,20 +41,22 @@ export function HeroSequence({
       const start = Number.parseFloat(getComputedStyle(stage).top) || 0;
       const travel = Math.max(1, outer.offsetHeight - stage.offsetHeight);
       const current = Math.round(
-        clamp((start - outer.getBoundingClientRect().top) / travel) * 1000,
+        clamp((start - outer.getBoundingClientRect().top) / travel) * 10_000,
       );
       if (current === last) return;
       last = current;
-      const progress = current / 1000;
-      outer.style.setProperty("--syntax-away", String(ease((progress - 0.045) / 0.285)));
-      outer.style.setProperty("--name-away", String(ease((progress - 0.33) / 0.41)));
-      outer.style.setProperty("--role-in", String(ease((progress - 0.38) / 0.47)));
+      const progress = current / 10_000;
+      outer.style.setProperty("--syntax-away", String(phase(progress, 0.035, 0.3)));
+      // Give the plain name a beat of its own without holding a completely static frame.
+      outer.style.setProperty("--name-settle", String(phase(progress, 0.25, 0.43)));
+      outer.style.setProperty("--name-away", String(phase(progress, 0.37, 0.66)));
+      outer.style.setProperty("--role-in", String(phase(progress, 0.49, 0.91)));
       outer.dataset.scene =
         progress < 0.12
           ? "component"
           : progress < 0.4
             ? "name"
-            : progress < 0.87
+            : progress < 0.91
               ? "handoff"
               : "role";
     };
@@ -74,7 +76,7 @@ export function HeroSequence({
         return;
       }
       delete outer.dataset.scene;
-      for (const prop of ["--syntax-away", "--name-away", "--role-in"]) {
+      for (const prop of ["--syntax-away", "--name-settle", "--name-away", "--role-in"]) {
         outer.style.removeProperty(prop);
       }
     };

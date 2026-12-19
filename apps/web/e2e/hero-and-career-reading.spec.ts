@@ -79,6 +79,30 @@ test("the component name becomes plain text, then hands off to the role during n
     .toBeLessThan(35);
 });
 
+test("the scroll runway is longer on desktop and moderately longer on mobile", async ({ page }) => {
+  for (const [width, height, min, max] of [
+    [1440, 900, 1.45, 1.65],
+    [390, 844, 1.25, 1.4],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/pt-br");
+    const sequence = page.getByTestId("hero-sequence");
+    await expect(sequence).toHaveAttribute("data-enhanced", "");
+    const ratio = await sequence.evaluate((outer) => {
+      const stage = outer.querySelector('[data-testid="hero-stage"]');
+      if (!stage) throw new Error("Opening stage not found");
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const previousRunway = Math.max(19 * rem, Math.min(0.71 * innerHeight, 39 * rem));
+      return (
+        (outer.getBoundingClientRect().height - stage.getBoundingClientRect().height) /
+        previousRunway
+      );
+    });
+    expect(ratio).toBeGreaterThanOrEqual(min);
+    expect(ratio).toBeLessThanOrEqual(max);
+  }
+});
+
 test("role and name stay in sequence at 390px without motion or JavaScript", async ({
   browser,
   baseURL,
