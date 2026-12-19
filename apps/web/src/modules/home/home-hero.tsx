@@ -2,8 +2,11 @@ import type { Locale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import Link from "next/link";
 import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
+import { PortfolioDiagram } from "@/modules/career/portfolio-diagram";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
+
+import styles from "./home-hero.module.css";
 
 export interface HomeHeroProps {
   readonly locale: Locale;
@@ -15,18 +18,15 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
   const alternateResumeHref = getResumePdfPath(locale === "en" ? "pt-br" : "en");
 
   return (
-    <section className="relative overflow-hidden pt-16 pb-16 sm:pt-20 sm:pb-20">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-48 -right-28 h-[720px] w-[720px]"
-        style={{
-          background: "radial-gradient(circle, var(--color-accent-muted) 0%, transparent 64%)",
-          opacity: 0.45,
-        }}
-      />
-
-      <Container className="relative">
-        <h1 className="mb-4 text-[clamp(3rem,6.6vw,5.25rem)] leading-[0.98] font-bold tracking-[-0.04em] text-ink-primary">
+    <section className={styles.hero}>
+      <Container className={styles.canvas ?? ""}>
+        <PortfolioDiagram className={styles.signature} name="history" />
+        <p className={styles.eyebrow}>
+          {locale === "en"
+            ? "Selected work · Software engineering"
+            : "Trabalhos selecionados · Engenharia de software"}
+        </p>
+        <h1 className={`mb-6 ${styles.name}`}>
           {dict.hero.name}
           <span className="text-accent">.</span>
         </h1>
@@ -69,7 +69,7 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
           </Link>
         </div>
 
-        <div className="mb-14 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-tertiary">
+        <div className="mb-9 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-tertiary">
           <span>{dict.hero.locationLine}</span>
           <span aria-hidden="true">·</span>
           <a
