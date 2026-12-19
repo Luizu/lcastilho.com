@@ -164,7 +164,10 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
 
           <aside className={styles.readingRail}>
             {headings.length > 0 ? (
-              <TableOfContents headings={headings} title={locale === "en" ? "In this case" : "Neste case"} />
+              <TableOfContents
+                headings={headings}
+                title={locale === "en" ? "In this case" : "Neste case"}
+              />
             ) : null}
 
             <div className="space-y-3 border-t border-line-subtle pt-4">
