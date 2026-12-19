@@ -1,6 +1,6 @@
 "use client";
 
-import { isLocale, type Locale, type SearchRecord } from "@portfolio/content/client";
+import type { Locale, SearchRecord } from "@portfolio/content/client";
 import { applyTheme, readCurrentTheme, resolveNextTheme } from "@portfolio/design-system";
 import { Search, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -8,8 +8,9 @@ import type React from "react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { dispatchOpenAssistant } from "@/modules/assistant/events";
-import { getAlternateLocale, LOCALE_COOKIE_NAME } from "@/modules/i18n";
+import { getAlternateLocale } from "@/modules/i18n";
 import { useLocaleAlternateHref } from "@/modules/i18n/locale-alternate-context";
+import { getLocaleSwitchHref, navigateToLocale } from "@/modules/i18n/locale-navigation";
 import {
   buildCommandItems,
   CANONICAL_EMAIL,
@@ -193,19 +194,6 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
 
   useEffect(() => clearCloseTimer, [clearCloseTimer]);
 
-  const resolveAlternateLocaleHref = useCallback((): string => {
-    if (contextAlternateHref) {
-      return contextAlternateHref;
-    }
-    const targetLocale = getAlternateLocale(locale);
-    const segments = pathname.split("/").filter(Boolean);
-    if (segments[0] && isLocale(segments[0])) {
-      segments[0] = targetLocale;
-      return `/${segments.join("/")}`;
-    }
-    return `/${targetLocale}`;
-  }, [contextAlternateHref, locale, pathname]);
-
   const executeQuickAction = useCallback(
     async (actionId: QuickActionId) => {
       switch (actionId) {
@@ -222,10 +210,12 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
         }
         case "toggle-locale": {
           const targetLocale = getAlternateLocale(locale);
-          // biome-ignore lint/suspicious/noDocumentCookie: lightweight first-party locale preference cookie
-          document.cookie = `${LOCALE_COOKIE_NAME}=${targetLocale}; path=/; max-age=31536000; samesite=lax`;
           closePalette();
-          window.location.assign(resolveAlternateLocaleHref());
+          navigateToLocale(
+            getLocaleSwitchHref(pathname, targetLocale, contextAlternateHref),
+            targetLocale,
+            router.push,
+          );
           return;
         }
         case "copy-email": {
@@ -255,7 +245,7 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
         }
       }
     },
-    [clearCloseTimer, closePalette, copy.emailCopied, locale, resolveAlternateLocaleHref, router],
+    [clearCloseTimer, closePalette, copy.emailCopied, locale, contextAlternateHref, pathname, router],
   );
 
   const executeItem = useCallback(
