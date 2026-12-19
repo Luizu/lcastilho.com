@@ -51,12 +51,12 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Nov 2025 – Present",
           location: "Remote · Brazil",
           summary:
-            "Building unified commerce, multi-provider payments, POS concurrency fixes, and AI product discovery across six TypeScript/Node.js/Next.js repositories.",
+            "I built the logistics module for a retail platform that connects online sales with physical stores. I also worked on payment integrations and product search.",
           highlights: [
-            "Unified ~349,000 in-store orders with online history across 3 services using cursor pagination and per-service fallbacks.",
-            "Cut POS receipt print latency from 155ms to 39ms (-75%), stopped a ~500-request ePay retry storm, and eliminated ~40 daily production race errors.",
-            "Reduced CI runtime by 66% across 12,553 tests using SWC and parallel isolated databases.",
-            "Built Fastify + OpenSearch AI product discovery with deterministic structured filters and per-tenant spend caps.",
+            "Added about 349,000 in-store orders to the online order history by connecting three services.",
+            "Cut receipt printing latency from 155 ms to 39 ms. Fixed payment race conditions that had caused about 40 production errors a day, and stopped repeated calls to ePay.",
+            "Cut CI time by 66% across 12,553 tests by switching to SWC and running suites in parallel with separate databases.",
+            "Built a product search that uses AI to turn a shopper’s query into OpenSearch filters, with a spending cap for each retailer.",
           ],
           stack: ["TypeScript", "Fastify 5", "Next.js 15", "PostgreSQL", "Redis", "OpenSearch"],
         },
@@ -67,11 +67,11 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Jul 2022 – Oct 2025",
           location: "Remote · Brazil",
           summary:
-            "Led an engineering team modernizing core academic and student-portal backends from Firebase to NestJS and PostgreSQL.",
+            "I led the engineering team on an events platform and took its migration from Firebase to NestJS and PostgreSQL into production in three months.",
           highlights: [
-            "Improved query performance by 40% via normalized relational modeling and targeted composite indexes.",
-            "Executed incremental zero-downtime strangler migration with dual-read verification.",
-            "Owned architecture reviews, code quality standards, and CI reliability for the squad.",
+            "Designed the relational schema and added composite indexes. Query performance improved by 40%.",
+            "Moved the API in stages, comparing results from both systems before switching over.",
+            "Mentored developers and worked with product to decide what the team would deliver first.",
           ],
           stack: ["NestJS", "PostgreSQL", "TypeScript", "Docker", "AWS"],
         },
@@ -81,11 +81,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           role: "Software Engineer (Contract)",
           period: "Apr 2023 – Aug 2025",
           location: "Remote · Malta",
-          summary:
-            "Built and maintained high-reliability acquisition, affiliate attribution, and trading platform web services.",
+          summary: "I built an affiliate system and integrated services for a trading platform.",
           highlights: [
-            "Built an affiliate attribution system from scratch using Node.js, TypeScript, and MongoDB.",
-            "Reduced production defects by 15% through stricter TypeScript contracts and automated regression tests.",
+            "Built the system that linked referrals to affiliates using Node.js, TypeScript, and MongoDB.",
+            "The team received 15% fewer bug reports after I refactored older modules and added regression tests.",
           ],
           stack: ["TypeScript", "Node.js", "Next.js", "PostgreSQL", "Redis"],
         },
@@ -97,10 +96,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Feb 2022 – Jan 2023",
           location: "Remote · Brazil",
           summary:
-            "Decomposed legacy Ruby on Rails services into Node.js microservices backed by real-time CDC pipelines.",
+            "I helped migrate the loyalty platform from a Rails monolith to Node.js services.",
           highlights: [
-            "Implemented PostgreSQL-to-MongoDB real-time synchronization using Debezium and Apache Kafka.",
-            "Built idempotent event projections resistant to out-of-order replays.",
+            "Used Debezium and Kafka to keep MongoDB in sync with changes in PostgreSQL.",
+            "Designed event consumers to handle repeated and out-of-order updates.",
           ],
           stack: ["Node.js", "Apache Kafka", "Debezium CDC", "PostgreSQL", "MongoDB"],
         },
@@ -111,9 +110,9 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Apr 2021 – Jul 2022",
           location: "Remote · Brazil",
           summary:
-            "Developed consumer web and backend features for a food-tech platform serving 50,000+ active users.",
+            "I built APIs and apps for a delivery platform with more than 50,000 active users.",
           highlights: [
-            "Delivered Node.js APIs and React frontends handling high-frequency menu, order, and delivery updates.",
+            "Built Node.js APIs and worked on the web, mobile, and desktop apps for menus, orders, and delivery tracking.",
           ],
           stack: ["Node.js", "React", "TypeScript", "PostgreSQL"],
         },
@@ -129,12 +128,12 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Nov 2025 – Atual",
           location: "Remoto · Brasil",
           summary:
-            "Atuação em comércio unificado, pagamentos multi-provedor, concorrência no PDV e busca com IA em seis repositórios TypeScript/Node.js/Next.js.",
+            "Criei o módulo de logística de uma plataforma que conecta as vendas online às lojas físicas. Também trabalhei nas integrações de pagamento e na busca de produtos.",
           highlights: [
-            "Unifiquei ~349 mil pedidos físicos ao histórico online entre 3 serviços usando paginação por cursor e fallback por fonte.",
-            "Reduzi a latência de impressão no PDV de 155ms para 39ms (-75%), encerrei tempestade de ~500 retries na ePay e zerei ~40 erros diários de race.",
-            "Cortei 66% do tempo de CI em 12.553 testes com SWC e bancos paralelos isolados.",
-            "Construí busca de descoberta com IA em Fastify + OpenSearch usando filtros determinísticos e teto de custo por tenant.",
+            "Integrei três serviços para incluir cerca de 349 mil pedidos feitos em loja no histórico online.",
+            "Reduzi a latência de impressão no caixa de 155 ms para 39 ms. Corrigi problemas de concorrência nos pagamentos que causavam cerca de 40 erros por dia e parei as chamadas repetidas à ePay.",
+            "Cortei 66% do tempo de CI dos 12.553 testes: troquei o compilador pelo SWC e rodei as suítes em paralelo, com bancos separados.",
+            "Criei uma busca de produtos que usa IA para transformar o texto do cliente em filtros no OpenSearch, com limite de custo por varejista.",
           ],
           stack: ["TypeScript", "Fastify 5", "Next.js 15", "PostgreSQL", "Redis", "OpenSearch"],
         },
@@ -145,11 +144,11 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Jul 2022 – Out 2025",
           location: "Remoto · Brasil",
           summary:
-            "Liderei uma equipe de engenharia na modernização dos backends acadêmicos de Firebase para NestJS e PostgreSQL.",
+            "Liderei o time de engenharia da plataforma de eventos. A migração do Firebase para NestJS e PostgreSQL entrou no ar em três meses.",
           highlights: [
-            "Ganho de 40% na performance de queries com modelagem relacional normalizada e índices compostos.",
-            "Migração incremental sem downtime no padrão strangler com scripts de validação em leitura dupla.",
-            "Responsável por revisões arquiteturais, padrões de código e estabilidade de CI do squad.",
+            "Modelei o banco relacional e adicionei índices compostos. O desempenho das consultas melhorou 40%.",
+            "Migrei a API em etapas e comparei as respostas dos dois sistemas antes de concluir a troca.",
+            "Orientei os desenvolvedores e defini com o time de produto o que entregar primeiro.",
           ],
           stack: ["NestJS", "PostgreSQL", "TypeScript", "Docker", "AWS"],
         },
@@ -160,10 +159,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Abr 2023 – Ago 2025",
           location: "Remoto · Malta",
           summary:
-            "Desenvolvimento de sistemas web de alta confiabilidade para aquisição, atribuição de afiliados e plataforma de trading.",
+            "Criei um sistema de afiliados e integrei serviços para uma plataforma de trading.",
           highlights: [
-            "Construí um sistema de atribuição de afiliados do zero com Node.js, TypeScript e MongoDB.",
-            "Reduzi bugs em produção em 15% com contratos TypeScript mais rígidos e testes automatizados de regressão.",
+            "Criei em Node.js, TypeScript e MongoDB o sistema que vinculava as indicações aos afiliados.",
+            "O time recebeu 15% menos relatos de bugs depois que refatorei módulos antigos e adicionei testes de regressão.",
           ],
           stack: ["TypeScript", "Node.js", "Next.js", "PostgreSQL", "Redis"],
         },
@@ -175,10 +174,10 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Fev 2022 – Jan 2023",
           location: "Remoto · Brasil",
           summary:
-            "Decomposição de serviços legados em Ruby on Rails para microsserviços Node.js com pipelines CDC em tempo real.",
+            "Ajudei a migrar a plataforma de fidelidade do monólito Rails para serviços em Node.js.",
           highlights: [
-            "Implementei sincronização PostgreSQL → MongoDB em tempo real usando Debezium e Apache Kafka.",
-            "Projetei consumidores idempotentes resilientes a replays fora de ordem.",
+            "Usei Debezium e Kafka para manter o MongoDB em dia com as alterações do PostgreSQL.",
+            "Projetei os consumidores para lidar com eventos repetidos ou que chegavam fora de ordem.",
           ],
           stack: ["Node.js", "Apache Kafka", "Debezium CDC", "PostgreSQL", "MongoDB"],
         },
@@ -189,9 +188,9 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
           period: "Abr 2021 – Jul 2022",
           location: "Remoto · Brasil",
           summary:
-            "Desenvolvimento de APIs e interfaces web para plataforma de food-tech com mais de 50 mil usuários ativos.",
+            "Desenvolvi APIs e aplicativos para uma plataforma de delivery com mais de 50 mil usuários ativos.",
           highlights: [
-            "Entreguei APIs Node.js e frontends React para cardápios, pedidos e acompanhamento de entrega.",
+            "Fiz APIs em Node.js e trabalhei nos apps web, mobile e desktop para cardápios, pedidos e acompanhamento das entregas.",
           ],
           stack: ["Node.js", "React", "TypeScript", "PostgreSQL"],
         },

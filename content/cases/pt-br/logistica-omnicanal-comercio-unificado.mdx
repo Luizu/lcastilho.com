@@ -4,7 +4,7 @@ translationKey: omnichannel-logistics
 locale: pt-br
 index: "01"
 title: Logística Omnicanal e Comércio Unificado
-summary: Construí regras de frete sem deploy, checkout dividido, histórico paginado por cursor para 349 mil pedidos físicos e online, e cortei 66% do tempo de CI em 12.553 testes.
+summary: O time de operações passou a atualizar fretes sem deploy e a despachar pedidos em uma etapa. Também levei 349 mil compras de loja para o histórico online.
 company: Stefanini LATAM · NIU / Ri Happy
 role: Engenheiro de Software Sênior
 period: Nov 2025 – Atual
@@ -31,19 +31,19 @@ stack:
 
 ## Problema e Restrições
 
-A operação de varejo rodava em seis repositórios e três serviços distintos: pedidos de e-commerce, API de expedição em loja e um acervo legado de PDV com cerca de 349 mil compras presenciais. O time de operações não conseguia alterar tabelas regionais de frete, zonas de entrega ou regras de retirada em loja sem abrir chamado para a engenharia e esperar janela de deploy.
+O e-commerce, a expedição das lojas e o histórico do PDV rodavam em três serviços, distribuídos em seis repositórios. Para mudar uma tabela de frete, uma zona de entrega ou uma regra de retirada, a operação precisava abrir um chamado e esperar um deploy.
 
-Na expedição, despachar um pedido exigia três cliques manuais em duas telas diferentes. Qualquer oscilação de rede ou clique duplo gerava etiquetas duplicadas na transportadora e deixava os webhooks fora de sincronia.
+Na expedição, a loja passava por três etapas em duas telas. Se alguém clicasse duas vezes ou repetisse uma tentativa após uma falha de rede, a transportadora podia gerar duas etiquetas para o mesmo pedido.
 
 ## Arquitetura e Trade-offs
 
 ### Políticas de Frete Sem Deploy e Importação XLSX
 
-Projetei um painel de back-office onde a operação sobe planilhas XLSX versionadas de frete. Cada upload valida faixas de CEP, peso e prazos de SLA antes de ativar o novo snapshot no PostgreSQL. A cotação na página do produto, o checkout dividido e a retirada em loja sensível a estoque leem o mesmo snapshot versionado, eliminando divergências entre o frete simulado e o cobrado no fechamento.
+Criei um painel para a operação importar planilhas XLSX de frete. O sistema valida as faixas de CEP e peso e os prazos antes de ativar uma nova versão no PostgreSQL. A vitrine, o checkout que divide pedidos e a retirada em loja consultam a mesma versão. Assim, a regra usada para dar a primeira estimativa é a mesma usada para fechar o pedido.
 
 ### Expedição Idempotente em Ação Única
 
-Consolidamos o fluxo manual de três etapas em um único comando idempotente indexado por `(tenant_id, order_id, dispatch_attempt_version)`. Os webhooks das transportadoras aplicam transições de estado monotônicas, garantindo que entregas fora de ordem ou retentativas nunca revertam um pedido já expedido.
+Troquei as três etapas por uma ação que pode ser repetida sem despachar o pedido de novo. A chave identifica a loja, o pedido e a tentativa de envio. Se a transportadora mandar notificações fora de ordem, uma atualização atrasada não faz um pedido expedido voltar para pendente.
 
 ```ts
 export async function dispatchOrder(
@@ -83,15 +83,15 @@ export async function dispatchOrder(
 
 ### Histórico Unificado com Paginação por Cursor
 
-Unir ~349 mil pedidos de lojas físicas ao histórico online em três serviços quebrava paginação por `OFFSET` e causava timeout quando alguma integração de loja degradava. Implementei paginação por cursor composto `(created_at, source_service, external_id)` com timeout estrito por fonte. Se um serviço secundário oscila, o agregador entrega os pedidos disponíveis com indicador parcial em vez de derrubar a tela do cliente.
+Os pedidos da loja física e os do site vinham de três serviços. A paginação por `OFFSET` não funcionava bem para juntar os dois históricos. Usei um cursor com a data, o serviço de origem e o identificador do pedido. Se uma fonte demora demais, o histórico mostra os pedidos disponíveis e avisa que a lista está incompleta.
 
 ### Redução de 66% no Tempo de CI
 
-Nos seis repositórios, 12.553 testes rodavam de forma serial com `ts-node` compartilhando um único banco, empurrando o pipeline para mais de 30 minutos. Troquei a transpilação para SWC e paralelizei as suítes de integração em bancos efêmeros isolados por worker. O tempo de CI caiu 66% mantendo a mesma cobertura de asserções.
+Os 12.553 testes rodavam em série e compartilhavam um banco. Passei a usar SWC e a rodar as suítes de integração em paralelo, com um banco isolado para cada worker. O CI passou a levar 66% menos tempo, com os mesmos testes.
 
 ## Resultados
 
-- **349.000** pedidos de lojas físicas unificados ao histórico online em 3 serviços com fallback gracioso.
-- **3 → 1** redução no fluxo de expedição com execução idempotente rastreada por webhooks.
-- **-66%** no tempo de CI rodando **12.553** testes automatizados via SWC e bancos paralelos isolados.
-- Atualizações de tabelas de frete e zonas de entrega operadas sem deploy de engenharia.
+- **349.000** compras de lojas físicas passaram a aparecer no histórico online, com dados vindos de três serviços.
+- **3 → 1** etapas manuais de expedição, com retentativas que não geram um segundo envio.
+- **-66%** no tempo de CI da suíte de **12.553** testes.
+- O time de operações atualiza tabelas de frete e zonas de entrega sem esperar deploy.
