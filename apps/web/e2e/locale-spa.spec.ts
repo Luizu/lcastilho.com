@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("keeps the same document, locale, theme and history when switching languages", async ({ page }) => {
+test("keeps the same document, locale, theme and history when switching languages", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en?from=test#experience");
   const root = page.locator("html");
@@ -31,19 +33,27 @@ test("keeps the same document, locale, theme and history when switching language
   await expect(root).toHaveAttribute("data-spa-sentinel", "original-document");
 });
 
-test("opens the translated case slug and can switch back via the in-content link", async ({ page }) => {
+test("opens the translated case slug and can switch back via the in-content link", async ({
+  page,
+}) => {
   await page.goto("/en/cases/omnichannel-logistics-unified-commerce");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Omnichannel Logistics");
   await page.evaluate(() => {
     document.documentElement.dataset.spaSentinel = "original-document";
   });
   const switcher = page.getByTestId("locale-switcher");
-  await expect(switcher).toHaveAttribute("href", "/pt-br/cases/logistica-omnicanal-comercio-unificado");
+  await expect(switcher).toHaveAttribute(
+    "href",
+    "/pt-br/cases/logistica-omnicanal-comercio-unificado",
+  );
   await switcher.click();
   await expect(page).toHaveURL(/\/pt-br\/cases\/logistica-omnicanal-comercio-unificado$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Logística Omnicanal");
 
-  await page.locator("main").getByRole("link", { name: /Read this case in English|Ler este case em Inglês/i }).click();
+  await page
+    .locator("main")
+    .getByRole("link", { name: /Read this case in English|Ler este case em Inglês/i })
+    .click();
   await expect(page).toHaveURL(/\/en\/cases\/omnichannel-logistics-unified-commerce$/);
   await expect(page.locator("html")).toHaveAttribute("data-spa-sentinel", "original-document");
 });
