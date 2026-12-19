@@ -16,6 +16,8 @@
       animation-timeline: scroll(root block);
       animation-range: 0px 240px;
     }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
     .navFrame {
       animation: gather 1ms linear both;
       animation-timeline: scroll(root block);
