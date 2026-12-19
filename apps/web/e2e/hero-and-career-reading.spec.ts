@@ -1,43 +1,79 @@
 import { expect, test } from "@playwright/test";
 
-test("the centered name precedes the narrative and the two lines reveal in scroll order", async ({
+test("the component name becomes plain text, then hands off to the role during native scroll", async ({
   page,
 }) => {
   const viewport = { width: 1440, height: 900 };
   await page.setViewportSize(viewport);
   await page.goto("/pt-br");
-  const stage = page.getByTestId("hero-name-stage");
-  const name = stage.getByRole("heading", { name: "Luiz Castilho." });
+  const sequence = page.getByTestId("hero-sequence");
+  const stage = page.getByTestId("hero-stage");
+  const name = page.getByRole("heading", { name: "Luiz Castilho", exact: true });
+  const role = page.getByRole("heading", {
+    name: "Engenheiro Full Stack Sênior & IA",
+    exact: true,
+  });
+  await expect(sequence).toHaveAttribute("data-scene", "component");
   await expect(name).toBeInViewport();
+  await expect(name).toContainText("<LuizCastilho />");
   const box = await name.boundingBox();
   if (!box) throw new Error("Missing opening name");
   expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(3);
-  expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(95);
   await expect(page.getByTestId("hero-narrative")).not.toBeInViewport();
   await expect(page.getByTestId("hero-kpi-band")).not.toBeInViewport();
-  await expect(page.getByTestId("hero-dispatch")).toHaveCount(0);
 
-  const title = page.getByTestId("hero-narrative").getByRole("heading", { level: 2 });
-  const move = async (ratio: number) =>
-    title.evaluate(async (el, ratio) => {
-      window.scrollTo({
-        top: window.scrollY + el.getBoundingClientRect().top - innerHeight * ratio,
+  const sample = (progress: number) =>
+    sequence.evaluate(async (outer, progress) => {
+      const frame = outer.querySelector<HTMLElement>('[data-testid="hero-stage"]');
+      const bracket = outer.querySelector<HTMLElement>('[data-testid="hero-bracket"]');
+      const gap = outer.querySelector<HTMLElement>('[data-testid="hero-name-gap"]');
+      const name = outer.querySelector<HTMLElement>('[data-testid="hero-name-stage"]');
+      const role = outer.querySelector<HTMLElement>('[data-testid="hero-role-stage"]');
+      if (!frame || !bracket || !role || !gap || !name) throw new Error("Missing opening pieces");
+      const top = Number.parseFloat(getComputedStyle(frame).top);
+      scrollTo({
+        top:
+          scrollY +
+          outer.getBoundingClientRect().top -
+          top +
+          progress * (outer.offsetHeight - frame.offsetHeight),
         behavior: "instant",
       });
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      return Array.from(el.querySelectorAll("span"), (node) =>
-        Number(getComputedStyle(node).opacity),
-      );
-    }, ratio);
-  const [leading, following] = await move(0.69);
-  expect(leading).toBeGreaterThan(following ?? 1);
-  const settled = await move(0.12);
-  expect(settled).toEqual([1, 1]);
+      return {
+        bracket: Number(getComputedStyle(bracket).opacity),
+        gap: gap.getBoundingClientRect().width,
+        role: Number(getComputedStyle(role).opacity),
+        roleY: role.getBoundingClientRect().top,
+        name: Number(getComputedStyle(name).opacity),
+        frameY: frame.getBoundingClientRect().top,
+      };
+    }, progress);
+  const start = await sample(0);
+  const middle = await sample(0.35);
+  const blend = await sample(0.6);
+  const end = await sample(0.96);
+  expect(start.bracket).toBe(1);
+  expect(middle.bracket).toBeLessThan(0.02);
+  expect(middle.gap).toBeGreaterThan(12);
+  expect(middle.name).toBeGreaterThan(0.9);
+  expect(blend.role).toBeGreaterThan(0);
+  expect(blend.role).toBeLessThan(1);
+  expect(end.role).toBe(1);
+  expect(end.name).toBe(0);
+  expect(blend.roleY - end.roleY).toBeGreaterThan(20);
+  expect(Math.abs(end.frameY - middle.frameY)).toBeLessThan(2);
+  await expect(role).toBeInViewport();
+  expect((await sample(0.1)).role).toBe(0);
+  await expect(stage.getByRole("link", { name: "Um pouco do meu trabalho" })).toBeVisible();
+  await stage.getByRole("link", { name: "Um pouco do meu trabalho" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#intro$/);
   await page.getByRole("link", { name: "Explorar cases ↓" }).click();
   await expect(page).toHaveURL(/#cases$/);
 });
 
-test("at 390px the first screen is the centered name and the story is readable without motion or JS", async ({
+test("role and name stay in sequence at 390px without motion or JavaScript", async ({
   browser,
   baseURL,
 }) => {
@@ -50,20 +86,18 @@ test("at 390px the first screen is the centered name and the story is readable w
   });
   await page.goto("/en");
   const stage = page.getByTestId("hero-name-stage");
-  const name = stage.getByRole("heading", { name: "Luiz Castilho." });
+  const sequence = page.getByTestId("hero-sequence");
+  const name = stage.getByRole("heading", { name: "Luiz Castilho", exact: true });
   const box = await name.boundingBox();
   if (!box) throw new Error("Missing opening name");
   expect(Math.abs(box.x + box.width / 2 - 195)).toBeLessThan(3);
-  expect(Math.abs(box.y + box.height / 2 - 422)).toBeLessThan(83);
+  await expect(sequence).not.toHaveAttribute("data-enhanced", "");
   await expect(page.getByTestId("hero-narrative")).not.toBeInViewport();
-  await expect(page.getByTestId("hero-kpi-band")).not.toBeInViewport();
   await stage.getByRole("link", { name: "A little about my work" }).click();
   await expect(page).toHaveURL(/#intro$/);
-  const title = page
-    .getByTestId("hero-narrative")
-    .getByRole("heading", { name: "From payment to dispatch." });
-  await expect(title).toBeVisible();
-  expect(await title.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
+  const role = page.getByRole("heading", { name: "Senior Full Stack & AI Engineer", exact: true });
+  await expect(role).toBeVisible();
+  expect(await role.evaluate((node) => node.getAnimations({ subtree: true }).length)).toBe(0);
   await expect(page.getByTestId("hero-resume-cta")).toHaveAttribute("href", /\.pdf$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.close();

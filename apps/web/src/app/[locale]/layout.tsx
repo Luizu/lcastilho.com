@@ -2,7 +2,6 @@ import { isLocale, LOCALES } from "@portfolio/content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { AssistantDrawer } from "@/modules/assistant/assistant-drawer";
 import { getCaseStudies } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
 import { LocaleAlternateProvider } from "@/modules/i18n/locale-alternate-context";
@@ -72,11 +71,6 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
   const dict = getDictionary(locale);
   const cases = getCaseStudies(locale);
-  const caseLinks = cases.map((item) => ({
-    index: item.frontmatter.index,
-    title: item.frontmatter.title,
-    slug: item.frontmatter.slug,
-  }));
   const personJsonLd = buildPersonJsonLd(getSiteUrl());
 
   return (
@@ -86,7 +80,6 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <SiteHeader locale={locale} dict={dict} />
       <RouteScene>{children}</RouteScene>
       <SiteFooter locale={locale} dict={dict} cases={cases} />
-      <AssistantDrawer locale={locale} caseLinks={caseLinks} />
     </LocaleAlternateProvider>
   );
 }

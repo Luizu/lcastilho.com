@@ -5,7 +5,6 @@ import { Container } from "@portfolio/design-system";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { dispatchOpenAssistant } from "@/modules/assistant/events";
 import type { Dictionary } from "@/modules/i18n";
 
 export interface MobileNavMenuProps {
@@ -118,16 +117,6 @@ export function MobileNavMenu({ locale, dict, resumeHref }: MobileNavMenuProps) 
             </nav>
 
             <div className="mt-2 flex flex-col gap-2 border-t border-line-faint pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  closeMenu();
-                  dispatchOpenAssistant();
-                }}
-                className="inline-flex h-10 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-surface px-3 font-mono text-xs font-medium text-ink-primary transition-colors duration-150 hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-              >
-                {dict.nav.consoleShort}
-              </button>
               <a
                 href={resumeHref}
                 target="_blank"

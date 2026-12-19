@@ -1,7 +1,6 @@
 import type { CaseStudyDocument, Locale } from "@portfolio/content";
 import { BrandLogo, Container } from "@portfolio/design-system";
 import Link from "next/link";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 
@@ -178,13 +177,6 @@ export function SiteFooter({ locale, dict, cases }: SiteFooterProps) {
                 >
                   {dict.nav.cvShort}
                 </a>
-              </li>
-              <li className="pt-1">
-                <AssistantTriggerButton
-                  label={dict.assistantTriggerLabel}
-                  testId="footer-assistant-trigger"
-                  className="text-left font-mono text-xs text-accent transition-colors duration-150 hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-                />
               </li>
             </ul>
           </div>

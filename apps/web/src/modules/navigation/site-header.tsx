@@ -2,7 +2,6 @@ import type { Locale, SearchRecord } from "@portfolio/content/client";
 import rawSearchIndex from "@portfolio/content/generated/search-index.json";
 import { BrandLogo, Container, ThemeToggle } from "@portfolio/design-system";
 import Link from "next/link";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 import { LocaleSwitcher } from "@/modules/i18n/locale-switcher";
@@ -38,11 +37,6 @@ export function SiteHeader({ locale, dict }: SiteHeaderProps) {
         <DesktopNavLinks locale={locale} nav={dict.nav} />
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-          <AssistantTriggerButton
-            label={dict.nav.consoleShort}
-            testId="header-console-trigger"
-            className="hidden h-[34px] items-center whitespace-nowrap rounded-[6px] border border-line-subtle bg-surface px-2.5 font-mono text-xs font-medium text-ink-secondary transition-colors duration-150 hover:border-line-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none lg:inline-flex"
-          />
           <CommandPalette locale={locale} records={localeRecords} />
           <LocaleSwitcher locale={locale} ariaLabel={dict.switchLocaleLabel} />
           <ThemeToggle
