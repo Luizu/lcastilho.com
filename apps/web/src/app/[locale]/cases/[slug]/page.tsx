@@ -3,7 +3,6 @@ import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
 import { MetricReveal } from "@/modules/career/metric-reveal";
 import styles from "@/modules/cases/case-editorial.module.css";
@@ -91,11 +90,6 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
     .filter((item) => item.frontmatter.slug !== slug)
     .slice(0, 2);
   const articleJsonLd = buildTechArticleJsonLd(doc, getSiteUrl());
-  const casePrompt =
-    locale === "pt-br"
-      ? `Explique os principais trade-offs arquiteturais do case ${frontmatter.title}`
-      : `Explain the key architectural trade-offs in ${frontmatter.title}`;
-
   return (
     <article className="py-12 sm:py-16">
       <ReadingProgressBar />
@@ -184,12 +178,6 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
                   </span>
                 ))}
               </div>
-              <AssistantTriggerButton
-                label={dict.casesPage.askAiCaseCta}
-                testId="case-rail-console-trigger"
-                initialInput={casePrompt}
-                className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-elevated px-3 font-mono text-xs text-ink-primary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              />
             </div>
           </aside>
         </div>

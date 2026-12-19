@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MetricReveal } from "@/modules/career/metric-reveal";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
+import { HeroSequence } from "./hero-sequence";
 import styles from "./home-hero.module.css";
 
 export interface HomeHeroProps {
@@ -14,18 +15,17 @@ export interface HomeHeroProps {
 const opening = {
   en: {
     cue: "A little about my work",
-    lead: "From payment",
-    closing: "to dispatch.",
-    work: "I’ve built payment integrations, freight rules, and the tools store teams use to ship orders.",
+    title: ["Senior Full Stack", "& AI Engineer"],
+    work: "I’m Luiz. For over six years, I’ve built software with product teams, from payment integrations and store operations to AI-powered search.",
     leadership:
-      "I’ve also led teams and migrations, from designing the database to rolling it out in production.",
+      "I’ve led engineering teams, mentored developers, and taken migrations from database design to production.",
   },
   "pt-br": {
     cue: "Um pouco do meu trabalho",
-    lead: "Do pagamento",
-    closing: "ao despacho.",
-    work: "Construí integrações de pagamento, regras de frete e ferramentas que as equipes das lojas usam para despachar pedidos.",
-    leadership: "Também liderei equipes e migrações, da modelagem do banco à entrada em produção.",
+    title: ["Engenheiro Full Stack", "Sênior & IA"],
+    work: "Sou Luiz. Há mais de seis anos construo software com times de produto, de integrações de pagamento e sistemas de loja à busca com IA.",
+    leadership:
+      "Já liderei times de engenharia, mentorei desenvolvedores e conduzi migrações da modelagem do banco à produção.",
   },
 } as const;
 
@@ -36,16 +36,7 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
 
   return (
     <section className={styles.hero} aria-labelledby="opening-name">
-      <div className={styles.nameStage} data-testid="hero-name-stage">
-        <h1 id="opening-name" className={styles.name}>
-          {dict.hero.name}
-          <span className={styles.period}>.</span>
-        </h1>
-        <a href="#intro" className={styles.cue}>
-          {content.cue}
-          <span aria-hidden="true">↓</span>
-        </a>
-      </div>
+      <HeroSequence name={dict.hero.name} title={content.title} cue={content.cue} />
 
       <Container>
         <section
@@ -54,16 +45,11 @@ export function HomeHero({ locale, dict }: HomeHeroProps) {
           data-testid="hero-narrative"
           aria-labelledby="intro-title"
         >
-          <h2 id="intro-title" className={styles.headline}>
-            <span data-beat="lead">{content.lead}</span>{" "}
-            <span data-beat="closing">{content.closing}</span>
-          </h2>
           <div className={styles.storyCopy}>
-            <p data-beat="work">{content.work}</p>
-            <p data-beat="leadership">{content.leadership}</p>
+            <p>{content.work}</p>
+            <p>{content.leadership}</p>
           </div>
           <div className={styles.storyEnd}>
-            <p className={styles.role}>{dict.hero.role}</p>
             <div className={styles.actions}>
               <a
                 href="#cases"

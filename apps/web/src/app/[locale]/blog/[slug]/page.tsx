@@ -3,7 +3,6 @@ import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getAdjacentPosts } from "@/modules/blog/blog-helpers";
 import styles from "@/modules/blog/editorial.module.css";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
@@ -91,11 +90,6 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
   const { frontmatter, readingTimeMinutes, headings } = doc;
   const articleJsonLd = buildTechArticleJsonLd(doc, getSiteUrl());
   const resumeHref = getResumePdfPath(locale);
-  const articlePrompt =
-    locale === "pt-br"
-      ? `Resuma as principais decisões técnicas do artigo "${frontmatter.title}"`
-      : `Summarize the key engineering decisions in "${frontmatter.title}"`;
-
   return (
     <article className="py-12 sm:py-16">
       <ReadingProgressBar />
@@ -174,21 +168,6 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
 
           <aside className="hidden flex-col gap-7 lg:sticky lg:top-24 lg:flex">
             <TableOfContents headings={headings} title={dict.blogPage.tocTitle} />
-
-            <div className="space-y-3 rounded-[8px] border border-line-faint bg-surface p-5">
-              <p className="font-mono text-[11px] font-medium text-accent">
-                {dict.blogPage.askAiTitle}
-              </p>
-              <p className="text-[13px] leading-relaxed text-ink-secondary">
-                {dict.blogPage.askAiBody}
-              </p>
-              <AssistantTriggerButton
-                label={dict.blogPage.askAiCta}
-                testId="blog-rail-console-trigger"
-                initialInput={articlePrompt}
-                className="inline-flex min-h-9 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-elevated px-3 py-2 text-center font-mono text-xs leading-snug text-ink-primary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              />
-            </div>
           </aside>
         </div>
 
