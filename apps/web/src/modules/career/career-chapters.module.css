@@ -1,4 +1,4 @@
-:global(html):has(.studio :target) {
+html:has(.studio :target) {
   scroll-behavior: auto;
 }
 .studio {
@@ -107,6 +107,18 @@
   height: clamp(8rem, 21vw, 13.5rem);
   margin-block: 0.45rem 0.7rem;
 }
+.metric {
+  font:
+    400 clamp(2.5rem, 4.6vw, 5.3rem) / 0.96 Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  margin-bottom: 0.55rem;
+}
+.desc {
+  font-size: clamp(0.91rem, 1.3vw, 0.99rem);
+  line-height: 1.46;
+  max-width: 48ch;
+}
 .major .cardTitle {
   order: -2;
   margin-bottom: 1rem;
@@ -119,18 +131,6 @@
 }
 .major .desc {
   order: 2;
-}
-.metric {
-  font:
-    400 clamp(2.5rem, 4.6vw, 5.3rem) / 0.96 Georgia,
-    serif;
-  letter-spacing: -0.06em;
-  margin-bottom: 0.55rem;
-}
-.desc {
-  font-size: clamp(0.91rem, 1.3vw, 0.99rem);
-  line-height: 1.46;
-  max-width: 48ch;
 }
 .details {
   margin-block: 1rem;
