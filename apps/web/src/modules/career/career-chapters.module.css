@@ -1,216 +1,219 @@
-.story {
-  --scene: #ede8de;
-  --scene-ink: #211e1a;
-  --scene-muted: #5d544a;
-  --scene-rule: #bdb1a2;
-  --scene-accent: #7b431e;
-  background: var(--scene);
-  color: var(--scene-ink);
-  padding-inline: clamp(1.1rem, 4vw, 3rem);
-  margin-inline: clamp(-3rem, -3vw, -0.6rem);
-}
-.story:first-of-type {
-  border-radius: 1.5rem 1.5rem 0 0;
-}
-.story:nth-of-type(2) {
-  border-radius: 0 0 1.5rem 1.5rem;
-}
-.story details,
-.story summary {
-  color: var(--scene-ink);
-  margin-bottom: 0;
-  padding-bottom: 1.4rem;
-}
-.stage {
-  padding-block: 1.2rem 2.6rem;
-}
-.stageHeading {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.7rem;
-  align-items: baseline;
-  padding-block: 0.65rem;
-  border-block-end: 1px solid var(--scene-rule);
-  font: 500 0.7rem / 1.5 var(--font-mono);
-  letter-spacing: 0.05em;
-  color: var(--scene-muted);
-}
-.stageHeading > span:first-child::before {
-  content: "";
-  width: 0.45rem;
-  height: 0.45rem;
-  display: inline-block;
-  vertical-align: 0.06em;
-  margin-right: 0.55rem;
-  border-radius: 50%;
-  background: var(--scene-accent);
-}
-.stagePeriod {
-  margin-inline-start: 0.3rem;
-}
-.cue {
-  display: none;
-  color: var(--scene-accent);
-}
-.rail {
+.studio {
   display: grid;
-  gap: 1.2rem;
+  gap: 1.65rem;
+}
+.indexBar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding-bottom: 1rem;
+}
+.indexBar a {
+  display: block;
+  padding: 0.42rem 0.65rem;
+  line-height: 1.15;
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+}
+.indexBar a span {
+  display: none;
+}
+.indexBar a:hover,
+.indexBar a:focus-visible {
+  color: var(--color-accent-primary);
+}
+.story {
+  scroll-margin-top: 6rem;
+  min-width: 0;
+}
+.story + .story {
+  margin-top: 3.8rem;
 }
 .intro {
-  padding: clamp(1.8rem, 5vw, 4rem) 0 1.2rem;
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1.15rem;
 }
-.introPeriod {
-  font:
-    italic 400 clamp(2.7rem, 7vw, 6.9rem) / 0.95 Georgia,
-    serif;
-  color: #756b60;
-  letter-spacing: -0.075em;
-  margin-bottom: 0.5em;
+.kicker {
+  font: 500 0.71rem / 1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent-primary);
 }
 .headline {
-  max-width: 15ch;
+  color: var(--color-text-primary);
   font:
-    400 clamp(2.3rem, 5.5vw, 5rem) / 0.99 Georgia,
+    400 clamp(2.5rem, 5.1vw, 5.1rem) / 0.93 Georgia,
     serif;
-  letter-spacing: -0.062em;
-  margin-bottom: 1.25rem;
+  letter-spacing: -0.064em;
+  max-width: 17ch;
 }
-.introRole {
-  color: var(--scene-muted);
+.role {
+  color: var(--color-text-secondary);
   font-size: 0.98rem;
-  line-height: 1.55;
+}
+.bento {
+  display: grid;
+  gap: 0.72rem;
 }
 .card {
+  min-width: 0;
+  background: var(--tile);
+  color: var(--ink);
+  padding: clamp(1.25rem, 2.6vw, 2.1rem);
+  border-radius: 1rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  min-width: 0;
-  padding: clamp(1.35rem, 3vw, 2.55rem);
-  border-radius: 1.15rem;
-  color: var(--figure-text);
-  background: var(--figure-bg);
+  --figure-bg: var(--tile);
 }
-.paper {
-  --figure-text: #28211a;
-  --figure-bg: #dfd4c5;
-  --card-accent: #7b431e;
+.card[data-tone="light"] {
+  --tile: #ebe4d7;
+  --ink: #29251e;
+  --detail: #754622;
 }
-.ink {
-  --figure-text: #f3ede4;
-  --figure-bg: #191a1e;
-  --card-accent: #e7ab77;
+.card[data-tone="coal"] {
+  --tile: #222227;
+  --ink: #f1eee9;
+  --detail: #e2b488;
 }
-.card:first-of-type,
-.card:nth-of-type(4n) {
-  --figure-text: #f3ede4;
-  --figure-bg: #241c18;
-  --card-accent: #e7ab77;
+.card[data-tone="warm"] {
+  --tile: #d3a580;
+  --ink: #241812;
+  --detail: #4e2e20;
 }
-.index {
-  color: var(--card-accent);
-  font: 500 0.75rem / 1.5 var(--font-mono);
-  letter-spacing: 0.085em;
+.card[data-tone="stone"] {
+  --tile: #ddd9cf;
+  --ink: #24231f;
+  --detail: #684c36;
+}
+.cardTitle {
+  color: var(--detail);
+  font: 500 0.73rem / 1.4 var(--font-mono);
   text-transform: uppercase;
+  letter-spacing: 0.065em;
 }
 .art {
+  color: var(--detail);
   width: 100%;
-  height: clamp(6rem, 20svh, 11rem);
-  margin-block: 0.7rem 1.1rem;
-  color: var(--card-accent);
+  height: clamp(5.2rem, 15vw, 8.3rem);
+  margin-block: 0.5rem;
 }
-.card h4 {
+.major .art {
+  height: clamp(8rem, 21vw, 13.5rem);
+  margin-block: 0.45rem 0.7rem;
+}
+.metric {
   font:
-    400 clamp(2.65rem, 6vw, 5.8rem) / 0.9 Georgia,
+    400 clamp(2.5rem, 4.6vw, 5.3rem) / 0.96 Georgia,
     serif;
-  letter-spacing: -0.065em;
-  margin-bottom: 0.7rem;
+  letter-spacing: -0.06em;
+  margin-bottom: 0.55rem;
 }
-.description {
-  max-width: 43ch;
-  font-size: clamp(0.92rem, 1.3vw, 1.03rem);
-  line-height: 1.48;
+.desc {
+  font-size: clamp(0.91rem, 1.3vw, 0.99rem);
+  line-height: 1.46;
+  max-width: 48ch;
+}
+.details {
+  margin-block: 1rem;
+}
+@media (min-width: 880px) {
+  .studio {
+    grid-template-columns: minmax(9rem, 0.8fr) minmax(0, 4.4fr);
+    gap: clamp(1.3rem, 3vw, 3rem);
+  }
+  .indexBar {
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+  }
+  .indexBar nav {
+    flex-direction: column;
+    position: relative;
+    gap: 0.4rem;
+    border: 0;
+    padding: 0 0 0 0.75rem;
+    border-left: 1px solid var(--color-border-strong);
+  }
+  .indexBar a {
+    padding: 0.48rem 0.4rem;
+    border: 0;
+    font-size: 0.9rem;
+  }
+  .indexBar a span {
+    display: block;
+    font: 400 0.64rem / 1.25 var(--font-mono);
+    margin-top: 0.25rem;
+    color: var(--color-text-secondary);
+  }
+  .bento {
+    grid-template-columns: 1.6fr 1fr;
+    align-items: stretch;
+  }
+  .major {
+    grid-row: span 2;
+    justify-content: space-between;
+  }
+  .bento[data-count="4"] .card:last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    column-gap: 1.5rem;
+    grid-template-columns: 1fr 1fr;
+  }
+  .bento[data-count="4"] .card:last-child .art {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+  .bento[data-count="4"] .card:last-child .cardTitle,
+  .bento[data-count="4"] .card:last-child .metric,
+  .bento[data-count="4"] .card:last-child .desc {
+    grid-column: 2;
+  }
 }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
-    .card {
-      animation: settle linear both;
+  @media (prefers-reduced-motion: no-preference) {
+    .major .art path {
+      animation: etch 1ms linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 28%;
+      animation-range: entry 0% cover 37%;
     }
-  }
-  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 680px) {
-    .runway {
-      min-height: 235svh;
-      view-timeline-name: --career;
+    .studio {
+      view-timeline-name: --career-progress;
     }
-    .story:first-of-type .runway {
-      min-height: 276svh;
-    }
-    .stage {
-      position: sticky;
-      top: 4.75rem;
-    }
-    .cue {
-      display: inline;
-    }
-    .aperture {
-      container-type: inline-size;
-      overflow: clip;
-    }
-    .rail {
-      display: flex;
-      width: max-content;
-      align-items: center;
-      padding-block: 1.3rem;
-      animation: travel linear both;
-      animation-timeline: --career;
-      animation-range: contain 0% contain 100%;
-    }
-    .intro {
-      flex: 0 0 clamp(30rem, 66cqi, 55rem);
-      padding-inline: clamp(1rem, 4cqi, 3rem);
-    }
-    .card {
-      flex: 0 0 clamp(23rem, 48cqi, 38rem);
-      min-height: clamp(24rem, 60svh, 34rem);
-      justify-content: center;
-    }
-    .card:nth-of-type(2n) {
-      flex-basis: clamp(21rem, 41cqi, 32rem);
-      min-height: clamp(21rem, 54svh, 30rem);
-    }
-    .art {
-      animation: drafting 1ms linear both;
-      animation-timeline: --career;
-      animation-range: contain 0% contain 100%;
+    .indexBar nav::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: var(--color-accent-primary);
+      transform-origin: top;
+      animation: progress 1ms linear both;
+      animation-timeline: --career-progress;
+      animation-range: entry 20% exit 75%;
     }
   }
 }
-@keyframes travel {
+@keyframes etch {
   from {
-    transform: translateX(0);
+    stroke-dasharray: 440;
+    stroke-dashoffset: 140;
+    opacity: 0.5;
   }
   to {
-    transform: translateX(min(0px, calc(100cqi - 100%)));
-  }
-}
-@keyframes settle {
-  from {
-    opacity: 0.84;
-    transform: translateY(0.75rem);
-  }
-  to {
+    stroke-dashoffset: 0;
     opacity: 1;
-    transform: translateY(0);
   }
 }
-@keyframes drafting {
+@keyframes progress {
   from {
-    opacity: 0.66;
-    transform: translateX(0.6rem);
+    transform: scaleY(0.04);
   }
   to {
-    opacity: 1;
-    transform: translateX(0);
+    transform: scaleY(1);
   }
 }
