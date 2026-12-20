@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 for (const [locale, heading, logistics] of [
-  ["en", "Store and online commerce", "omnichannel-logistics-unified-commerce"],
-  ["pt-br", "Comércio físico e online", "logistica-omnicanal-comercio-unificado"],
+  ["en", "White-label e-commerce", "omnichannel-logistics-unified-commerce"],
+  ["pt-br", "E-commerce white-label", "logistica-omnicanal-comercio-unificado"],
 ] as const) {
   test(`${locale}: desktop pins the career frame while the content box moves vertically`, async ({
     page,
