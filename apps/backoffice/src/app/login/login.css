@@ -1,0 +1,75 @@
+.loginScreen {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font: 1rem / 1.6 var(--font-sans);
+}
+.loginMasthead,
+.loginFooter {
+  padding: 1.25rem clamp(1rem, 7vw, 6rem);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+.loginMasthead {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.loginMasthead img {
+  display: block;
+  width: auto;
+  height: 1.75rem;
+}
+.loginCard {
+  align-self: center;
+  width: min(calc(100% - 2rem), 38rem);
+  margin: 3rem auto;
+  border-top: 1px solid var(--color-accent-border);
+  padding-top: 2rem;
+}
+.loginCard h1 {
+  font:
+    400 clamp(3rem, 10vw, 6.5rem) / 1.05 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 0.5rem 0 1rem;
+}
+.loginCard h1 span,
+.loginLabel {
+  color: var(--color-accent-primary);
+}
+.loginLabel {
+  font: 0.875rem / 1.4 var(--font-mono);
+}
+.loginCard p:not(.loginLabel) {
+  color: var(--color-text-secondary);
+  max-width: 42ch;
+}
+.loginCard button {
+  background: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+  border: 0;
+  border-radius: var(--radius-xs);
+  font: inherit;
+  font-weight: 650;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+.loginCard button:hover {
+  background: var(--color-accent-hover);
+}
+.loginCard button:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 4px;
+}
+.loginUnavailable {
+  border-left: 2px solid var(--color-accent-primary);
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-surface);
+}
+.loginFooter {
+  border-top: 1px solid var(--color-border-subtle);
+}

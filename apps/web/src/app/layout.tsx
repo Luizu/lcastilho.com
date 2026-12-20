@@ -1,10 +1,12 @@
 import { getThemeInitScript } from "@portfolio/design-system";
-import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { getLocaleLangInitScript } from "@/modules/i18n";
+import { IntentListener } from "@/modules/metrics/intent-listener";
+import { PublicAnalytics } from "@/modules/metrics/public-analytics";
+import { publicMetricPaths } from "@/modules/metrics/public-paths";
 import { getSiteUrl } from "@/modules/seo/site-url";
 import "./globals.css";
 
@@ -40,6 +42,7 @@ interface RootLayoutProps {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
+  const paths = process.env.VERCEL_ENV === "production" ? publicMetricPaths() : [];
   return (
     <html
       lang="en"
@@ -54,7 +57,18 @@ export default function RootLayout({ children }: RootLayoutProps) {
       </head>
       <body className="flex min-h-screen flex-col">
         {children}
-        <Analytics />
+        {process.env.VERCEL_ENV === "production" && (
+          <>
+            <PublicAnalytics paths={paths} />
+            {(process.env.NEXT_PUBLIC_PORTFOLIO_CLICK_SOURCE === "upstash" ||
+              process.env.NEXT_PUBLIC_PORTFOLIO_CLICK_SOURCE === "vercel") && (
+              <IntentListener
+                paths={paths}
+                source={process.env.NEXT_PUBLIC_PORTFOLIO_CLICK_SOURCE}
+              />
+            )}
+          </>
+        )}
         <SpeedInsights />
       </body>
     </html>
