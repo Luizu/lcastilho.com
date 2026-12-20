@@ -93,9 +93,9 @@ test("the root share and the Portuguese home advertise the branded portfolio car
   ] as const) {
     const home = await request.get(url, { headers: { "User-Agent": "Discordbot/2.0" } });
     expect(home.ok()).toBe(true);
-    expect(await home.text()).toContain(`/${locale}/og?card=portfolio-v2`);
+    expect(await home.text()).toContain(`/${locale}/og?card=portfolio-editorial`);
 
-    const image = await request.get(`/${locale}/og?card=portfolio-v2`);
+    const image = await request.get(`/${locale}/og?card=portfolio-editorial`);
     expect(image.ok()).toBe(true);
     expect(image.headers()["content-type"]).toContain("image/png");
     const bytes = await image.body();

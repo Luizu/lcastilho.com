@@ -107,6 +107,22 @@ const imageOptions = {
   },
 };
 
+let nameFont: Buffer | undefined;
+
+function loadNameFont(): Buffer {
+  if (nameFont) return nameFont;
+  // Gelasio is an openly licensed alternative to the hero's Georgia on the server.
+  const filename = "og-gelasio-regular.ttf";
+  const cwd = process.cwd();
+  const fontPath = [
+    path.join(cwd, "public", "brand", filename),
+    path.join(cwd, "apps", "web", "public", "brand", filename),
+  ].find((candidate) => fs.existsSync(candidate));
+  if (!fontPath) throw new Error("Portfolio card font not found");
+  nameFont = fs.readFileSync(fontPath);
+  return nameFont;
+}
+
 function renderPortfolioCard(palette: OgThemePalette, copy: OgLocaleDefaults) {
   return new ImageResponse(
     <div
@@ -115,92 +131,26 @@ function renderPortfolioCard(palette: OgThemePalette, copy: OgLocaleDefaults) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "space-between",
-        padding: "64px 76px 46px",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 25,
         backgroundColor: palette.bg,
         color: palette.inkPrimary,
-        fontFamily: "sans-serif",
+        fontFamily: "Gelasio",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 76,
-          width: 1048,
-          height: 5,
-          backgroundColor: palette.accent,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 64,
-          right: 76,
-          width: 380,
-          height: 380,
-          borderRadius: 190,
-          backgroundImage: `radial-gradient(circle, ${palette.accent}29 0%, ${palette.bg}00 72%)`,
-        }}
-      />
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div
-          style={{
-            display: "flex",
-            width: 60,
-            height: 60,
-            alignItems: "center",
-            justifyContent: "center",
-            border: `1px solid ${palette.accent}`,
-            color: palette.accent,
-            fontWeight: 700,
-            fontSize: 25,
-            letterSpacing: 2,
-          }}
-        >
-          LC
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 28, height: 1, backgroundColor: palette.accent }} />
-          <span style={{ color: palette.inkSecondary, fontSize: 23, letterSpacing: 4 }}>
-            {copy.eyebrow}
-          </span>
-        </div>
+      <div style={{ display: "flex", fontSize: 146, letterSpacing: -10, lineHeight: 0.96 }}>
+        <span>Luiz Castilho</span>
+        <span style={{ color: palette.accent }}>.</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            gap: 14,
-            fontSize: 112,
-            fontWeight: 700,
-            letterSpacing: -6,
-            lineHeight: 1.05,
-          }}
-        >
-          <span style={{ color: palette.accent }}>&lt;</span>
-          <span>LuizCastilho</span>
-          <span style={{ color: palette.accent }}>/&gt;</span>
-        </div>
-        <div style={{ paddingLeft: 6, color: palette.inkSecondary, fontSize: 37 }}>
-          {copy.portfolioRole}
-        </div>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          borderTop: `1px solid ${palette.border}`,
-          paddingTop: 22,
-          color: palette.inkSecondary,
-          fontSize: 26,
-          letterSpacing: 1,
-        }}
-      >
-        {CANONICAL_DOMAIN}
+      <div style={{ fontSize: 37, lineHeight: 1.1, color: palette.inkSecondary }}>
+        {copy.portfolioRole}
       </div>
     </div>,
-    imageOptions,
+    {
+      ...imageOptions,
+      fonts: [{ name: "Gelasio", data: loadNameFont(), weight: 400, style: "normal" }],
+    },
   );
 }
 
@@ -215,7 +165,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ loc
   const palette = getOgThemePalette(variant);
   const defaults = getOgLocaleDefaults(locale);
 
-  if (search.get("card") === "portfolio-v2") {
+  if (search.get("card") === "portfolio-editorial") {
     return renderPortfolioCard(palette, defaults);
   }
 
