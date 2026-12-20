@@ -1,3 +1,4 @@
+import { BrandLogo } from "@portfolio/design-system";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./editor.css";
@@ -9,13 +10,11 @@ export function Shell({
   section?: string;
 }) {
   return (
-    <div className="bo">
+    <div className="bo" data-theme="light">
       <header className="boTop">
         <Link href="/articles" className="boBrand">
-          <i>lc.</i>
-          <span>
-            Luiz Castilho<small>ESTÚDIO EDITORIAL</small>
-          </span>
+          <BrandLogo tone="dark" />
+          <span className="brandContext">Painel privado</span>
         </Link>
         <nav aria-label="Principal">
           <Link href="/articles" aria-current={section === "Artigos" ? "page" : undefined}>
@@ -26,7 +25,7 @@ export function Shell({
           </Link>
         </nav>
         <span className="private">
-          <b /> Privado
+          <b /> Somente proprietário
         </span>
         <a className="logout" href="/api/auth/signout" aria-label="Sair do painel">
           Sair ↗
@@ -34,7 +33,7 @@ export function Shell({
       </header>
       <main className="boMain">{children}</main>
       <footer className="boFoot">
-        <span>LC / BACKOFFICE</span>
+        <span>Portfólio de Luiz Castilho</span>
         <span>Espaço editorial privado</span>
       </footer>
     </div>

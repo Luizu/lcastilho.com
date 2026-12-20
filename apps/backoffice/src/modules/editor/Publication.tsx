@@ -93,7 +93,7 @@ export function Publication({ draft, disabled }: { draft: Draft; disabled: boole
   };
   return (
     <section className="asideBox">
-      <small>03 / PRODUÇÃO</small>
+      <small>Produção</small>
       <h3>Publicação</h3>
       <p>
         {pub

@@ -1,7 +1,7 @@
 import type { Result, Row } from "./report";
 
 type Config = Record<string, string | undefined>;
-type Dimension = "requestPath" | "referrerHostname";
+type Dimension = "requestPath" | "referrerHostname" | "day";
 export async function vercelRows(
   cfg: Config,
   since: Date,
@@ -43,9 +43,27 @@ export async function vercelRows(
   if (!Array.isArray(payload.data)) throw Error("Unexpected analytics schema");
   let limited = false;
   const rows: Row[] = [];
+  const seenDays = new Set<string>();
+  const fromDay = since.toISOString().slice(0, 10);
+  const toDay = until.toISOString().slice(0, 10);
   for (const entry of payload.data) {
     const count = entry[event ? "count" : "pageviews"];
-    const label = entry[by];
+    const label = by === "day" ? entry.timestamp : entry[by];
+    if (by === "day") {
+      if (typeof label !== "string" || !/^\d{4}-\d{2}-\d{2}T00:00:00(?:\.000)?Z$/.test(label))
+        throw Error("Invalid daily bucket");
+      const day = label.slice(0, 10);
+      const date = new Date(label);
+      if (
+        !Number.isFinite(+date) ||
+        date.toISOString().slice(0, 10) !== day ||
+        day < fromDay ||
+        day > toDay ||
+        seenDays.has(day)
+      )
+        throw Error("Invalid or duplicate daily bucket");
+      seenDays.add(day);
+    }
     if (!Number.isSafeInteger(count) || count < 0) throw Error("Invalid count");
     if (typeof label === "string" && /^\(?others?\)?$/i.test(label)) {
       limited = true;
@@ -69,7 +87,7 @@ export async function vercelRows(
       limited = true;
       continue;
     }
-    rows.push({ label, count });
+    rows.push({ label: by === "day" ? label.slice(0, 10) : label, count });
   }
   return { rows, limited };
 }

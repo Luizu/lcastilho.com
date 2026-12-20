@@ -163,7 +163,7 @@ export function ArticleEditor({ id }: { id: string }) {
         {proposal ? "Tradução" : "Edição"}
       </div>
       <div className="eyebrow">
-        <span /> {proposal ? "REVISÃO DE TRADUÇÃO" : "MESA DE EDIÇÃO"}{" "}
+        <span /> {proposal ? "Revisão de tradução" : "Edição de artigo"}{" "}
         <em>/ {base.locale.toUpperCase()}</em>
       </div>
       <div className="editHero">
@@ -231,7 +231,7 @@ export function ArticleEditor({ id }: { id: string }) {
           {tab === "Texto" ? (
             <>
               <div className="sheetHead">
-                <small>01 / MANUSCRITO</small>
+                <small>Manuscrito</small>
                 <div className="switcher">
                   {(["Visual", "Markdown", "Prévia"] as const).map((m) => (
                     <button
@@ -325,7 +325,7 @@ export function ArticleEditor({ id }: { id: string }) {
         </div>
         <aside>
           <section className="asideBox">
-            <small>02 / DOCUMENTO</small>
+            <small>Documento</small>
             <h3>Ficha do texto</h3>
             <dl>
               <dt>Idioma</dt>
@@ -340,7 +340,7 @@ export function ArticleEditor({ id }: { id: string }) {
             <>
               <Publication draft={base} disabled={dirty || busy || conflict} />
               <section className="asideBox">
-                <small>04 / IDIOMAS</small>
+                <small>Idiomas</small>
                 <h3>Tradução</h3>
                 <button
                   type="button"

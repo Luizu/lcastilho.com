@@ -43,7 +43,7 @@ export function ArticleIndex() {
   return (
     <>
       <div className="eyebrow">
-        <span /> CADERNO DE EDIÇÃO <em>/ 01</em>
+        <span /> Caderno de edição
       </div>
       <div className="indexHero">
         <div>
@@ -95,7 +95,7 @@ export function ArticleIndex() {
         </p>
       )}
       <div className="rulelabel">
-        <span>ÍNDICE DE ARTIGOS</span>
+        <span>Lista de artigos</span>
         <span>{filtered?.length ?? "…"} TEXTOS</span>
       </div>
       {filtered?.map((d, i) => (

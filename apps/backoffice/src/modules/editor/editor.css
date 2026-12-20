@@ -538,3 +538,157 @@
     margin-left: auto;
   }
 }
+
+/* Public portfolio's Mineral Paper workspace and Obsidian masthead. */
+.bo {
+  --ink: var(--color-text-primary);
+  --paper: var(--color-bg-canvas);
+  --line: var(--color-border-subtle);
+  --tone: var(--color-text-secondary);
+  --cu: var(--color-accent-primary);
+  color-scheme: light;
+  font-family: var(--font-sans);
+}
+.boTop {
+  background: #0e1013;
+  color: #f4f3ef;
+  border-bottom: 1px solid #df9142;
+  gap: clamp(16px, 4vw, 60px);
+}
+.boTop img {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+.boTop .brandContext {
+  color: #a6acb8;
+  font: 0.875rem / 1.3 var(--font-sans);
+}
+.boTop nav a,
+.boTop .logout {
+  color: #d9dce1;
+  font-size: 0.875rem;
+}
+.boTop nav a[aria-current] {
+  text-decoration-color: #df9142;
+  text-decoration-thickness: 2px;
+}
+.boTop .private {
+  color: #a6acb8;
+  font: 0.875rem / 1.3 var(--font-sans);
+  letter-spacing: 0;
+}
+.boMain,
+.boFoot {
+  max-width: var(--container-max);
+}
+.bo .boFoot {
+  font: 0.875rem / 1.45 var(--font-sans);
+  letter-spacing: 0;
+}
+.bo .articleRow:hover {
+  background: var(--color-bg-subtle);
+}
+.articleRow time {
+  color: var(--tone);
+}
+.bo .canvas,
+.bo .asideBox,
+.bo .panel,
+.bo input,
+.bo select {
+  background: var(--color-bg-surface);
+}
+.bo .toolrow {
+  background: var(--color-bg-canvas);
+}
+.bo .tabs button[aria-pressed="true"],
+.bo .switcher button[aria-pressed="true"],
+.bo .feedback {
+  color: var(--ink);
+  background: var(--color-accent-muted);
+}
+.bo button.copper {
+  background: var(--cu);
+  border-color: var(--cu);
+  color: var(--color-text-inverse);
+}
+.bo button.copper:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.bo .asideBox > small,
+.bo .sheetHead > small,
+.bo .articleRow small {
+  font: 0.75rem / 1.4 var(--font-mono);
+  letter-spacing: 0.05em;
+}
+.bo .bodyFrame {
+  padding-inline: clamp(22px, 4vw, 52px);
+}
+.bo .bodyFrame pre {
+  background: #0e1013;
+  color: #f4f3ef;
+}
+.bo .asideBox dt,
+.bo .asideBox dd,
+.bo .asideBox p {
+  font-size: 0.875rem;
+}
+.bo .workbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+@media (max-width: 760px) {
+  .boTop .private {
+    display: none;
+  }
+  .boTop .logout {
+    margin-left: auto;
+  }
+  .boTop .brandContext {
+    display: none;
+  }
+  .boTop img {
+    height: 22px;
+  }
+  .bo .editHero h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+    overflow-wrap: anywhere;
+  }
+  .bo .bodyFrame {
+    padding-inline: 16px;
+  }
+  .bo .toolrow button,
+  .bo .switcher button,
+  .bo .tabs button {
+    min-height: 40px;
+  }
+  .bo .articleRow {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+  .bo .articleRow time {
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 0.75rem;
+  }
+  .bo .articleRow > span:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+.bo .eyebrow,
+.bo .rulelabel {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+.boTop .logout {
+  margin-left: 0;
+}
+@media (max-width: 760px) {
+  .boTop .logout {
+    margin-left: auto;
+  }
+}

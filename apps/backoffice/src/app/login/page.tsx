@@ -1,3 +1,5 @@
+import { BrandLogo } from "@portfolio/design-system";
+import "./login.css";
 import { redirect } from "next/navigation";
 import { getAdminActor, isConfiguredAuthHost } from "@/modules/auth/access";
 import { signIn } from "@/modules/auth/config";
@@ -14,35 +16,32 @@ export default async function LoginPage() {
   }
 
   return (
-    <main
-      style={{
-        minHeight: "96vh",
-        display: "grid",
-        placeItems: "center",
-        background: "#141416",
-        color: "#eee9de",
-        fontFamily: "system-ui",
-      }}
-    >
-      <section
-        style={{
-          width: "min(85vw, 29rem)",
-          padding: "2rem",
-          border: "1px solid #343137",
-          borderRadius: "1rem",
-        }}
-      >
-        <p style={{ color: "#e6a86e", fontSize: ".8rem" }}>LUIZ CASTILHO / ÁREA PRIVADA</p>
-        <h1>Backoffice</h1>
-        <p>Entre com sua conta do GitHub para trabalhar nos artigos e acompanhar o portfólio.</p>
+    <main className="loginScreen">
+      <header className="loginMasthead">
+        <BrandLogo tone="dark" />
+        <span>Painel privado</span>
+      </header>
+      <section className="loginCard" aria-labelledby="login-heading">
+        <p className="loginLabel">Acesso do proprietário</p>
+        <h1 id="login-heading">
+          Backoffice<span>.</span>
+        </h1>
+        <p>
+          Entre com sua conta do GitHub para editar artigos e acompanhar as métricas do portfólio.
+        </p>
         {available ? (
           <form action={login}>
-            <button type="submit">Entrar com GitHub</button>
+            <button type="submit">
+              Entrar com GitHub <span aria-hidden="true">↗</span>
+            </button>
           </form>
         ) : (
-          <p>Login indisponível neste ambiente.</p>
+          <p className="loginUnavailable" role="status">
+            Login indisponível neste ambiente.
+          </p>
         )}
       </section>
+      <footer className="loginFooter">Portfólio de Luiz Castilho</footer>
     </main>
   );
 }

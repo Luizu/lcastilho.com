@@ -8,6 +8,10 @@ test("editorial screens are separate, usable on mobile, and explicitly private",
   await expect(page).toHaveURL(/\/articles$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  const logo = page.getByRole("img", { name: "Luiz Castilho" });
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveJSProperty("complete", true);
+  expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 
   await page.goto("/articles/7bfdb180-49ab-4ac4-8e31-5cc66a4e7b21");
