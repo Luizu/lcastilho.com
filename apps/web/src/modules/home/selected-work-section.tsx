@@ -16,7 +16,7 @@ export function SelectedWorkSection({ locale, dict, cases }: SelectedWorkSection
     <section id="cases" className="scroll-mt-24 border-t border-line-faint py-20 sm:py-24">
       <Container className="space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-4">
             <h2 className={styles.title}>{dict.home.selectedWorkTitle}</h2>
             <p className="max-w-[56ch] text-base text-ink-secondary">
               {dict.home.selectedWorkSubtitle}
