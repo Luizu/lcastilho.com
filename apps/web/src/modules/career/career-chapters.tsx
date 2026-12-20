@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getBlogPosts } from "@/modules/content/repository";
 import { CareerArtwork } from "./career-artwork";
 import styles from "./career-chapters.module.css";
+import { getCareerAnchor } from "./career-identity";
 import { CareerIndex } from "./career-index";
 import { CareerViewport } from "./career-viewport";
 import { getCareerWork } from "./career-work";
@@ -29,17 +30,16 @@ export function CareerExperience({
           </div>
         }
       >
-        {entries.map((entry, i) => {
-          const project = getCareerWork(entry.company, locale);
-          if (!project) return null;
+        {entries.map((entry) => {
+          const project = getCareerWork(entry.id, locale);
           const related = articles.filter((article) =>
             project.relatedPosts.includes(article.frontmatter.translationKey),
           );
           return (
             <article
-              id={`career-${i + 1}`}
+              id={getCareerAnchor(entry.id)}
               tabIndex={-1}
-              key={entry.company}
+              key={entry.id}
               data-testid="experience-story"
               className={styles.story}
             >

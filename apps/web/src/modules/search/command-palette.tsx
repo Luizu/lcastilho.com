@@ -8,8 +8,8 @@ import type React from "react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getAlternateLocale } from "@/modules/i18n";
-import { useLocaleAlternateHref } from "@/modules/i18n/locale-alternate-context";
-import { getLocaleSwitchHref, navigateToLocale } from "@/modules/i18n/locale-navigation";
+import { useLocaleAlternate } from "@/modules/i18n/locale-alternate-context";
+import { getLocaleSwitchTarget, navigateToLocale } from "@/modules/i18n/locale-navigation";
 import {
   buildCommandItems,
   CANONICAL_EMAIL,
@@ -91,7 +91,7 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
   const listboxId = useId();
   const router = useRouter();
   const pathname = usePathname();
-  const contextAlternateHref = useLocaleAlternateHref();
+  const alternate = useLocaleAlternate();
 
   const copy = useMemo(() => getPaletteCopy(locale), [locale]);
   const items = useMemo(() => buildCommandItems(records, query, locale), [records, query, locale]);
@@ -206,7 +206,7 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
           const targetLocale = getAlternateLocale(locale);
           closePalette();
           navigateToLocale(
-            getLocaleSwitchHref(pathname, targetLocale, contextAlternateHref),
+            getLocaleSwitchTarget(pathname, targetLocale, alternate),
             targetLocale,
             router.push,
           );
@@ -239,15 +239,7 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
         }
       }
     },
-    [
-      clearCloseTimer,
-      closePalette,
-      copy.emailCopied,
-      locale,
-      contextAlternateHref,
-      pathname,
-      router,
-    ],
+    [clearCloseTimer, closePalette, copy.emailCopied, locale, alternate, pathname, router],
   );
 
   const executeItem = useCallback(

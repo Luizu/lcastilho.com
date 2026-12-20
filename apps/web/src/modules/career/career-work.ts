@@ -1,4 +1,5 @@
 import type { Locale } from "@portfolio/content";
+import type { CareerId } from "./career-identity";
 
 type Localized = readonly [en: string, pt: string];
 type Delivery = {
@@ -38,7 +39,7 @@ const card = (
 ): Delivery => ({ id, title, result, description, labels });
 
 const studios = {
-  "Stefanini LATAM": {
+  stefanini: {
     headline: ["White-label e-commerce", "E-commerce white-label"],
     // Blog frontmatter translation keys are stable across localized titles and slugs.
     relatedPosts: ["postgres-race-conditions-retry-storms"],
@@ -105,7 +106,7 @@ const studios = {
       ),
     ],
   },
-  Pecege: {
+  pecege: {
     headline: ["Events platform", "Plataforma de eventos"],
     work: [
       card(
@@ -150,7 +151,7 @@ const studios = {
       ),
     ],
   },
-  FunderPro: {
+  funderpro: {
     headline: ["Affiliates and trading platform", "Afiliados e plataforma de trading"],
     work: [
       card(
@@ -195,7 +196,7 @@ const studios = {
       ),
     ],
   },
-  "PRTE Tecnologia": {
+  prte: {
     headline: [
       "Microservices for the loyalty platform",
       "Microsserviços da plataforma de fidelidade",
@@ -223,7 +224,7 @@ const studios = {
       ),
     ],
   },
-  Tastefy: {
+  tastefy: {
     headline: ["Food delivery, from API to app", "Pedidos de delivery, da API ao app"],
     work: [
       card(
@@ -249,7 +250,7 @@ const studios = {
     ],
   },
 } as const satisfies Record<
-  string,
+  CareerId,
   {
     readonly headline: Localized;
     readonly relatedPosts?: readonly string[];
@@ -257,9 +258,8 @@ const studios = {
   }
 >;
 
-export function getCareerWork(company: string, locale: Locale) {
-  const item = studios[company as keyof typeof studios];
-  if (!item) return undefined;
+export function getCareerWork(id: CareerId, locale: Locale) {
+  const item = studios[id];
   const n = locale === "en" ? 0 : 1;
   const relatedPosts: readonly string[] = "relatedPosts" in item ? item.relatedPosts : [];
   return {

@@ -6,9 +6,9 @@ import { notFound } from "next/navigation";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
 import { MetricReveal } from "@/modules/career/metric-reveal";
 import styles from "@/modules/cases/case-editorial.module.css";
-import { logisticsOutcomes } from "@/modules/cases/case-outcomes";
 import {
   findTranslatedCaseHref,
+  findTranslatedCaseNavigation,
   getCaseBySlug,
   getCaseStudies,
 } from "@/modules/content/repository";
@@ -83,9 +83,8 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
 
   const dict = getDictionary(locale);
   const targetLocale = getAlternateLocale(locale);
-  const translatedHref = findTranslatedCaseHref(doc, targetLocale);
+  const alternate = findTranslatedCaseNavigation(doc, targetLocale);
   const { frontmatter, headings } = doc;
-  const outcome = frontmatter.index === "01" ? logisticsOutcomes(locale) : null;
   const related = getCaseStudies(locale)
     .filter((item) => item.frontmatter.slug !== slug)
     .slice(0, 2);
@@ -94,7 +93,7 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
     <article className="py-12 sm:py-16">
       <ReadingProgressBar />
       <JsonLd data={articleJsonLd} />
-      <LocaleAlternateSync href={translatedHref} />
+      <LocaleAlternateSync alternate={alternate} />
       <Container>
         <div className="mb-9 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
           <Link
@@ -103,9 +102,9 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
           >
             {dict.casesPage.backToCases}
           </Link>
-          {translatedHref ? (
+          {alternate ? (
             <LocaleSwitchLink
-              href={translatedHref}
+              alternate={alternate}
               targetLocale={targetLocale}
               className="rounded-full border border-line-subtle bg-surface px-3 py-1 text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
             >
@@ -121,7 +120,7 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
             </p>
             <h1 className={styles.title}>{frontmatter.title}</h1>
             <p className="max-w-[57ch] text-lg leading-relaxed text-ink-secondary">
-              {outcome?.summary ?? frontmatter.summary}
+              {frontmatter.summary}
             </p>
             <p className={styles.caseMeta}>
               <strong>{frontmatter.role}</strong> · {frontmatter.period}
@@ -129,13 +128,13 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
           </div>
           <section
             className={styles.score}
-            aria-label={outcome?.heading ?? dict.casesPage.statusProduction}
+            aria-label={frontmatter.outcomesHeading ?? dict.casesPage.statusProduction}
           >
             <h2 className={styles.scoreMeta}>
-              {outcome?.heading ?? (locale === "en" ? "Results" : "Resultados")}
+              {frontmatter.outcomesHeading ?? (locale === "en" ? "Results" : "Resultados")}
             </h2>
             <dl>
-              {(outcome?.metrics ?? frontmatter.metrics).map((metric) => (
+              {frontmatter.metrics.map((metric) => (
                 <div key={metric.label}>
                   <dt className={styles.scoreValue}>
                     <MetricReveal value={metric.value} locale={locale} />

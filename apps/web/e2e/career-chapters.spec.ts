@@ -185,3 +185,28 @@ test("theme iris starts at its button in both directions and respects reduced mo
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "light");
 });
+
+test("Back between company anchors does not trigger a route curtain", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto("/en#experience");
+  const curtain = page.getByTestId("route-curtain");
+  await curtain.evaluate((node) => {
+    const observer = new MutationObserver(() => {
+      if (node.hasAttribute("data-phase")) node.setAttribute("data-animated", "");
+    });
+    observer.observe(node, { attributes: true, attributeFilter: ["data-phase"] });
+  });
+
+  const index = page.getByTestId("career-index");
+  const pecege = index.getByRole("link", { name: /Pecege/ });
+  const funderPro = index.getByRole("link", { name: /FunderPro/ });
+  const pecegeHref = await pecege.getAttribute("href");
+  await pecege.click();
+  await funderPro.click();
+  await expect(funderPro).toHaveAttribute("aria-current", "location");
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.hash === pecegeHref);
+  await expect(pecege).toHaveAttribute("aria-current", "location");
+  await expect(curtain).not.toHaveAttribute("data-animated", "");
+});

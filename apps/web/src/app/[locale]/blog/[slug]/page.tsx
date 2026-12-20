@@ -9,6 +9,7 @@ import { TableOfContents } from "@/modules/blog/table-of-contents";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import {
   findTranslatedPostHref,
+  findTranslatedPostNavigation,
   getBlogPostBySlug,
   getBlogPosts,
 } from "@/modules/content/repository";
@@ -84,7 +85,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
 
   const dict = getDictionary(locale);
   const targetLocale = getAlternateLocale(locale);
-  const translatedHref = findTranslatedPostHref(doc, targetLocale);
+  const alternate = findTranslatedPostNavigation(doc, targetLocale);
   const allPosts = getBlogPosts(locale);
   const { previous, next } = getAdjacentPosts(allPosts, slug);
   const { frontmatter, readingTimeMinutes, headings } = doc;
@@ -94,7 +95,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
     <article className="py-12 sm:py-16">
       <ReadingProgressBar />
       <JsonLd data={articleJsonLd} />
-      <LocaleAlternateSync href={translatedHref} />
+      <LocaleAlternateSync alternate={alternate} />
       <Container>
         <div className="mb-9 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
           <Link
@@ -103,9 +104,9 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
           >
             {dict.blogPage.backToBlog}
           </Link>
-          {translatedHref ? (
+          {alternate ? (
             <LocaleSwitchLink
-              href={translatedHref}
+              alternate={alternate}
               targetLocale={targetLocale}
               className="rounded-full border border-line-subtle bg-surface px-3 py-1 text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
             >

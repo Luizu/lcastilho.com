@@ -3,19 +3,21 @@
 import type { MouseEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./career-chapters.module.css";
+import { getCareerAnchor } from "./career-identity";
 import { scrollToCareerTarget } from "./career-viewport";
+import type { ExperienceEntry } from "./timeline-data";
 
 export function CareerIndex({
   entries,
   label,
 }: {
-  readonly entries: readonly { company: string; period: string }[];
+  readonly entries: readonly Pick<ExperienceEntry, "id" | "company" | "period">[];
   readonly label: string;
 }) {
   const [active, setActive] = useState(0);
   const locked = useRef<{ index: number; until: number } | null>(null);
   useEffect(() => {
-    const targets = entries.map((_, i) => document.getElementById(`career-${i + 1}`));
+    const targets = entries.map(({ id }) => document.getElementById(getCareerAnchor(id)));
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -76,8 +78,8 @@ export function CareerIndex({
         />
         {entries.map((entry, i) => (
           <a
-            key={entry.company}
-            href={`#career-${i + 1}`}
+            key={entry.id}
+            href={`#${getCareerAnchor(entry.id)}`}
             onClick={(event) => open(event, i)}
             aria-current={active === i ? "location" : undefined}
           >

@@ -51,11 +51,14 @@ export function RouteScene({ children }: { readonly children: ReactNode }) {
         return;
       fadeIn();
     };
+    const onPopState = () => {
+      if (location.pathname !== previous.current) fadeIn();
+    };
     document.addEventListener("click", onClick, { capture: true });
-    window.addEventListener("popstate", fadeIn);
+    window.addEventListener("popstate", onPopState);
     return () => {
       document.removeEventListener("click", onClick, { capture: true });
-      window.removeEventListener("popstate", fadeIn);
+      window.removeEventListener("popstate", onPopState);
       clearTimeout(maxHold.current);
       operation.current?.cancel();
     };

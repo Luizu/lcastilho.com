@@ -4,29 +4,28 @@ import type { Locale } from "@portfolio/content/client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getAlternateLocale, toHtmlLang } from "./index";
-import { useLocaleAlternateHref } from "./locale-alternate-context";
-import { getLocaleSwitchHref, navigateToLocale } from "./locale-navigation";
+import { useLocaleAlternate } from "./locale-alternate-context";
+import { getLocaleSwitchTarget, navigateToLocale } from "./locale-navigation";
 
 export interface LocaleSwitcherProps {
   readonly locale: Locale;
   readonly ariaLabel: string;
-  readonly alternateHref?: string | undefined;
 }
 
-export function LocaleSwitcher({ locale, ariaLabel, alternateHref }: LocaleSwitcherProps) {
+export function LocaleSwitcher({ locale, ariaLabel }: LocaleSwitcherProps) {
   const pathname = usePathname();
-  const contextAlternateHref = useLocaleAlternateHref();
+  const alternate = useLocaleAlternate();
   const targetLocale = getAlternateLocale(locale);
   const router = useRouter();
-  const href = getLocaleSwitchHref(pathname, targetLocale, alternateHref ?? contextAlternateHref);
+  const target = getLocaleSwitchTarget(pathname, targetLocale, alternate);
 
   return (
     <Link
-      href={href}
+      href={target.href}
       hrefLang={toHtmlLang(targetLocale)}
       onNavigate={(event) => {
         event.preventDefault();
-        navigateToLocale(href, targetLocale, router.push);
+        navigateToLocale(target, targetLocale, router.push);
       }}
       aria-label={ariaLabel}
       data-testid="locale-switcher"

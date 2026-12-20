@@ -1,6 +1,8 @@
 import type { Locale } from "@portfolio/content";
+import type { CareerId } from "./career-identity";
 
 export interface ExperienceEntry {
+  readonly id: CareerId;
   readonly commitHash: string;
   readonly isHead?: boolean | undefined;
   readonly company: string;
@@ -45,6 +47,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         {
           commitHash: "a7f3c1e",
           isHead: true,
+          id: "stefanini",
           company: "Stefanini LATAM",
           client: "NIU",
           role: "Senior Software Engineer",
@@ -62,6 +65,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "6e3b91d",
+          id: "pecege",
           company: "Pecege",
           role: "Software Engineer & Tech Lead",
           period: "Jul 2022 – Oct 2025",
@@ -77,6 +81,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "4c10a8b",
+          id: "funderpro",
           company: "FunderPro",
           role: "Software Engineer (Contract)",
           period: "Apr 2023 – Aug 2025",
@@ -90,6 +95,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "2b8d4f0",
+          id: "prte",
           company: "PRTE Tecnologia",
           client: "Leroy Merlin",
           role: "Software Engineer",
@@ -105,6 +111,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "19e7c03",
+          id: "tastefy",
           company: "Tastefy",
           role: "Full Stack Engineer",
           period: "Apr 2021 – Jul 2022",
@@ -122,6 +129,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         {
           commitHash: "a7f3c1e",
           isHead: true,
+          id: "stefanini",
           company: "Stefanini LATAM",
           client: "NIU",
           role: "Engenheiro de Software Sênior",
@@ -139,6 +147,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "6e3b91d",
+          id: "pecege",
           company: "Pecege",
           role: "Engenheiro de Software e Tech Lead",
           period: "Jul 2022 – Out 2025",
@@ -154,6 +163,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "4c10a8b",
+          id: "funderpro",
           company: "FunderPro",
           role: "Engenheiro de Software (Contrato)",
           period: "Abr 2023 – Ago 2025",
@@ -168,6 +178,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "2b8d4f0",
+          id: "prte",
           company: "PRTE Tecnologia",
           client: "Leroy Merlin",
           role: "Engenheiro de Software",
@@ -183,6 +194,7 @@ export function getExperienceTimeline(locale: Locale): readonly ExperienceEntry[
         },
         {
           commitHash: "19e7c03",
+          id: "tastefy",
           company: "Tastefy",
           role: "Engenheiro Full Stack",
           period: "Abr 2021 – Jul 2022",

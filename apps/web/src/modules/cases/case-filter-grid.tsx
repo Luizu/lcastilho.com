@@ -7,7 +7,6 @@ import { MetricReveal } from "@/modules/career/metric-reveal";
 import type { Dictionary } from "@/modules/i18n";
 import styles from "./case-editorial.module.css";
 import { CASE_DOMAIN_FILTERS, type CaseDomainFilter, filterCasesByDomain } from "./case-filter";
-import { logisticsOutcomes } from "./case-outcomes";
 
 export interface CaseFilterGridProps {
   readonly locale: Locale;
@@ -72,8 +71,6 @@ export function CaseFilterGrid({ locale, dict, cases }: CaseFilterGridProps) {
       <div className={styles.directory} data-testid="case-editorial-index">
         {visibleCases.map(({ frontmatter }, position) => {
           const href = `/${locale}/cases/${frontmatter.slug}`;
-          const local = frontmatter.index === "01" ? logisticsOutcomes(locale) : null;
-          const metrics = local?.metrics ?? frontmatter.metrics.slice(0, 2);
           if (position === 0)
             return (
               <article key={frontmatter.slug} className={styles.lead} data-testid="case-lead">
@@ -84,14 +81,14 @@ export function CaseFilterGrid({ locale, dict, cases }: CaseFilterGridProps) {
                   <h3>
                     <Link href={href}>{frontmatter.title}</Link>
                   </h3>
-                  <p>{local?.summary ?? frontmatter.summary}</p>
+                  <p>{frontmatter.summary}</p>
                 </div>
                 <div className={styles.score}>
                   <span className={styles.scoreMeta}>
                     {locale === "en" ? "At a glance" : "Em números"}
                   </span>
                   <dl>
-                    {metrics.slice(0, 2).map((item) => (
+                    {frontmatter.metrics.slice(0, 2).map((item) => (
                       <div key={item.label}>
                         <dt className={styles.scoreValue}>
                           <MetricReveal value={item.value} locale={locale} />
@@ -116,7 +113,7 @@ export function CaseFilterGrid({ locale, dict, cases }: CaseFilterGridProps) {
                   {frontmatter.company} · {frontmatter.period}
                 </div>
               </div>
-              <p className="col-start-2 md:col-auto">{metrics[0]?.label}</p>
+              <p className="col-start-2 md:col-auto">{frontmatter.metrics[0]?.label}</p>
             </article>
           );
         })}

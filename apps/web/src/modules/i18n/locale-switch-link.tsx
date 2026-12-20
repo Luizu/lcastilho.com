@@ -5,17 +5,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { toHtmlLang } from "./index";
-import { navigateToLocale } from "./locale-navigation";
+import { navigateToLocale, type TranslatedArticle } from "./locale-navigation";
 
 export interface LocaleSwitchLinkProps {
-  readonly href: string;
+  readonly alternate: TranslatedArticle;
   readonly targetLocale: Locale;
   readonly className?: string;
   readonly children: ReactNode;
 }
 
 export function LocaleSwitchLink({
-  href,
+  alternate,
   targetLocale,
   className,
   children,
@@ -24,11 +24,11 @@ export function LocaleSwitchLink({
 
   return (
     <Link
-      href={href}
+      href={alternate.href}
       hrefLang={toHtmlLang(targetLocale)}
       onNavigate={(event) => {
         event.preventDefault();
-        navigateToLocale(href, targetLocale, router.push);
+        navigateToLocale(alternate, targetLocale, router.push);
       }}
       className={className}
     >
