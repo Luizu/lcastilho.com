@@ -4,8 +4,8 @@ translationKey: checkout-payments-pos
 locale: en
 index: "02"
 title: Checkout, Multi-Provider Payments & POS Latency
-summary: Cut POS receipt print latency from 155ms to 39ms, stopped a ~500-request ePay retry storm, eliminated ~40 daily production race errors, and supported 6+ combined payment methods.
-company: Stefanini LATAM · NIU / Ri Happy
+summary: I integrated payment providers into checkout, fixed failures affecting gift-card payments, and cut receipt printing time at the register from 155 ms to 39 ms.
+company: Stefanini LATAM · NIU
 role: Senior Software Engineer
 period: Nov 2025 – Present
 featured: true
@@ -30,23 +30,23 @@ stack:
 
 ## Problem & Constraints
 
-Store checkout terminals and web checkout shared the same order and payment orchestration layer. During peak retail hours, three production issues stacked on top of each other:
+Store registers and online checkout shared the same order and payment API. Three issues showed up in production:
 
-1. **POS `PRINT` latency sat at 155ms**, stalling cashiers right after payment capture while the API re-queried static store/fiscal metadata on every receipt.
-2. **Concurrent stock and payment callbacks** threw roughly 40 race-condition errors per day on `POST /order`, occasionally double-reserving inventory or leaving split payments half-captured.
-3. **An ePay gift-card integration retry bug** fired up to ~500 duplicate requests for a single card when the gateway returned a transient timeout, tripping provider rate limits.
+1. The POS `PRINT` endpoint took **155 ms**. Every receipt triggered another lookup of tax and store details.
+2. When stock and payment notifications arrived together, `POST /order` logged around **40 race-condition errors a day**. That could reserve stock twice or leave a combined payment only partly captured.
+3. When ePay timed out, a bug could send **roughly 500 requests** for the same gift card and hit the provider’s rate limit.
 
-At the same time, checkout needed to support combining **6+ gift cards alongside credit card or PIX** in a single order with clean rollback if any leg failed.
+Checkout also needed to support **6+ gift cards plus a credit card or PIX** in one order and undo completed payments if a later step failed.
 
 ## Architecture & Trade-offs
 
 ### Cutting POS Print Latency by 75% (155ms → 39ms)
 
-Profiling the `PRINT` endpoint showed over 110ms spent repeating joins for store fiscal headers, tax templates, and terminal capabilities that rarely changed during a business day. I introduced a short-TTL Redis read-through cache keyed by `(tenant_id, store_id, fiscal_version)` with explicit invalidation on back-office updates, plus trimmed redundant ORM hydration on `POST /order` (dropping order creation latency by 15%).
+Profiling the `PRINT` endpoint showed it spent more than 110 ms looking up tax and terminal details that rarely changed during the day. I put those details in a short-lived Redis cache that the back office clears on updates. I also removed data loading that `POST /order` didn’t need, cutting order-creation latency by **15%**.
 
 ### Eliminating ~40 Daily Race Errors & the ~500-Request ePay Storm
 
-For multi-leg checkout (gift cards + card/PIX), I moved reservation and capture state transitions into explicit PostgreSQL row-level locks (`SELECT ... FOR UPDATE`) paired with deterministic idempotency keys per payment leg. On the ePay client, we added an in-flight Redis lock + bounded exponential backoff with terminal error classification so non-retryable gift-card responses stop after the first attempt instead of looping ~500 times.
+In PostgreSQL, I locked the reservation row when changing its state. Each payment leg got an idempotency key to prevent a second capture. In the ePay integration, I used the queue to skip duplicate operations already in flight and stopped retries on failures that another request wouldn’t resolve.
 
 ```sql
 BEGIN;
@@ -68,11 +68,11 @@ COMMIT;
 
 ### Multi-Provider Orchestration
 
-Splitting payment execution into a provider-agnostic state machine (`AUTHORIZED` → `CAPTURED` | `COMPENSATED`) allowed cashiers and shoppers to stack 6+ gift cards with PIX or credit card while guaranteeing automatic compensation if the final payment leg declined.
+I gave each provider the same transitions for authorization, capture, and compensation. If the final payment was declined, the system could automatically undo the steps that had already succeeded.
 
 ## Results
 
-- **155ms → 39ms** (`-75%`) POS `PRINT` endpoint latency and **-15%** on `POST /order`.
-- **~500 → 1** ePay gift-card request per transaction, ending provider throttling incidents.
-- **~40 → 0** daily production concurrency and race-condition errors.
-- Reliable checkout combining **6+ gift cards with credit card or PIX** under one transactional state machine.
+- Receipt-printing latency went from **155 ms to 39 ms** (**-75%**); order-creation latency fell **15%**.
+- The integration only called ePay when needed. For the operation measured, requests went from **~500 to 1**.
+- Daily race-condition errors went from **~40 to 0**.
+- Checkout supported **6+ gift cards plus a credit card or PIX**, with automatic compensation if a payment was declined.

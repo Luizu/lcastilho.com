@@ -2,13 +2,8 @@ import { isLocale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
-import { CareerGitTimeline } from "@/modules/career/career-git-timeline";
-import {
-  getEducation,
-  getExperienceTimeline,
-  getSkillGroups,
-} from "@/modules/career/timeline-data";
+import { CareerExperience } from "@/modules/career/career-chapters";
+import { getEducation, getSkillGroups } from "@/modules/career/timeline-data";
 import { getDictionary } from "@/modules/i18n";
 import { buildPageMetadata } from "@/modules/seo/metadata";
 
@@ -39,7 +34,6 @@ export default async function AboutPage({ params }: AboutPageProps) {
   }
 
   const dict = getDictionary(locale);
-  const timeline = getExperienceTimeline(locale);
   const skills = getSkillGroups(locale);
   const education = getEducation(locale);
 
@@ -58,12 +52,6 @@ export default async function AboutPage({ params }: AboutPageProps) {
             <p className="max-w-[64ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
               {dict.aboutPage.intro}
             </p>
-            <div className="pt-1">
-              <AssistantTriggerButton
-                label={dict.assistantTriggerLabel}
-                className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-line-subtle bg-surface px-4 font-mono text-xs font-medium text-accent transition-colors duration-150 hover:border-accent-ring hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-              />
-            </div>
           </div>
 
           <div className="flex flex-col justify-end gap-3 md:col-span-4 md:items-end">
@@ -92,14 +80,20 @@ export default async function AboutPage({ params }: AboutPageProps) {
           </div>
         </header>
 
-        <section className="space-y-6">
+        <section
+          id="experience"
+          aria-labelledby="experience-heading"
+          className="scroll-mt-24 space-y-6"
+        >
           <div className="space-y-1.5">
-            <h2 className="text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+            <h2
+              id="experience-heading"
+              className="text-2xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-3xl"
+            >
               {dict.aboutPage.experienceHeading}
             </h2>
-            <p className="font-mono text-xs text-ink-tertiary">{dict.home.gitLogCommand}</p>
           </div>
-          <CareerGitTimeline entries={timeline} variant="full" />
+          <CareerExperience locale={locale} detailed />
         </section>
 
         <section className="space-y-8 border-t border-line-faint pt-14">

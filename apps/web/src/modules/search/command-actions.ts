@@ -10,7 +10,6 @@ export { getResumePdfPath } from "@/modules/career/timeline-data";
 export const CANONICAL_EMAIL = "contato@lcastilho.com";
 
 export type QuickActionId =
-  | "open-assistant"
   | "toggle-theme"
   | "toggle-locale"
   | "copy-email"
@@ -87,13 +86,6 @@ function getQuickActions(locale: Locale): CommandItem[] {
     case "en":
       return [
         {
-          id: "action:assistant",
-          kind: "action",
-          actionId: "open-assistant",
-          title: "Ask AI Assistant",
-          subtitle: "Query verified cases, metrics, and architecture",
-        },
-        {
           id: "action:theme",
           kind: "action",
           actionId: "toggle-theme",
@@ -105,7 +97,7 @@ function getQuickActions(locale: Locale): CommandItem[] {
           kind: "action",
           actionId: "toggle-locale",
           title: "Switch Language to PT-BR",
-          subtitle: "Preserve current route",
+          subtitle: "Read this page in Portuguese",
         },
         {
           id: "action:email",
@@ -118,26 +110,19 @@ function getQuickActions(locale: Locale): CommandItem[] {
           id: "action:cv",
           kind: "action",
           actionId: "download-cv",
-          title: "Download ATS Resume (EN PDF)",
-          subtitle: "1-page single-column ATS format",
+          title: "Download my CV in English",
+          subtitle: "One-page PDF",
         },
         {
           id: "action:contact",
           kind: "action",
           actionId: "open-contact",
           title: "Contact Luiz Castilho",
-          subtitle: "Send a recruiter or engineering inquiry",
+          subtitle: "Open the contact form",
         },
       ];
     case "pt-br":
       return [
-        {
-          id: "action:assistant",
-          kind: "action",
-          actionId: "open-assistant",
-          title: "Perguntar ao Assistente de IA",
-          subtitle: "Consulte cases verificados, métricas e arquitetura",
-        },
         {
           id: "action:theme",
           kind: "action",
@@ -149,8 +134,8 @@ function getQuickActions(locale: Locale): CommandItem[] {
           id: "action:locale",
           kind: "action",
           actionId: "toggle-locale",
-          title: "Mudar Idioma para Inglês (EN)",
-          subtitle: "Preserva a rota atual",
+          title: "Mudar para inglês",
+          subtitle: "Ler esta página em inglês",
         },
         {
           id: "action:email",
@@ -163,15 +148,15 @@ function getQuickActions(locale: Locale): CommandItem[] {
           id: "action:cv",
           kind: "action",
           actionId: "download-cv",
-          title: "Baixar Currículo ATS (PT-BR PDF)",
-          subtitle: "Formato ATS coluna única 1 página",
+          title: "Baixar currículo em português",
+          subtitle: "PDF de uma página",
         },
         {
           id: "action:contact",
           kind: "action",
           actionId: "open-contact",
           title: "Entrar em Contato",
-          subtitle: "Enviar mensagem para recrutamento ou engenharia",
+          subtitle: "Abrir o formulário de contato",
         },
       ];
     default: {

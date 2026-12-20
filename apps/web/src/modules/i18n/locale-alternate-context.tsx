@@ -1,37 +1,42 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import type { TranslatedArticle } from "./locale-navigation";
 
 interface LocaleAlternateContextValue {
-  readonly alternateHref: string | null;
-  readonly setAlternateHref: (href: string | null) => void;
+  readonly alternate: TranslatedArticle | null;
+  readonly setAlternate: (alternate: TranslatedArticle | null) => void;
 }
 
 const LocaleAlternateContext = createContext<LocaleAlternateContextValue>({
-  alternateHref: null,
-  setAlternateHref: () => {},
+  alternate: null,
+  setAlternate: () => {},
 });
 
 export function LocaleAlternateProvider({ children }: { readonly children: ReactNode }) {
-  const [alternateHref, setAlternateHref] = useState<string | null>(null);
+  const [alternate, setAlternate] = useState<TranslatedArticle | null>(null);
   return (
-    <LocaleAlternateContext.Provider value={{ alternateHref, setAlternateHref }}>
+    <LocaleAlternateContext.Provider value={{ alternate, setAlternate }}>
       {children}
     </LocaleAlternateContext.Provider>
   );
 }
 
-export function useLocaleAlternateHref(): string | null {
-  return useContext(LocaleAlternateContext).alternateHref;
+export function useLocaleAlternate(): TranslatedArticle | null {
+  return useContext(LocaleAlternateContext).alternate;
 }
 
-export function LocaleAlternateSync({ href }: { readonly href: string | null }) {
-  const { setAlternateHref } = useContext(LocaleAlternateContext);
+export function LocaleAlternateSync({
+  alternate,
+}: {
+  readonly alternate: TranslatedArticle | null;
+}) {
+  const { setAlternate } = useContext(LocaleAlternateContext);
 
   useEffect(() => {
-    setAlternateHref(href);
-    return () => setAlternateHref(null);
-  }, [href, setAlternateHref]);
+    setAlternate(alternate);
+    return () => setAlternate(null);
+  }, [alternate, setAlternate]);
 
   return null;
 }

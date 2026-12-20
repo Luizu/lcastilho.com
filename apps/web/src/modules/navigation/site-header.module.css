@@ -1,0 +1,46 @@
+.header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  border-bottom: 1px solid transparent;
+}
+.navFrame {
+  min-height: 76px;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .header {
+      animation: dock 1ms linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 240px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .navFrame {
+      animation: gather 1ms linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 240px;
+    }
+  }
+}
+@keyframes dock {
+  from {
+    background: var(--color-bg-canvas);
+    border-color: transparent;
+  }
+  to {
+    background: color-mix(in srgb, var(--color-bg-canvas) 96%, transparent);
+    backdrop-filter: blur(12px);
+    border-color: var(--color-border-subtle);
+  }
+}
+@keyframes gather {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -0.28rem;
+  }
+}

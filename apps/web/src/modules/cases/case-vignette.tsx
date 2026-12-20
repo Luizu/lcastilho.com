@@ -189,10 +189,12 @@ function renderKnownVignette(key: KnownVignetteKey, locale: Locale, index: strin
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-ink-tertiary">
               <span>
-                {isPt ? "Strangler migration sem downtime" : "Zero-downtime strangler migration"}
+                {isPt
+                  ? "Migração gradual, sem parar o serviço"
+                  : "Phased migration with no downtime"}
               </span>
               <span className="text-ink-secondary">
-                {isPt ? "Squad de 4 devs" : "4-engineer squad"}
+                {isPt ? "API no ar em 3 meses" : "API live in 3 months"}
               </span>
             </div>
           </div>

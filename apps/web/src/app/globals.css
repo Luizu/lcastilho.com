@@ -51,3 +51,57 @@ body {
   color: var(--shiki-light);
   background-color: transparent;
 }
+
+.nav-ruler {
+  position: absolute;
+  inset: auto auto -0.5rem 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--color-accent-primary);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-ruler {
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0.68, 0.28, 1),
+      width 0.26s cubic-bezier(0.2, 0.68, 0.28, 1);
+  }
+  .route-arrival {
+    animation: route-in 0.22s ease-out both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+@keyframes route-in {
+  from {
+    opacity: 0.83;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.route-curtain {
+  position: fixed;
+  z-index: 30;
+  inset: 76px 0 0;
+  background: var(--color-bg-canvas);
+  opacity: 0;
+  pointer-events: none;
+}
+.metric-digits {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+.metric-digits > span {
+  grid-area: 1 / 1;
+}
+.metric-reserve {
+  visibility: hidden;
+}
+.metric-visual {
+  justify-self: end;
+}

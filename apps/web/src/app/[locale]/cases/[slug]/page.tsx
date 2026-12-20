@@ -3,11 +3,12 @@ import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
-import { CaseVignette } from "@/modules/cases/case-vignette";
+import { MetricReveal } from "@/modules/career/metric-reveal";
+import styles from "@/modules/cases/case-editorial.module.css";
 import {
   findTranslatedCaseHref,
+  findTranslatedCaseNavigation,
   getCaseBySlug,
   getCaseStudies,
 } from "@/modules/content/repository";
@@ -82,19 +83,17 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
 
   const dict = getDictionary(locale);
   const targetLocale = getAlternateLocale(locale);
-  const translatedHref = findTranslatedCaseHref(doc, targetLocale);
+  const alternate = findTranslatedCaseNavigation(doc, targetLocale);
   const { frontmatter, headings } = doc;
+  const related = getCaseStudies(locale)
+    .filter((item) => item.frontmatter.slug !== slug)
+    .slice(0, 2);
   const articleJsonLd = buildTechArticleJsonLd(doc, getSiteUrl());
-  const casePrompt =
-    locale === "pt-br"
-      ? `Explique os principais trade-offs arquiteturais do case ${frontmatter.title}`
-      : `Explain the key architectural trade-offs in ${frontmatter.title}`;
-
   return (
     <article className="py-12 sm:py-16">
       <ReadingProgressBar />
       <JsonLd data={articleJsonLd} />
-      <LocaleAlternateSync href={translatedHref} />
+      <LocaleAlternateSync alternate={alternate} />
       <Container>
         <div className="mb-9 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
           <Link
@@ -103,9 +102,9 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
           >
             {dict.casesPage.backToCases}
           </Link>
-          {translatedHref ? (
+          {alternate ? (
             <LocaleSwitchLink
-              href={translatedHref}
+              alternate={alternate}
               targetLocale={targetLocale}
               className="rounded-full border border-line-subtle bg-surface px-3 py-1 text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
             >
@@ -114,68 +113,41 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
           ) : null}
         </div>
 
-        <header className="space-y-6 border-b border-line-faint pb-10">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-tertiary">
-              <span className="font-medium text-accent">
-                CASE {frontmatter.index} · {dict.casesPage.statusProduction.toUpperCase()}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{frontmatter.company}</span>
-              <span aria-hidden="true">·</span>
-              <span>{frontmatter.period}</span>
-            </div>
-
-            <h1 className="max-w-[24ch] text-3xl font-bold tracking-[-0.035em] text-ink-primary sm:text-5xl">
-              {frontmatter.title}
-            </h1>
-
-            <p className="max-w-[64ch] text-lg leading-relaxed text-ink-secondary sm:text-[19px]">
+        <header className={styles.mast} data-testid="case-mast">
+          <div className="space-y-5">
+            <p className="font-mono text-xs uppercase tracking-wide text-accent">
+              CASE {frontmatter.index} · {frontmatter.company}
+            </p>
+            <h1 className={styles.title}>{frontmatter.title}</h1>
+            <p className="max-w-[57ch] text-lg leading-relaxed text-ink-secondary">
               {frontmatter.summary}
             </p>
+            <p className={styles.caseMeta}>
+              <strong>{frontmatter.role}</strong> · {frontmatter.period}
+            </p>
           </div>
-
-          <dl className="grid grid-cols-1 gap-5 border-t border-line-faint pt-6 text-sm sm:grid-cols-3">
-            <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">
-                {dict.casesPage.companyLabel}
-              </dt>
-              <dd className="mt-1 font-medium text-ink-primary">{frontmatter.company}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">
-                {dict.casesPage.roleLabel}
-              </dt>
-              <dd className="mt-1 font-medium text-ink-primary">{frontmatter.role}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-tertiary">
-                {dict.casesPage.periodLabel}
-              </dt>
-              <dd className="mt-1 font-mono text-ink-primary">{frontmatter.period}</dd>
-            </div>
-          </dl>
-
-          <div className="grid grid-cols-1 gap-6 border-t border-line-faint pt-6 sm:grid-cols-3">
-            {frontmatter.metrics.map((metric, idx) => (
-              <div key={metric.label} className="flex flex-col gap-1">
-                <span
-                  className={`font-mono text-2xl font-semibold tabular-nums sm:text-3xl ${
-                    idx === 0 ? "text-accent" : "text-ink-primary"
-                  }`}
-                >
-                  {metric.value}
-                </span>
-                <span className="text-xs text-ink-tertiary">{metric.label}</span>
-              </div>
-            ))}
-          </div>
-
-          <CaseVignette doc={doc} locale={locale} variant="detail" />
+          <section
+            className={styles.score}
+            aria-label={frontmatter.outcomesHeading ?? dict.casesPage.statusProduction}
+          >
+            <h2 className={styles.scoreMeta}>
+              {frontmatter.outcomesHeading ?? (locale === "en" ? "Results" : "Resultados")}
+            </h2>
+            <dl>
+              {frontmatter.metrics.map((metric) => (
+                <div key={metric.label}>
+                  <dt className={styles.scoreValue}>
+                    <MetricReveal value={metric.value} locale={locale} />
+                  </dt>
+                  <dd>{metric.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </header>
 
-        <div className="grid grid-cols-1 items-start gap-12 pt-12 lg:grid-cols-[minmax(0,68ch)_256px] lg:justify-between">
-          <div className="min-w-0">
+        <div className={styles.reading}>
+          <div className={styles.readingBody}>
             <MdxRenderer
               source={doc.body}
               copyLabel={dict.codeBlock.copyLabel}
@@ -183,12 +155,15 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
             />
           </div>
 
-          <aside className="hidden flex-col gap-7 lg:sticky lg:top-24 lg:flex">
+          <aside className={styles.readingRail}>
             {headings.length > 0 ? (
-              <TableOfContents headings={headings} title={dict.blogPage.tocTitle} />
+              <TableOfContents
+                headings={headings}
+                title={locale === "en" ? "In this case" : "Neste case"}
+              />
             ) : null}
 
-            <div className="space-y-3 rounded-[8px] border border-line-faint bg-surface p-5">
+            <div className="space-y-3 border-t border-line-subtle pt-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
                 {dict.casesPage.stackLabel}
               </p>
@@ -202,16 +177,27 @@ export default async function CaseDetailPage({ params }: CaseDetailPageProps) {
                   </span>
                 ))}
               </div>
-              <AssistantTriggerButton
-                label={dict.casesPage.askAiCaseCta}
-                testId="case-rail-console-trigger"
-                initialInput={casePrompt}
-                className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-elevated px-3 font-mono text-xs text-ink-primary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              />
             </div>
           </aside>
         </div>
 
+        <nav
+          className={styles.related}
+          aria-label={locale === "en" ? "More case studies" : "Mais cases"}
+        >
+          <h2 className="font-mono text-xs uppercase tracking-wider text-accent">
+            {locale === "en" ? "More case studies" : "Mais cases"}
+          </h2>
+          {related.map((item) => (
+            <Link
+              className="block border-b border-line-subtle py-3 text-ink-primary hover:text-accent"
+              key={item.frontmatter.slug}
+              href={`/${locale}/cases/${item.frontmatter.slug}`}
+            >
+              {item.frontmatter.title}
+            </Link>
+          ))}
+        </nav>
         <EngagementBar type="case" slug={frontmatter.slug} copy={dict.engagement} />
       </Container>
     </article>

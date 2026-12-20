@@ -37,7 +37,7 @@ test("validates invalid contact form input, submits recruiter message, and has z
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/en/contact", { waitUntil: "networkidle" });
 
-  await expect(page.locator("h1")).toContainText("Start a Conversation");
+  await expect(page.locator("h1")).toContainText("Get in touch");
   await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute(
     "href",
     /\/en\/contact$/,
@@ -51,9 +51,9 @@ test("validates invalid contact form input, submits recruiter message, and has z
 
   // Fill valid recruiter inquiry and submit
   await page.getByLabel(/Name/i).fill("Ana Recruiter");
-  await page.getByLabel(/Work Email/i).fill("ana@startup.io");
+  await page.getByLabel(/Your email/i).fill("ana@startup.io");
   await page.getByLabel(/Company/i).fill("Acme AI");
-  await page.getByLabel(/Role or Context/i).fill("Staff Full Stack Engineer");
+  await page.getByLabel(/Subject/i).fill("Staff Full Stack Engineer");
   await page
     .getByLabel(/Message/i)
     .fill("We are hiring a Staff Full Stack & AI Engineer and would love to chat.");

@@ -4,8 +4,8 @@ translationKey: checkout-payments-pos
 locale: pt-br
 index: "02"
 title: Checkout, Pagamentos Multi-Provedor e Latência no PDV
-summary: Reduzi a latência de impressão no PDV de 155ms para 39ms, eliminei uma tempestade de ~500 retentativas na ePay, zerei ~40 erros diários de concorrência e suportei 6+ meios combinados.
-company: Stefanini LATAM · NIU / Ri Happy
+summary: Integrei provedores de pagamento ao checkout, corrigi falhas que afetavam o uso de vales-presente e reduzi o tempo de impressão do cupom no caixa de 155 ms para 39 ms.
+company: Stefanini LATAM · NIU
 role: Engenheiro de Software Sênior
 period: Nov 2025 – Atual
 featured: true
@@ -30,23 +30,23 @@ stack:
 
 ## Problema e Restrições
 
-Os terminais de caixa das lojas físicas e o checkout web compartilhavam a mesma camada de orquestração de pedidos e pagamentos. Em horários de pico, três problemas em produção se acumulavam:
+O caixa da loja e o checkout online usavam a mesma API de pedidos e pagamentos. Em produção, havia três problemas:
 
-1. **A latência do endpoint `PRINT` no PDV ficava em 155ms**, segurando o caixa logo após a aprovação do pagamento porque a API refazia joins de metadados fiscais e de loja a cada comprovante.
-2. **Callbacks concorrentes de estoque e pagamento** geravam cerca de 40 erros diários de race condition em `POST /order`, causando reservas duplicadas ou capturas parciais em pagamentos combinados.
-3. **Um bug de retry na integração de vale-presente ePay** disparava até ~500 requisições duplicadas para o mesmo cartão em timeouts transitórios, estourando o rate limit do provedor.
+1. A rota `PRINT` do caixa levava **155 ms**. A cada cupom, a API buscava de novo dados fiscais e da loja.
+2. Quando notificações de estoque e pagamento chegavam juntas, o `POST /order` registrava cerca de **40 erros de concorrência por dia**. Isso podia duplicar reservas ou deixar um pagamento combinado pela metade.
+3. Quando a ePay demorava a responder, uma falha na integração podia disparar até **cerca de 500 requisições** para o mesmo vale-presente e atingir o limite do provedor.
 
-Em paralelo, o checkout precisava combinar **6+ vale-presentes com cartão de crédito ou PIX** no mesmo pedido, com estorno limpo caso qualquer etapa falhasse.
+Um pedido também precisava aceitar **6+ vales-presente com cartão ou PIX** e desfazer as etapas já concluídas se alguma falhasse.
 
 ## Arquitetura e Trade-offs
 
 ### Corte de 75% na Latência de Impressão no PDV (155ms → 39ms)
 
-O profiling do `PRINT` mostrou mais de 110ms gastos repetindo consultas de cabeçalho fiscal, regras tributárias e capacidades do terminal que quase não mudam durante o expediente. Coloquei cache read-through no Redis com TTL curto indexado por `(tenant_id, store_id, fiscal_version)` e invalidação explícita no back-office, além de enxugar hidratação redundante no `POST /order` (-15% na criação de pedidos).
+A medição da rota `PRINT` mostrou que mais de 110 ms iam para consultas de dados fiscais e do terminal que raramente mudavam durante o dia. Coloquei esses dados em um cache de curta duração no Redis, que o back-office invalida quando os dados mudam. Também removi o carregamento de dados que o `POST /order` não usava, reduzindo a latência de criação do pedido em **15%**.
 
 ### Zerando ~40 Erros Diários de Race e a Tempestade na ePay
 
-Para pagamentos combinados (vale-presentes + cartão/PIX), movi as transições de reserva e captura para locks explícitos de linha no PostgreSQL (`SELECT ... FOR UPDATE`) combinados com chaves de idempotência determinísticas por parcela. No cliente ePay, adicionei lock in-flight no Redis e classificação estrita de erros terminais para interromper falhas não recuperáveis na primeira tentativa.
+No PostgreSQL, passei a bloquear a linha da reserva ao mudar seu estado. Cada parte do pagamento ganhou uma chave de idempotência para evitar uma segunda captura. Na integração com a ePay, usei a fila para deduplicar operações em andamento e interrompi as retentativas para falhas que não seriam resolvidas com uma nova chamada.
 
 ```sql
 BEGIN;
@@ -68,11 +68,11 @@ COMMIT;
 
 ### Orquestração Multi-Provedor
 
-Separar a execução de pagamentos em uma máquina de estados agnóstica de provedor (`AUTHORIZED` → `CAPTURED` | `COMPENSATED`) permitiu combinar 6+ vale-presentes com PIX ou cartão garantindo compensação automática se a última etapa recusasse.
+Passei a controlar autorização, captura e compensação com as mesmas transições, qualquer que fosse o provedor. Assim, se o último pagamento fosse recusado, o sistema podia desfazer automaticamente as etapas já concluídas.
 
 ## Resultados
 
-- **155ms → 39ms** (`-75%`) na latência do `PRINT` no PDV e **-15%** no `POST /order`.
-- **~500 → 1** requisição por vale-presente na ePay, encerrando bloqueios por rate limit.
-- **~40 → 0** erros diários de concorrência e race condition em produção.
-- Checkout estável combinando **6+ vale-presentes com cartão de crédito ou PIX** sob uma única máquina de estados.
+- A latência de impressão do cupom passou de **155 ms para 39 ms** (**-75%**); a latência na criação do pedido caiu **15%**.
+- A integração passou a consultar a ePay só quando precisava. A operação medida passou de **~500 para 1 requisição**.
+- Os erros diários de concorrência passaram de **~40 para 0**.
+- O checkout passou a combinar **6+ vales-presente com cartão ou PIX**, com compensação automática em caso de recusa.

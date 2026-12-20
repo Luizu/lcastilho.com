@@ -1,62 +1,59 @@
 import type { Locale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import Link from "next/link";
-import { CareerGitTimeline } from "@/modules/career/career-git-timeline";
-import { getExperienceTimeline } from "@/modules/career/timeline-data";
+import { CareerExperience } from "@/modules/career/career-chapters";
+import { getResumePdfPath } from "@/modules/career/timeline-data";
 import type { Dictionary } from "@/modules/i18n";
 
-export interface ExperienceSectionProps {
+const cvLink =
+  "inline-flex min-h-11 items-center rounded-md border border-line-subtle px-3.5 font-mono text-xs text-ink-primary hover:border-accent focus-visible:outline-accent";
+export function ExperienceSection({
+  locale,
+  dict,
+}: {
   readonly locale: Locale;
   readonly dict: Dictionary;
-}
-
-export function ExperienceSection({ locale, dict }: ExperienceSectionProps) {
-  const timeline = getExperienceTimeline(locale);
-
+}) {
   return (
-    <section className="border-t border-line-faint py-20 sm:py-24">
-      <Container className="space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="space-y-2">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="scroll-mt-24 border-t border-line-faint py-20 sm:py-24"
+    >
+      <Container>
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-accent">
               {dict.home.experienceIndex}
             </p>
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-[36px]">
+            <h2
+              id="experience-heading"
+              className="text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl"
+            >
               {dict.home.experienceTitle}
             </h2>
-            <p className="font-mono text-xs text-ink-tertiary">{dict.home.gitLogCommand}</p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href="/resume/Luiz_Castilho_CV_PTBR.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center rounded-[6px] border border-line-subtle bg-surface px-3.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-line-strong hover:bg-elevated"
-            >
-              {dict.home.resumePtLabel}
-            </a>
-            <a
-              href="/resume/Luiz_Castilho_Resume_EN.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center rounded-[6px] border border-line-subtle bg-surface px-3.5 font-mono text-xs font-medium text-ink-primary transition-colors hover:border-line-strong hover:bg-elevated"
-            >
-              {dict.home.resumeEnLabel}
-            </a>
+          <div className="flex flex-wrap gap-2">
+            {(["pt-br", "en"] as const).map((lang) => (
+              <a
+                key={lang}
+                className={cvLink}
+                href={getResumePdfPath(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {lang === "en" ? dict.home.resumeEnLabel : dict.home.resumePtLabel}
+              </a>
+            ))}
           </div>
-        </div>
-
-        <CareerGitTimeline entries={timeline} variant="compact" />
-
-        <div className="pt-2">
-          <Link
-            href={`/${locale}/about`}
-            className="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-strong"
-          >
-            {dict.home.fullAboutLink}
-          </Link>
-        </div>
+        </header>
+        <CareerExperience locale={locale} />
+        <Link
+          href={`/${locale}/about`}
+          className="inline-flex min-h-11 items-center font-mono text-xs font-medium text-accent hover:underline"
+        >
+          {dict.home.fullAboutLink}
+        </Link>
       </Container>
     </section>
   );

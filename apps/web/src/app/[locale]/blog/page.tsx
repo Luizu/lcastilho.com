@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { collectUniqueTags, filterPostsByTag } from "@/modules/blog/blog-helpers";
+import styles from "@/modules/blog/editorial.module.css";
+import { JournalIndex } from "@/modules/blog/journal-index";
 import { getBlogPosts } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
 import { buildPageMetadata } from "@/modules/seo/metadata";
@@ -49,14 +51,14 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   return (
     <div className="py-14 sm:py-20">
       <Container>
-        <header className="flex flex-col gap-5 pb-10 sm:flex-row sm:items-end sm:justify-between">
+        <header
+          className={`flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between ${styles.masthead}`}
+        >
           <div className="max-w-3xl space-y-3">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
               {dict.blogPage.indexLabel}
             </p>
-            <h1 className="text-3xl font-bold tracking-[-0.03em] text-ink-primary sm:text-5xl">
-              {dict.blogPage.title}
-            </h1>
+            <h1 className={styles.mastTitle}>{dict.blogPage.title}</h1>
             <p className="max-w-[60ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
               {dict.blogPage.subtitle}
             </p>
@@ -109,64 +111,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
             <p className="text-sm text-ink-secondary">{dict.blogPage.emptyTagState}</p>
           </div>
         ) : (
-          <div className="border-t border-line-faint">
-            {posts.map((post) => {
-              const { frontmatter, readingTimeMinutes } = post;
-              const href = `/${locale}/blog/${frontmatter.slug}`;
-
-              return (
-                <article
-                  key={frontmatter.slug}
-                  className="grid grid-cols-1 gap-4 rounded-[6px] border-b border-line-faint py-8 transition-colors duration-150 hover:bg-subtle md:grid-cols-[175px_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:px-4 motion-reduce:transition-none"
-                >
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-mono text-xs text-ink-tertiary tabular-nums md:flex-col md:gap-1">
-                    <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
-                    <span className="md:hidden" aria-hidden="true">
-                      ·
-                    </span>
-                    <span>
-                      {readingTimeMinutes} {dict.blogPage.minReadSuffix}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col gap-2.5">
-                    <h2 className="text-xl font-semibold tracking-[-0.02em] text-ink-primary sm:text-2xl">
-                      <Link
-                        href={href}
-                        className="transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                      >
-                        {frontmatter.title}
-                      </Link>
-                    </h2>
-
-                    <p className="max-w-[66ch] text-[15px] leading-relaxed text-ink-secondary">
-                      {frontmatter.summary}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {frontmatter.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-line-faint bg-surface px-2.5 py-0.5 font-mono text-[11px] text-ink-tertiary"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="md:text-right">
-                    <Link
-                      href={href}
-                      className="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-strong"
-                    >
-                      {dict.home.readPostLabel}
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <JournalIndex posts={posts} locale={locale} dict={dict} />
         )}
       </Container>
     </div>

@@ -1,6 +1,7 @@
 import type { CaseStudyDocument, Locale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import Link from "next/link";
+import styles from "@/modules/cases/case-editorial.module.css";
 import { CaseFilterGrid } from "@/modules/cases/case-filter-grid";
 import type { Dictionary } from "@/modules/i18n";
 
@@ -16,12 +17,7 @@ export function SelectedWorkSection({ locale, dict, cases }: SelectedWorkSection
       <Container className="space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
-              {dict.home.selectedWorkIndex}
-            </p>
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] text-ink-primary sm:text-[36px]">
-              {dict.home.selectedWorkTitle}
-            </h2>
+            <h2 className={styles.title}>{dict.home.selectedWorkTitle}</h2>
             <p className="max-w-[56ch] text-base text-ink-secondary">
               {dict.home.selectedWorkSubtitle}
             </p>

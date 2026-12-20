@@ -1,35 +1,38 @@
 "use client";
 
 import type { Locale } from "@portfolio/content/client";
-import type { MouseEvent, ReactNode } from "react";
-import { LOCALE_COOKIE_NAME } from "./index";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
+import { toHtmlLang } from "./index";
+import { navigateToLocale, type TranslatedArticle } from "./locale-navigation";
 
 export interface LocaleSwitchLinkProps {
-  readonly href: string;
+  readonly alternate: TranslatedArticle;
   readonly targetLocale: Locale;
   readonly className?: string;
   readonly children: ReactNode;
 }
 
 export function LocaleSwitchLink({
-  href,
+  alternate,
   targetLocale,
   className,
   children,
 }: LocaleSwitchLinkProps) {
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-      return;
-    }
-    event.preventDefault();
-    // biome-ignore lint/suspicious/noDocumentCookie: lightweight first-party locale preference cookie
-    document.cookie = `${LOCALE_COOKIE_NAME}=${targetLocale}; path=/; max-age=31536000; samesite=lax`;
-    window.location.assign(href);
-  };
+  const router = useRouter();
 
   return (
-    <a href={href} onClick={handleClick} className={className}>
+    <Link
+      href={alternate.href}
+      hrefLang={toHtmlLang(targetLocale)}
+      onNavigate={(event) => {
+        event.preventDefault();
+        navigateToLocale(alternate, targetLocale, router.push);
+      }}
+      className={className}
+    >
       {children}
-    </a>
+    </Link>
   );
 }

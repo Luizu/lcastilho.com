@@ -22,6 +22,7 @@ export const caseFrontmatterSchema = z.object({
   period: z.string().min(4),
   featured: z.boolean().default(false),
   publishedAt: isoDateSchema,
+  outcomesHeading: z.string().min(1).optional(),
   metrics: z.array(metricItemSchema).min(1),
   stack: z.array(z.string().min(1)).min(1),
   singleLocale: z.boolean().optional(),

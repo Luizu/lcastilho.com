@@ -2,6 +2,7 @@ import { isLocale } from "@portfolio/content";
 import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import styles from "@/modules/cases/case-editorial.module.css";
 import { CaseFilterGrid } from "@/modules/cases/case-filter-grid";
 import { getCaseStudies } from "@/modules/content/repository";
 import { getDictionary } from "@/modules/i18n";
@@ -43,9 +44,7 @@ export default async function CasesPage({ params }: CasesPageProps) {
           <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-accent">
             {dict.casesPage.indexLabel}
           </p>
-          <h1 className="text-3xl font-bold tracking-[-0.03em] text-ink-primary sm:text-5xl">
-            {dict.casesPage.title}
-          </h1>
+          <h1 className={styles.title}>{dict.casesPage.title}</h1>
           <p className="max-w-[60ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
             {dict.casesPage.subtitle}
           </p>

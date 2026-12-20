@@ -3,12 +3,13 @@ import { Container } from "@portfolio/design-system";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AssistantTriggerButton } from "@/modules/assistant/assistant-trigger-button";
 import { getAdjacentPosts } from "@/modules/blog/blog-helpers";
+import styles from "@/modules/blog/editorial.module.css";
 import { TableOfContents } from "@/modules/blog/table-of-contents";
 import { getResumePdfPath } from "@/modules/career/timeline-data";
 import {
   findTranslatedPostHref,
+  findTranslatedPostNavigation,
   getBlogPostBySlug,
   getBlogPosts,
 } from "@/modules/content/repository";
@@ -84,22 +85,17 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
 
   const dict = getDictionary(locale);
   const targetLocale = getAlternateLocale(locale);
-  const translatedHref = findTranslatedPostHref(doc, targetLocale);
+  const alternate = findTranslatedPostNavigation(doc, targetLocale);
   const allPosts = getBlogPosts(locale);
   const { previous, next } = getAdjacentPosts(allPosts, slug);
   const { frontmatter, readingTimeMinutes, headings } = doc;
   const articleJsonLd = buildTechArticleJsonLd(doc, getSiteUrl());
   const resumeHref = getResumePdfPath(locale);
-  const articlePrompt =
-    locale === "pt-br"
-      ? `Resuma as principais decisões técnicas do artigo "${frontmatter.title}"`
-      : `Summarize the key engineering decisions in "${frontmatter.title}"`;
-
   return (
     <article className="py-12 sm:py-16">
       <ReadingProgressBar />
       <JsonLd data={articleJsonLd} />
-      <LocaleAlternateSync href={translatedHref} />
+      <LocaleAlternateSync alternate={alternate} />
       <Container>
         <div className="mb-9 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
           <Link
@@ -108,9 +104,9 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
           >
             {dict.blogPage.backToBlog}
           </Link>
-          {translatedHref ? (
+          {alternate ? (
             <LocaleSwitchLink
-              href={translatedHref}
+              alternate={alternate}
               targetLocale={targetLocale}
               className="rounded-full border border-line-subtle bg-surface px-3 py-1 text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
             >
@@ -119,45 +115,45 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
           ) : null}
         </div>
 
-        <header className="space-y-5 border-b border-line-faint pb-10">
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-tertiary tabular-nums">
-            <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
-            <span aria-hidden="true">·</span>
-            <span>
-              {readingTimeMinutes} {dict.blogPage.minReadSuffix}
-            </span>
-            <span aria-hidden="true">·</span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {frontmatter.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`}
-                  className="inline-flex items-center rounded-full border border-line-subtle bg-surface px-2.5 py-0.5 text-[11px] text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
-                >
-                  {tag}
-                </Link>
-              ))}
+        <header className={styles.articleHead} data-testid="article-cover">
+          <div className="min-w-0 space-y-5">
+            <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ink-tertiary tabular-nums">
+              <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
+              <span aria-hidden="true">·</span>
+              <span>
+                {readingTimeMinutes} {dict.blogPage.minReadSuffix}
+              </span>
+              <span aria-hidden="true">·</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {frontmatter.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/${locale}/blog?tag=${encodeURIComponent(tag)}`}
+                    className="inline-flex items-center rounded-full border border-line-subtle bg-surface px-2.5 py-0.5 text-[11px] text-ink-secondary transition-colors hover:border-accent-ring hover:text-accent"
+                  >
+                    {tag}
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <h1 className="max-w-[24ch] text-3xl font-bold tracking-[-0.035em] text-ink-primary sm:text-5xl">
-            {frontmatter.title}
-          </h1>
+            <h1 className={styles.articleTitle}>{frontmatter.title}</h1>
 
-          <p className="max-w-[64ch] text-lg leading-relaxed text-ink-secondary sm:text-[19px]">
-            {frontmatter.summary}
-          </p>
+            <p className="max-w-[64ch] text-lg leading-relaxed text-ink-secondary sm:text-[19px]">
+              {frontmatter.summary}
+            </p>
 
-          <div className="flex items-center gap-3 pt-2">
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-line-subtle bg-surface font-mono text-xs font-semibold text-accent"
-            >
-              LC
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-ink-primary">Luiz Castilho</p>
-              <p className="text-xs text-ink-tertiary">{dict.blogPage.authorRole}</p>
+            <div className="flex items-center gap-3 pt-2">
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-line-subtle bg-surface font-mono text-xs font-semibold text-accent"
+              >
+                LC
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-ink-primary">Luiz Castilho</p>
+                <p className="text-xs text-ink-tertiary">{dict.blogPage.authorRole}</p>
+              </div>
             </div>
           </div>
         </header>
@@ -173,21 +169,6 @@ export default async function BlogPostDetailPage({ params }: BlogPostDetailPageP
 
           <aside className="hidden flex-col gap-7 lg:sticky lg:top-24 lg:flex">
             <TableOfContents headings={headings} title={dict.blogPage.tocTitle} />
-
-            <div className="space-y-3 rounded-[8px] border border-line-faint bg-surface p-5">
-              <p className="font-mono text-[11px] font-medium text-accent">
-                {dict.blogPage.askAiTitle}
-              </p>
-              <p className="text-[13px] leading-relaxed text-ink-secondary">
-                {dict.blogPage.askAiBody}
-              </p>
-              <AssistantTriggerButton
-                label={dict.blogPage.askAiCta}
-                testId="blog-rail-console-trigger"
-                initialInput={articlePrompt}
-                className="inline-flex min-h-9 w-full items-center justify-center rounded-[6px] border border-line-subtle bg-elevated px-3 py-2 text-center font-mono text-xs leading-snug text-ink-primary transition-colors hover:border-accent-ring hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              />
-            </div>
           </aside>
         </div>
 

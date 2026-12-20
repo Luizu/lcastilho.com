@@ -9,7 +9,7 @@ test("renders Recent Posts on Home, navigates to /en/blog, filters by tag, opens
   // 1. Recent Posts section visible on /en
   const recentPosts = page.getByTestId("recent-posts-section");
   await expect(recentPosts).toBeVisible();
-  await expect(recentPosts).toContainText("04 / RECENT POSTS");
+  await expect(recentPosts).toContainText("Recent articles");
   await expect(
     recentPosts.getByRole("link", {
       name: "Fixing PostgreSQL Race Conditions and Payment Retry Storms",
@@ -19,7 +19,7 @@ test("renders Recent Posts on Home, navigates to /en/blog, filters by tag, opens
   // 2. Navigate to /en/blog via header Blog link
   await page.locator("header").getByRole("link", { name: "Blog", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/blog$/);
-  await expect(page.locator("h1")).toContainText("Engineering Notes & Deep Dives");
+  await expect(page.locator("h1")).toContainText("Engineering notes");
 
   // 3. Filter by PostgreSQL tag
   const tagFilters = page.getByTestId("blog-tag-filters");
@@ -106,4 +106,16 @@ test("renders /en/blog and article detail without horizontal overflow on mobile 
   await blogLink.click();
   await expect(page).toHaveURL(/\/en\/blog$/);
   await expect(page.getByTestId("mobile-nav-panel")).toHaveCount(0);
+});
+
+test("editorial article index and reading page have no decorative icon grid", async ({ page }) => {
+  for (const locale of ["en", "pt-br"]) {
+    await page.goto(`/${locale}/blog`);
+    const lead = page.getByTestId("journal-lead");
+    await expect(lead.getByRole("heading")).toBeVisible();
+    await expect(page.getByTestId("journal-entry")).toHaveCount(1);
+    await expect(page.getByTestId("journal-artwork")).toHaveCount(0);
+    await lead.getByRole("link").click();
+    await expect(page.getByTestId("article-cover").getByRole("heading")).toBeVisible();
+  }
 });

@@ -2,7 +2,6 @@ import { isLocale } from "@portfolio/content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getBlogPosts, getCaseStudies } from "@/modules/content/repository";
-import { AiWorkflowSection } from "@/modules/home/ai-workflow-section";
 import { ExperienceSection } from "@/modules/home/experience-section";
 import { HomeHero } from "@/modules/home/home-hero";
 import { RecentPostsSection } from "@/modules/home/recent-posts-section";
@@ -44,7 +43,6 @@ export default async function LocaleHomePage({ params }: LocaleHomePageProps) {
     <>
       <HomeHero locale={locale} dict={dict} />
       <SelectedWorkSection locale={locale} dict={dict} cases={cases} />
-      <AiWorkflowSection dict={dict} />
       <ExperienceSection locale={locale} dict={dict} />
       <RecentPostsSection locale={locale} dict={dict} posts={posts} />
     </>

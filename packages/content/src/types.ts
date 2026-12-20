@@ -25,6 +25,7 @@ export interface CaseStudyFrontmatter {
   readonly period: string;
   readonly featured: boolean;
   readonly publishedAt: string;
+  readonly outcomesHeading?: string | undefined;
   readonly metrics: readonly MetricItem[];
   readonly stack: readonly string[];
   readonly singleLocale?: boolean | undefined;

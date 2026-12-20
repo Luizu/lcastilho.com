@@ -4,19 +4,20 @@ translationKey: omnichannel-logistics
 locale: en
 index: "01"
 title: Omnichannel Logistics & Unified Commerce
-summary: Built deploy-free freight rules, split checkout, cursor-paginated history across 349,000 in-store and online orders, and cut CI time by 66% across 12,553 tests.
-company: Stefanini LATAM · NIU / Ri Happy
+summary: I built the logistics module for a white-label e-commerce platform. Checkout split orders across stores based on polygon-defined service areas. Store staff could dispatch in one step and update shipping rules without a release.
+company: Stefanini LATAM · NIU
 role: Senior Software Engineer
 period: Nov 2025 – Present
 featured: true
 publishedAt: "2026-12-01"
+outcomesHeading: What changed
 metrics:
-  - value: "349,000"
-    label: Unified orders
-  - value: "-66%"
-    label: CI across 12,553 tests
   - value: "3 → 1"
-    label: Dispatch steps
+    label: Manual dispatch steps
+  - value: "~349k"
+    label: Existing in-store orders added to online history
+  - value: Store staff
+    label: Who can change shipping rules
 stack:
   - TypeScript
   - Node.js
@@ -31,19 +32,21 @@ stack:
 
 ## Problem & Constraints
 
-Retail operations ran across six repositories and three separate backend services: an e-commerce order service, a store-fulfillment API, and a legacy POS archive holding roughly 349,000 historical in-store purchases. Operations teams could not adjust regional shipping tables, delivery zones, or store-pickup rules without opening an engineering ticket and waiting for a release window.
+As part of Stefanini’s NIU team, I built the logistics module for a white-label e-commerce platform. Ri Happy was one of its customers. At checkout, I implemented order splitting across stores based on polygon-defined delivery areas that determined which stores could fulfill a delivery.
 
-On the fulfillment side, dispatching an order required operators to click through three manual steps across two screens. Any network hiccup or double-click created duplicate carrier labels and left webhook state out of sync.
+E-commerce, store fulfillment, and the point-of-sale archive ran across three services and six repositories. To update a shipping table, delivery zone, or pickup rule, the operations team had to file a ticket and wait for a release.
+
+Dispatch took three steps across two screens. A double-click or a retry after a network failure could leave the carrier with two shipping labels for the same order.
 
 ## Architecture & Trade-offs
 
 ### Deploy-Free Freight Policies & XLSX Imports
 
-I designed a back-office control plane where operations uploads versioned XLSX freight spreadsheets. Each upload runs schema validation (postal code ranges, weight brackets, carrier SLA bounds) before committing a new active policy snapshot to PostgreSQL. The product-page freight quote endpoint, split checkout calculator, and stock-aware store pickup service all evaluate the same versioned snapshot, eliminating drift between what a customer sees on the product page and what checkout charges.
+I built a back-office screen where the operations team could upload XLSX shipping tables. The system checks postal codes, weight ranges, and delivery times before activating a new version in PostgreSQL. Product pages, split checkout, and store pickup all use the same version, so the rules behind the first quote are the ones checkout applies.
 
 ### Idempotent One-Click Dispatch
 
-We collapsed the three-step manual dispatch flow into a single idempotent command keyed by `(tenant_id, order_id, dispatch_attempt_version)`. Carrier webhook events update state transitions monotonically so out-of-order deliveries or retries never regress a shipped order back to pending.
+I replaced the three steps with one action the team could safely retry without sending a second shipment. The key identifies the storefront, the order, and the dispatch attempt. A late carrier notification can’t move a dispatched order back to pending.
 
 ```ts
 export async function dispatchOrder(
@@ -83,15 +86,15 @@ export async function dispatchOrder(
 
 ### Cursor-Paginated Unified Order History
 
-Merging ~349,000 in-store orders with online orders across three services broke traditional `OFFSET` pagination and timed out whenever a store-level endpoint lagged. I implemented a composite cursor `(created_at, source_service, external_id)` that fans out with strict per-service timeouts. If one upstream store service degrades, the aggregator returns available orders with a partial-source flag instead of failing the customer's account page.
+Store purchases and online orders came from three services. `OFFSET` pagination didn’t work well across those sources, so I used a cursor made up of the date, source service, and order ID. If one source takes too long to answer, the page shows the available orders and marks the list as incomplete.
 
 ### Cutting CI Runtime by 66%
 
-Across the six repositories, 12,553 automated tests were running serially through `ts-node` and sharing a single database instance, pushing CI runs past 30 minutes. I replaced the test transpiler with SWC and split integration suites across isolated ephemeral schemas per worker. Total CI runtime dropped by 66% with identical assertion coverage, making small daily deploys practical again.
+All 12,553 tests ran in sequence and shared a single database. I switched to SWC and ran integration suites in parallel, with an isolated database per worker. CI took 66% less time with the same tests.
 
 ## Results
 
-- **349,000** historical in-store orders unified with online order history across 3 services with graceful fallback.
-- **3 → 1** dispatch workflow reduction with idempotent webhook-tracked execution.
-- **-66%** CI runtime across **12,553** automated tests via SWC and parallel isolated databases.
-- Freight table and delivery-zone changes shipped directly by operations without engineering deploys.
+- **349,000** in-store purchases became visible in the online order history, using data from three services.
+- **3 → 1** manual dispatch steps, with retries that don’t create a second shipment.
+- **-66%** CI runtime across **12,553** tests.
+- The operations team can update shipping tables and delivery zones without waiting for a deploy.
