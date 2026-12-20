@@ -49,7 +49,6 @@ interface OgLocaleDefaults {
   readonly eyebrow: string;
   readonly title: string;
   readonly roleLine: string;
-  readonly portfolioRole: string;
 }
 
 function getOgLocaleDefaults(locale: Locale): OgLocaleDefaults {
@@ -59,14 +58,12 @@ function getOgLocaleDefaults(locale: Locale): OgLocaleDefaults {
         eyebrow: "PORTFOLIO",
         title: "Senior Full Stack, AI & Systems Architecture",
         roleLine: "Senior Full Stack · AI · Systems Architect",
-        portfolioRole: "Senior Full Stack & AI Engineer",
       };
     case "pt-br":
       return {
         eyebrow: "PORTFÓLIO",
         title: "Engenharia Full Stack Sênior, IA & Arquitetura de Sistemas",
         roleLine: "Full Stack Sênior · IA · Arquiteto de Sistemas",
-        portfolioRole: "Engenheiro Full Stack Sênior & IA",
       };
     default: {
       const exhaustive: never = locale;
@@ -77,25 +74,25 @@ function getOgLocaleDefaults(locale: Locale): OgLocaleDefaults {
 
 const logoDataUrlCache = new Map<string, string>();
 
-function loadBrandLogoDataUrl(logoFilename: string): string {
-  const cached = logoDataUrlCache.get(logoFilename);
-  if (cached) {
-    return cached;
-  }
-
+function readBrandAsset(filename: string): Buffer {
   const cwd = process.cwd();
   const candidates = [
-    path.join(cwd, "public", "brand", logoFilename),
-    path.join(cwd, "apps", "web", "public", "brand", logoFilename),
+    path.join(cwd, "public", "brand", filename),
+    path.join(cwd, "apps", "web", "public", "brand", filename),
   ];
-  const logoPath = candidates.find((candidate) => fs.existsSync(candidate));
-  if (!logoPath) {
-    throw new Error(`Brand logo not found for ${logoFilename}; checked: ${candidates.join(", ")}`);
+  const assetPath = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!assetPath) {
+    throw new Error(`Brand asset not found for ${filename}; checked: ${candidates.join(", ")}`);
   }
+  return fs.readFileSync(assetPath);
+}
 
-  const buffer = fs.readFileSync(logoPath);
-  const dataUrl = `data:image/png;base64,${buffer.toString("base64")}`;
-  logoDataUrlCache.set(logoFilename, dataUrl);
+function loadBrandLogoDataUrl(filename: string): string {
+  const cached = logoDataUrlCache.get(filename);
+  if (cached) return cached;
+
+  const dataUrl = `data:image/png;base64,${readBrandAsset(filename).toString("base64")}`;
+  logoDataUrlCache.set(filename, dataUrl);
   return dataUrl;
 }
 
@@ -107,49 +104,110 @@ const imageOptions = {
   },
 };
 
-let nameFont: Buffer | undefined;
+let coverFonts: { regular: Buffer; bold: Buffer } | undefined;
 
-function loadNameFont(): Buffer {
-  if (nameFont) return nameFont;
-  // Gelasio is an openly licensed alternative to the hero's Georgia on the server.
-  const filename = "og-gelasio-regular.ttf";
-  const cwd = process.cwd();
-  const fontPath = [
-    path.join(cwd, "public", "brand", filename),
-    path.join(cwd, "apps", "web", "public", "brand", filename),
-  ].find((candidate) => fs.existsSync(candidate));
-  if (!fontPath) throw new Error("Portfolio card font not found");
-  nameFont = fs.readFileSync(fontPath);
-  return nameFont;
-}
+function renderPortfolioCard(variant: OgThemeVariant, locale: Locale) {
+  const palette = getOgThemePalette(variant);
+  const markVariant = variant === "dark" ? "light" : "dark";
+  const markPalette = getOgThemePalette(markVariant);
+  const markSrc = loadBrandLogoDataUrl(`icon-lc-${markVariant}.png`);
+  const heading =
+    locale === "pt-br" ? ["Engenheiro de", "software sênior"] : ["Senior software", "engineer"];
+  const specialty = locale === "pt-br" ? "Full Stack & IA" : "Full Stack & AI";
 
-function renderPortfolioCard(palette: OgThemePalette, copy: OgLocaleDefaults) {
+  coverFonts ??= {
+    regular: readBrandAsset("og-ibm-plex-sans-regular.ttf"),
+    bold: readBrandAsset("og-ibm-plex-sans-bold.ttf"),
+  };
+
   return new ImageResponse(
     <div
       style={{
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 25,
         backgroundColor: palette.bg,
         color: palette.inkPrimary,
-        fontFamily: "Gelasio",
+        fontFamily: "LC Cover Sans",
       }}
     >
-      <div style={{ display: "flex", fontSize: 146, letterSpacing: -10, lineHeight: 0.96 }}>
-        <span>Luiz Castilho</span>
-        <span style={{ color: palette.accent }}>.</span>
+      <div style={{ width: 722, height: "100%", display: "flex", position: "relative" }}>
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            top: 51,
+            left: 61,
+            fontSize: 42,
+            fontWeight: 700,
+          }}
+        >
+          Luiz Castilho
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            position: "absolute",
+            top: 193,
+            left: 61,
+            right: 59,
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              fontSize: 82,
+              fontWeight: 700,
+              lineHeight: 1,
+              letterSpacing: -1.9,
+            }}
+          >
+            {heading.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </div>
+          <span style={{ fontSize: 39, marginTop: 15, color: palette.inkSecondary }}>
+            {specialty}
+          </span>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            position: "absolute",
+            top: 506,
+            left: 61,
+            right: 59,
+            paddingTop: 25,
+            borderTop: `2px solid ${variant === "dark" ? "#373b42" : "#c9c6bd"}`,
+            fontSize: 31,
+            color: palette.inkSecondary,
+          }}
+        >
+          {CANONICAL_DOMAIN}
+        </div>
       </div>
-      <div style={{ fontSize: 37, lineHeight: 1.1, color: palette.inkSecondary }}>
-        {copy.portfolioRole}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 478,
+          height: "100%",
+          backgroundColor: markPalette.bg,
+        }}
+      >
+        {/* biome-ignore lint/performance/noImgElement: next/og Satori requires native img elements */}
+        <img src={markSrc} width={478} height={478} alt="" />
       </div>
     </div>,
     {
       ...imageOptions,
-      fonts: [{ name: "Gelasio", data: loadNameFont(), weight: 400, style: "normal" }],
+      fonts: [
+        { name: "LC Cover Sans", data: coverFonts.regular, weight: 400, style: "normal" },
+        { name: "LC Cover Sans", data: coverFonts.bold, weight: 700, style: "normal" },
+      ],
     },
   );
 }
@@ -165,8 +223,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ loc
   const palette = getOgThemePalette(variant);
   const defaults = getOgLocaleDefaults(locale);
 
-  if (search.get("card") === "portfolio-editorial") {
-    return renderPortfolioCard(palette, defaults);
+  if (search.get("card") === "portfolio-cover") {
+    return renderPortfolioCard(variant, locale);
   }
 
   const eyebrow = (search.get("eyebrow") ?? defaults.eyebrow).slice(0, 48);

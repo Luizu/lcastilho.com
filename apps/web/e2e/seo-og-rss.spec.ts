@@ -74,6 +74,7 @@ test("exposes RSS alternate link, footer & blog RSS links, OG meta tags, and JSO
 
   const ogImage = page.locator('head meta[property="og:image"]');
   await expect(ogImage).toHaveAttribute("content", /\/en\/og\?/);
+  expect(await ogImage.getAttribute("content")).not.toContain("card=portfolio-cover");
 
   const jsonLdScripts = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(jsonLdScripts.length).toBeGreaterThanOrEqual(2);
@@ -93,9 +94,20 @@ test("the root share and the Portuguese home advertise the branded portfolio car
   ] as const) {
     const home = await request.get(url, { headers: { "User-Agent": "Discordbot/2.0" } });
     expect(home.ok()).toBe(true);
-    expect(await home.text()).toContain(`/${locale}/og?card=portfolio-editorial`);
+    const html = await home.text();
+    for (const property of ["og:image", "twitter:image"]) {
+      expect(html).toContain(
+        `<meta ${property === "og:image" ? "property" : "name"}="${property}" content="`,
+      );
+    }
+    expect(html).toMatch(
+      new RegExp(`<meta property="og:image" content="[^"]+/${locale}/og\\?card=portfolio-cover"`),
+    );
+    expect(html).toMatch(
+      new RegExp(`<meta name="twitter:image" content="[^"]+/${locale}/og\\?card=portfolio-cover"`),
+    );
 
-    const image = await request.get(`/${locale}/og?card=portfolio-editorial`);
+    const image = await request.get(`/${locale}/og?card=portfolio-cover`);
     expect(image.ok()).toBe(true);
     expect(image.headers()["content-type"]).toContain("image/png");
     const bytes = await image.body();
@@ -105,4 +117,7 @@ test("the root share and the Portuguese home advertise the branded portfolio car
   }
 
   expect(cards[0]?.equals(cards[1] ?? Buffer.alloc(0))).toBe(false);
+  const casePage = await request.get("/en/cases/omnichannel-logistics-unified-commerce");
+  expect(casePage.ok()).toBe(true);
+  expect(await casePage.text()).toMatch(/<meta property="og:image" content="[^"]+\/en\/og\?title=/);
 });
