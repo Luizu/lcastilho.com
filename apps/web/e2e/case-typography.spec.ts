@@ -55,7 +55,25 @@ for (const { locale, filter, slug } of [
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
 
       await expectTitleRoom(page.locator("#cases h2").first());
-      await expectScoreRoom(page.getByTestId("case-lead"));
+      const lead = page.getByTestId("case-lead");
+      await expectScoreRoom(lead);
+      const metric = lead.locator("dt").first();
+      await expect(metric).toHaveCSS("font-family", /Georgia/);
+      const size = await metric.evaluate((node) =>
+        Number.parseFloat(getComputedStyle(node).fontSize),
+      );
+      // Keep the approved display scale where these short, numeric metrics already fit.
+      expect(size).toBeCloseTo(Math.min(68, Math.max(37.6, width * 0.045)), 1);
+      if (width >= 850) {
+        const labelOffset = await lead.evaluate((node) => {
+          const labels = node.querySelectorAll(":scope > div > span:first-child");
+          const [context, score] = labels;
+          if (!context || !score) throw new Error("Missing lead labels");
+          return Math.abs(context.getBoundingClientRect().top - score.getBoundingClientRect().top);
+        });
+        expect(labelOffset).toBeLessThanOrEqual(1);
+      }
+
       await page.getByRole("button", { name: filter, exact: true }).click();
       await expectScoreRoom(page.getByTestId("case-lead"));
 

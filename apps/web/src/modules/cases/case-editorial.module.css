@@ -1,22 +1,32 @@
 .title {
   color: var(--color-text-primary);
   font:
-    400 clamp(2.55rem, 6.6vw, 6.1rem) / 1.08 Georgia,
+    400 clamp(2.8rem, 6.6vw, 6.1rem) / 1.06 Georgia,
     serif;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.061em;
   max-width: 19ch;
   overflow-wrap: anywhere;
 }
 .directory {
   border-top: 1px solid var(--color-border-strong);
 }
+.lead,
+.mast {
+  --score-inset: 1.35rem;
+}
 .lead {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   min-width: 0;
   gap: 1.6rem 2.5rem;
   padding-block: 2rem;
   border-bottom: 1px solid var(--color-border-strong);
+}
+.leadContext {
+  display: block;
+  color: var(--color-accent-primary);
+  font: 400 0.75rem / 1.4 var(--font-mono);
 }
 .lead h3,
 .lead h2 {
@@ -41,15 +51,15 @@
   text-underline-offset: 0.12em;
 }
 .score {
-  container-type: inline-size;
   min-width: 0;
   border-radius: 0.75rem;
-  padding: clamp(1rem, 2.2vw, 1.35rem);
+  padding: var(--score-inset);
   background: #e9dfd0;
   color: #2d2119;
   align-self: start;
 }
 .scoreMeta {
+  display: block;
   color: #734622;
   font: 500 0.72rem / 1.4 var(--font-mono);
   text-transform: uppercase;
@@ -57,9 +67,9 @@
 }
 .scoreValue {
   font:
-    400 clamp(2rem, 15.75cqi, 4.25rem) / 1.08 Georgia,
+    400 clamp(2.35rem, 4.5vw, 4.25rem) / 1.08 Georgia,
     serif;
-  letter-spacing: -0.047em;
+  letter-spacing: -0.06em;
   overflow-wrap: anywhere;
 }
 .score dt,
@@ -155,6 +165,9 @@
   .lead,
   .mast {
     grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+  .leadCopy {
+    padding-block-start: var(--score-inset);
   }
   .entry {
     grid-template-columns: 3.1rem minmax(0, 1fr) minmax(0, 0.37fr);

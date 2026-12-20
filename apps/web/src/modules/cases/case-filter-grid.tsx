@@ -74,8 +74,8 @@ export function CaseFilterGrid({ locale, dict, cases }: CaseFilterGridProps) {
           if (position === 0)
             return (
               <article key={frontmatter.slug} className={styles.lead} data-testid="case-lead">
-                <div>
-                  <span className="font-mono text-xs text-accent">
+                <div className={styles.leadCopy}>
+                  <span className={styles.leadContext}>
                     CASE {frontmatter.index} / {frontmatter.company}
                   </span>
                   <h3>
