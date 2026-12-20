@@ -82,3 +82,27 @@ test("exposes RSS alternate link, footer & blog RSS links, OG meta tags, and JSO
   expect(parsed.some((item) => item["@type"] === "Person")).toBe(true);
   expect(parsed.some((item) => item["@type"] === "TechArticle")).toBe(true);
 });
+
+test("the root share and the Portuguese home advertise the branded portfolio card", async ({
+  request,
+}) => {
+  const cards: Buffer[] = [];
+  for (const [url, locale] of [
+    ["/", "en"],
+    ["/pt-br", "pt-br"],
+  ] as const) {
+    const home = await request.get(url, { headers: { "User-Agent": "Discordbot/2.0" } });
+    expect(home.ok()).toBe(true);
+    expect(await home.text()).toContain(`/${locale}/og?card=portfolio-v2`);
+
+    const image = await request.get(`/${locale}/og?card=portfolio-v2`);
+    expect(image.ok()).toBe(true);
+    expect(image.headers()["content-type"]).toContain("image/png");
+    const bytes = await image.body();
+    expect(bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))).toBe(true);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
+    cards.push(bytes);
+  }
+
+  expect(cards[0]?.equals(cards[1] ?? Buffer.alloc(0))).toBe(false);
+});

@@ -49,6 +49,7 @@ interface OgLocaleDefaults {
   readonly eyebrow: string;
   readonly title: string;
   readonly roleLine: string;
+  readonly portfolioRole: string;
 }
 
 function getOgLocaleDefaults(locale: Locale): OgLocaleDefaults {
@@ -58,12 +59,14 @@ function getOgLocaleDefaults(locale: Locale): OgLocaleDefaults {
         eyebrow: "PORTFOLIO",
         title: "Senior Full Stack, AI & Systems Architecture",
         roleLine: "Senior Full Stack · AI · Systems Architect",
+        portfolioRole: "Senior Full Stack & AI Engineer",
       };
     case "pt-br":
       return {
         eyebrow: "PORTFÓLIO",
         title: "Engenharia Full Stack Sênior, IA & Arquitetura de Sistemas",
         roleLine: "Full Stack Sênior · IA · Arquiteto de Sistemas",
+        portfolioRole: "Engenheiro Full Stack Sênior & IA",
       };
     default: {
       const exhaustive: never = locale;
@@ -96,6 +99,111 @@ function loadBrandLogoDataUrl(logoFilename: string): string {
   return dataUrl;
 }
 
+const imageOptions = {
+  width: 1200,
+  height: 630,
+  headers: {
+    "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+  },
+};
+
+function renderPortfolioCard(palette: OgThemePalette, copy: OgLocaleDefaults) {
+  return new ImageResponse(
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "64px 76px 46px",
+        backgroundColor: palette.bg,
+        color: palette.inkPrimary,
+        fontFamily: "sans-serif",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 76,
+          width: 1048,
+          height: 5,
+          backgroundColor: palette.accent,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: 64,
+          right: 76,
+          width: 380,
+          height: 380,
+          borderRadius: 190,
+          backgroundImage: `radial-gradient(circle, ${palette.accent}29 0%, ${palette.bg}00 72%)`,
+        }}
+      />
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            width: 60,
+            height: 60,
+            alignItems: "center",
+            justifyContent: "center",
+            border: `1px solid ${palette.accent}`,
+            color: palette.accent,
+            fontWeight: 700,
+            fontSize: 25,
+            letterSpacing: 2,
+          }}
+        >
+          LC
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ width: 28, height: 1, backgroundColor: palette.accent }} />
+          <span style={{ color: palette.inkSecondary, fontSize: 23, letterSpacing: 4 }}>
+            {copy.eyebrow}
+          </span>
+        </div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            gap: 14,
+            fontSize: 112,
+            fontWeight: 700,
+            letterSpacing: -6,
+            lineHeight: 1.05,
+          }}
+        >
+          <span style={{ color: palette.accent }}>&lt;</span>
+          <span>LuizCastilho</span>
+          <span style={{ color: palette.accent }}>/&gt;</span>
+        </div>
+        <div style={{ paddingLeft: 6, color: palette.inkSecondary, fontSize: 37 }}>
+          {copy.portfolioRole}
+        </div>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          borderTop: `1px solid ${palette.border}`,
+          paddingTop: 22,
+          color: palette.inkSecondary,
+          fontSize: 26,
+          letterSpacing: 1,
+        }}
+      >
+        {CANONICAL_DOMAIN}
+      </div>
+    </div>,
+    imageOptions,
+  );
+}
+
 export async function GET(request: NextRequest, context: { params: Promise<{ locale: string }> }) {
   const { locale } = await context.params;
   if (!isLocale(locale)) {
@@ -106,6 +214,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ loc
   const variant: OgThemeVariant = search.get("theme") === "light" ? "light" : "dark";
   const palette = getOgThemePalette(variant);
   const defaults = getOgLocaleDefaults(locale);
+
+  if (search.get("card") === "portfolio-v2") {
+    return renderPortfolioCard(palette, defaults);
+  }
 
   const eyebrow = (search.get("eyebrow") ?? defaults.eyebrow).slice(0, 48);
   const title = (search.get("title") ?? defaults.title).slice(0, 110);
@@ -152,12 +264,6 @@ export async function GET(request: NextRequest, context: { params: Promise<{ loc
         <span>{defaults.roleLine}</span>
       </div>
     </div>,
-    {
-      width: 1200,
-      height: 630,
-      headers: {
-        "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
-      },
-    },
+    imageOptions,
   );
 }

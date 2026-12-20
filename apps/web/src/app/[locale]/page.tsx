@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: LocaleHomePageProps): Promise
     title: `Luiz Castilho — ${dict.hero.role}`,
     description: dict.hero.bio,
     canonicalPath: `/${locale}`,
+    ogImageUrl: `/${locale}/og?card=portfolio-v2`,
     languages: {
       en: "/en",
       "pt-BR": "/pt-br",
