@@ -1,0 +1,98 @@
+@font-face {
+  font-family: "Newsreader Lab";
+  src: url("/lab-fonts/newsreader-regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.lab {
+  --score-inset: 1.35rem;
+  width: min(calc(100% - 2rem), 52rem);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 5rem) 0 5rem;
+}
+
+.lab h1 {
+  font:
+    400 clamp(2.55rem, 6vw, 4rem) / 1.08 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+}
+
+.lab header p {
+  margin-top: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.75rem 0 2.25rem;
+}
+
+.controls legend {
+  margin-bottom: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.controls button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 2rem;
+}
+
+.controls button[aria-pressed="true"] {
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+  background: var(--color-accent-muted);
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.grid section {
+  min-width: 0;
+}
+
+.grid h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: baseline;
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+
+.grid small {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.grid [data-font="newsreader"] dt {
+  font-family: "Newsreader Lab", Georgia, serif;
+}
+
+.grid [data-font="sans"] dt {
+  font-family: var(--font-ibm-plex-sans), sans-serif;
+}
+
+.grid [data-font="mono"] dt {
+  font-family: var(--font-ibm-plex-mono), monospace;
+}
+
+@media (min-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
