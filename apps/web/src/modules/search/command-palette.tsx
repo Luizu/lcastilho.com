@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { getAlternateLocale } from "@/modules/i18n";
 import { useLocaleAlternate } from "@/modules/i18n/locale-alternate-context";
 import { getLocaleSwitchTarget, navigateToLocale } from "@/modules/i18n/locale-navigation";
+import { emitPaletteIntent } from "@/modules/metrics/intent";
 import {
   buildCommandItems,
   CANONICAL_EMAIL,
@@ -213,6 +214,7 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
           return;
         }
         case "copy-email": {
+          emitPaletteIntent("contact");
           try {
             await navigator.clipboard.writeText(CANONICAL_EMAIL);
             setStatusMessage(copy.emailCopied);
@@ -224,11 +226,13 @@ export function CommandPalette({ locale, records }: CommandPaletteProps) {
           return;
         }
         case "download-cv": {
+          emitPaletteIntent("cv");
           window.open(getResumePdfPath(locale), "_blank", "noopener,noreferrer");
           closePalette(true);
           return;
         }
         case "open-contact": {
+          emitPaletteIntent("contact");
           closePalette();
           router.push(`/${locale}/contact`);
           return;
